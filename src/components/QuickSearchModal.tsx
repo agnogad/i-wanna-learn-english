@@ -8,9 +8,11 @@ import { IDIOMS_AND_COLLOCATIONS, IRREGULAR_VERBS, PHRASAL_VERBS } from '../data
 import { READING_PASSAGES } from '../data/readingPassages';
 import { WRITING_PROMPTS } from '../data/writingPrompts';
 import { DIALOGUE_SCENARIOS } from '../data/dialogues';
+import { LISTENING_VIDEOS } from '../data/listeningVideos';
 import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
 import { speakText } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface QuickSearchModalProps {
   open: boolean;
@@ -19,7 +21,8 @@ interface QuickSearchModalProps {
   onJumpToGrammar: (lessonId: string) => void;
   onJumpToReference: () => void;
   onJumpToShadowing: (sessionId: string) => void;
-  onJumpToPractice: (mode: 'reading' | 'writing' | 'dialogue', level: Level) => void;
+  onJumpToListening: (videoId: string, level: Level) => void;
+  onJumpToPractice: (mode: 'reading' | 'writing' | 'dialogue' | 'listening', level: Level) => void;
   onNavigate: (tab: NavTab) => void;
 }
 
@@ -30,9 +33,11 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
   onJumpToGrammar,
   onJumpToReference,
   onJumpToShadowing,
+  onJumpToListening,
   onJumpToPractice,
   onNavigate,
 }) => {
+  const { t } = useI18n();
   const [query, setQuery] = useState<string>('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -72,6 +77,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
         readings: READING_PASSAGES.slice(0, 3),
         writing: WRITING_PROMPTS.slice(0, 3),
         dialogues: DIALOGUE_SCENARIOS.slice(0, 3),
+        listening: LISTENING_VIDEOS.slice(0, 3),
         pronunciation: MINIMAL_PAIRS.slice(0, 2),
         traps: PRONUNCIATION_TRAPS.slice(0, 2),
         shadowing: CURATED_SHADOWING.slice(0, 3),
@@ -162,6 +168,14 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
         t.trap.toLowerCase().includes(q)
     ).slice(0, 3);
 
+    const listening = LISTENING_VIDEOS.filter(
+      (v) =>
+        v.title.toLowerCase().includes(q) ||
+        v.channel.toLowerCase().includes(q) ||
+        v.topic.toLowerCase().includes(q) ||
+        v.cefr.toLowerCase().includes(q)
+    ).slice(0, 5);
+
     const shadowing = CURATED_SHADOWING.filter(
       (s) =>
         s.title.toLowerCase().includes(q) ||
@@ -179,6 +193,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
       readings,
       writing,
       dialogues,
+      listening,
       pronunciation,
       traps,
       shadowing,
@@ -197,6 +212,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
     results.readings.length > 0 ||
     results.writing.length > 0 ||
     results.dialogues.length > 0 ||
+    results.listening.length > 0 ||
     results.pronunciation.length > 0 ||
     results.traps.length > 0 ||
     results.shadowing.length > 0;
@@ -218,13 +234,13 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search words, grammar, writing prompts, talks..."
+            placeholder={t('search.placeholder')}
             className="flex-1 bg-transparent text-base sm:text-sm text-ink placeholder:text-muted outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close quick lookup"
+            aria-label={t('common.close')}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-muted hover:text-ink hover:bg-paper-2 transition-colors"
           >
             <X className="w-4 h-4" />
@@ -235,7 +251,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
         <div className="overflow-y-auto p-4 sm:p-5 space-y-6">
           {!hasAny ? (
             <p className="text-sm text-muted text-center py-8">
-              No offline entries match “{query}”. Try another word, tense, or verb.
+              {t('search.noMatch', { query })}
             </p>
           ) : (
             <>
@@ -243,7 +259,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {results.grammar.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Grammar Units
+                    {t('search.grammarUnits')}
                   </h3>
                   <div className="divide-y divide-rule border-t border-rule">
                     {results.grammar.map((g) => (
@@ -279,7 +295,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                 <section className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                      Vocabulary Bank
+                      {t('search.vocabBank')}
                     </h3>
                     <button
                       type="button"
@@ -289,7 +305,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                       }}
                       className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
                     >
-                      Open Vocabulary
+                      {t('search.openVocab')}
                     </button>
                   </div>
                   <div className="divide-y divide-rule border-t border-rule">
@@ -328,7 +344,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {(results.irregular.length > 0 || results.phrasal.length > 0) && (
                 <section className="space-y-2">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Irregular & Phrasal Verbs
+                    {t('search.irregularPhrasal')}
                   </h3>
                   <div className="divide-y divide-rule border-t border-rule">
                     {results.irregular.map((v) => (
@@ -378,7 +394,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {results.idioms.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Idioms & Collocations
+                    {t('search.idiomsCollocations')}
                   </h3>
                   <div className="divide-y divide-rule border-t border-rule">
                     {results.idioms.map((item) => (
@@ -409,7 +425,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                 <section className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                      Word Families & Morphology
+                      {t('search.wordFamilies')}
                     </h3>
                     <button
                       type="button"
@@ -419,7 +435,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                       }}
                       className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
                     >
-                      Open Reference Desk
+                      {t('search.openRefDesk')}
                     </button>
                   </div>
                   <div className="divide-y divide-rule border-t border-rule">
@@ -454,7 +470,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {results.readings.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Graded Reading Articles
+                    {t('search.gradedReading')}
                   </h3>
                   <div className="divide-y divide-rule border-t border-rule">
                     {results.readings.map((r) => (
@@ -470,7 +486,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">{r.title}</p>
                           <p className="text-xs text-muted truncate">
-                            {r.cefr} · {r.topic} · {r.readTimeMin} min read
+                            {r.cefr} · {r.topic} · {r.readTimeMin} {t('common.min')}
                           </p>
                         </div>
                         <ArrowRight className="w-4 h-4 text-muted shrink-0" />
@@ -484,7 +500,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {results.writing.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Guided Writing Prompts
+                    {t('search.guidedWriting')}
                   </h3>
                   <div className="divide-y divide-rule border-t border-rule">
                     {results.writing.map((w) => (
@@ -500,7 +516,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">{w.title}</p>
                           <p className="text-xs text-muted truncate">
-                            {w.cefr} · {w.genre} · {w.minWords}–{w.maxWords} words
+                            {w.cefr} · {w.genre} · {w.minWords}–{w.maxWords} {t('common.words')}
                           </p>
                         </div>
                         <ArrowRight className="w-4 h-4 text-muted shrink-0" />
@@ -514,7 +530,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {results.dialogues.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Real-Life Dialogue Roleplays
+                    {t('search.realDialogues')}
                   </h3>
                   <div className="divide-y divide-rule border-t border-rule">
                     {results.dialogues.map((d) => (
@@ -545,7 +561,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                 <section className="space-y-2">
                   <div className="flex items-center justify-between">
                     <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                      Pronunciation & Minimal Pairs
+                      {t('search.pronunciationPairs')}
                     </h3>
                     <button
                       type="button"
@@ -555,7 +571,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                       }}
                       className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
                     >
-                      Open Reference Desk
+                      {t('search.openRefDesk')}
                     </button>
                   </div>
                   <div className="divide-y divide-rule border-t border-rule">
@@ -604,11 +620,41 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                 </section>
               )}
 
+              {/* Video Listening Comprehension */}
+              {results.listening.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    {t('search.videoListening')}
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.listening.map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          onJumpToListening(v.id, v.level);
+                          onClose();
+                        }}
+                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">{v.title}</p>
+                          <p className="text-xs text-muted truncate">
+                            {v.channel} · {v.cefr} · {v.topic} · {v.questions.length} {t('common.qs')}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               {/* Shadowing Talks */}
               {results.shadowing.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    Shadowing Talks
+                    {t('search.shadowingTalks')}
                   </h3>
                   <div className="divide-y divide-rule border-t border-rule">
                     {results.shadowing.map((s) => (
@@ -639,13 +685,13 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
 
         {/* Footer Hint */}
         <div className="px-4 py-2.5 border-t border-rule bg-paper-2 flex items-center justify-between gap-2 text-[11px] text-muted">
-          <span>100% offline dictionary & curriculum search</span>
+          <span>{t('search.footerHint')}</span>
           <span className="inline-flex items-center gap-1.5">
             <kbd className="kbd-cap">Esc</kbd>
-            <span>close</span>
+            <span>{t('search.escClose')}</span>
             <span aria-hidden="true">·</span>
             <kbd className="kbd-cap">⌘K</kbd>
-            <span>toggle</span>
+            <span>{t('search.cmdToggle')}</span>
           </span>
         </div>
       </div>

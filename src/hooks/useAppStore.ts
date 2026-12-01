@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   AudioPreferences,
+  ColorPalette,
   DailyActivity,
   PlacementResult,
   ReminderSettings,
   ShadowingLesson,
+  UiLanguagePreference,
   UserStoreData,
   VocabItem,
   VocabStatus,
 } from '../types';
 import { setDefaultSpeechPreferences } from '../utils/speech';
+import { VALID_PALETTES } from '../data/palettes';
+import { getInitialLanguagePreference, isUiLanguagePreference } from '../i18n';
 
 const STORAGE_KEY = 'iwle_local_store_v1';
 const LEGACY_STORAGE_KEY = 'lexicona_local_store_v1';
 const THEME_KEY = 'iwle_theme';
 const LEGACY_THEME_KEY = 'lexicona_theme';
+const PALETTE_KEY = 'iwle_palette';
 
 export function getTodayKey(): string {
   const now = new Date();
@@ -55,13 +60,28 @@ function getInitialTheme(): 'light' | 'dark' {
   return 'light';
 }
 
+function getInitialPalette(): ColorPalette {
+  try {
+    const saved = localStorage.getItem(PALETTE_KEY) as ColorPalette | null;
+    if (saved && VALID_PALETTES.includes(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'meadow';
+}
+
 function createDefaultStore(): UserStoreData {
   return {
-    version: 4,
+    version: 5,
     theme: getInitialTheme(),
+    palette: getInitialPalette(),
+    uiLanguage: getInitialLanguagePreference(),
     audioPrefs: {
       accent: 'en-US',
       rate: 0.95,
+      engine: 'browser',
+      neuralVoiceId: 'en_US-lessac-medium',
+      browserVoiceName: '',
     },
     vocabProgress: {},
     customVocab: [],
@@ -73,6 +93,7 @@ function createDefaultStore(): UserStoreData {
     completedExercises: [],
     completedReadings: [],
     completedDialogues: [],
+    listeningProgress: {},
     writingDrafts: {},
     placementResult: undefined,
     dailyLog: {},
@@ -95,6 +116,11 @@ function loadStore(): UserStoreData {
       ...fallback,
       ...parsed,
       theme: parsed.theme === 'dark' || parsed.theme === 'light' ? parsed.theme : fallback.theme,
+      palette:
+        parsed.palette && VALID_PALETTES.includes(parsed.palette) ? parsed.palette : fallback.palette,
+      uiLanguage: isUiLanguagePreference(parsed.uiLanguage)
+        ? parsed.uiLanguage
+        : fallback.uiLanguage,
       audioPrefs: {
         accent: parsed.audioPrefs?.accent === 'en-GB' ? 'en-GB' : 'en-US',
         rate:
@@ -103,6 +129,15 @@ function loadStore(): UserStoreData {
           parsed.audioPrefs.rate <= 1.3
             ? parsed.audioPrefs.rate
             : 0.95,
+        engine: parsed.audioPrefs?.engine === 'neural' ? 'neural' : 'browser',
+        neuralVoiceId:
+          typeof parsed.audioPrefs?.neuralVoiceId === 'string' && parsed.audioPrefs.neuralVoiceId
+            ? parsed.audioPrefs.neuralVoiceId
+            : 'en_US-lessac-medium',
+        browserVoiceName:
+          typeof parsed.audioPrefs?.browserVoiceName === 'string'
+            ? parsed.audioPrefs.browserVoiceName
+            : '',
       },
       vocabProgress: parsed.vocabProgress ?? {},
       customVocab: Array.isArray(parsed.customVocab) ? parsed.customVocab : [],
@@ -114,6 +149,7 @@ function loadStore(): UserStoreData {
       completedExercises: Array.isArray(parsed.completedExercises) ? parsed.completedExercises : [],
       completedReadings: Array.isArray(parsed.completedReadings) ? parsed.completedReadings : [],
       completedDialogues: Array.isArray(parsed.completedDialogues) ? parsed.completedDialogues : [],
+      listeningProgress: parsed.listeningProgress ?? {},
       writingDrafts: parsed.writingDrafts ?? {},
       placementResult: parsed.placementResult ?? undefined,
       dailyLog: parsed.dailyLog ?? {},
@@ -131,7 +167,7 @@ export function useAppStore() {
   const [data, setData] = useState<UserStoreData>(() => loadStore());
   const [activeReminderBanner, setActiveReminderBanner] = useState<string | null>(null);
 
-  // Sync theme with <html> and localStorage
+  // Sync theme & color palette with <html> and localStorage
   useEffect(() => {
     const root = document.documentElement;
     if (data.theme === 'dark') {
@@ -139,12 +175,14 @@ export function useAppStore() {
     } else {
       root.classList.remove('dark');
     }
+    root.dataset.palette = data.palette;
     try {
       localStorage.setItem(THEME_KEY, data.theme);
+      localStorage.setItem(PALETTE_KEY, data.palette);
     } catch {
       // ignore
     }
-  }, [data.theme]);
+  }, [data.theme, data.palette]);
 
   // Sync default speech synthesis preferences
   useEffect(() => {
@@ -253,6 +291,10 @@ export function useAppStore() {
 
   const setTheme = useCallback((theme: 'light' | 'dark') => {
     setData((prev) => ({ ...prev, theme }));
+  }, []);
+
+  const setPalette = useCallback((palette: ColorPalette) => {
+    setData((prev) => ({ ...prev, palette }));
   }, []);
 
   const updateVocabProgress = useCallback(
@@ -570,6 +612,49 @@ export function useAppStore() {
     });
   }, []);
 
+  const recordListeningResult = useCallback(
+    (videoId: string, correctCount: number, totalQuestions: number) => {
+      const today = getTodayKey();
+      const scorePct = Math.round((correctCount / Math.max(1, totalQuestions)) * 100);
+      setData((prev) => {
+        const existing = prev.listeningProgress[videoId];
+        const bestScore = Math.max(existing?.bestScore ?? 0, scorePct);
+        const completed = (existing?.completed ?? false) || scorePct >= 50;
+        const todayEntry = prev.dailyLog[today] ?? {
+          date: today,
+          xp: 0,
+          minutes: 0,
+          vocabReviewed: 0,
+          questionsAnswered: 0,
+          shadowingLines: 0,
+        };
+        const xpGain = Math.max(12, correctCount * 8);
+        return {
+          ...prev,
+          listeningProgress: {
+            ...prev.listeningProgress,
+            [videoId]: {
+              completed,
+              bestScore,
+              attempts: (existing?.attempts ?? 0) + 1,
+              lastAttempt: today,
+            },
+          },
+          dailyLog: {
+            ...prev.dailyLog,
+            [today]: {
+              ...todayEntry,
+              xp: todayEntry.xp + xpGain,
+              minutes: todayEntry.minutes + 5,
+              questionsAnswered: todayEntry.questionsAnswered + totalQuestions,
+            },
+          },
+        };
+      });
+    },
+    []
+  );
+
   const savePlacementResult = useCallback((result: PlacementResult) => {
     const today = getTodayKey();
     setData((prev) => {
@@ -668,6 +753,13 @@ export function useAppStore() {
     }));
   }, []);
 
+  const setUiLanguage = useCallback((uiLanguage: UiLanguagePreference) => {
+    setData((prev) => ({
+      ...prev,
+      uiLanguage,
+    }));
+  }, []);
+
   const updateReminder = useCallback((partial: Partial<ReminderSettings>) => {
     setData((prev) => ({
       ...prev,
@@ -692,6 +784,7 @@ export function useAppStore() {
       setData({
         ...defaults,
         ...parsed,
+        listeningProgress: parsed.listeningProgress ?? {},
         reminder: {
           ...defaults.reminder,
           ...(parsed.reminder ?? {}),
@@ -706,8 +799,10 @@ export function useAppStore() {
   const resetAllProgress = useCallback(() => {
     const fresh = createDefaultStore();
     fresh.theme = data.theme;
+    fresh.palette = data.palette;
+    fresh.uiLanguage = data.uiLanguage;
     setData(fresh);
-  }, [data.theme]);
+  }, [data.theme, data.palette, data.uiLanguage]);
 
   // Derived analytics
   const stats = useMemo(() => {
@@ -745,6 +840,7 @@ export function useAppStore() {
       return {
         date: key,
         label,
+        dayOfWeek: d.getDay(),
         isToday: daysAgo === 0,
         xp: entry?.xp ?? 0,
         minutes: Math.round(entry?.minutes ?? 0),
@@ -799,6 +895,9 @@ export function useAppStore() {
 
     const completedReadingsCount = data.completedReadings.length;
     const completedDialoguesCount = data.completedDialogues.length;
+    const completedListeningCount = Object.values(data.listeningProgress).filter(
+      (l) => l.completed
+    ).length;
     const completedWritingCount = Object.values(data.writingDrafts).filter((d) => d.completed).length;
 
     const milestones = [
@@ -862,6 +961,7 @@ export function useAppStore() {
       completedExercisesCount: data.completedExercises.length,
       completedReadingsCount,
       completedDialoguesCount,
+      completedListeningCount,
       completedWritingCount,
       milestones,
     };
@@ -874,6 +974,8 @@ export function useAppStore() {
     dismissReminderBanner: () => setActiveReminderBanner(null),
     toggleTheme,
     setTheme,
+    setPalette,
+    setUiLanguage,
     updateAudioPrefs,
     logActivity,
     updateVocabProgress,
@@ -889,6 +991,7 @@ export function useAppStore() {
     recordExerciseComplete,
     recordReadingComplete,
     recordDialogueComplete,
+    recordListeningResult,
     saveWritingDraft,
     savePlacementResult,
     updateReminder,

@@ -24,6 +24,7 @@ import type { Level, ShadowingLesson } from '../types';
 import { CURATED_SHADOWING, extractYouTubeId } from '../data/shadowing';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { speakText, stopSpeaking } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface BrowserSpeechRecognitionEvent {
   results: ArrayLike<{
@@ -72,6 +73,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
     addCustomVocab,
     logActivity,
   } = store;
+  const { t, levelLabel } = useI18n();
   const isOnline = useOnlineStatus();
 
   const allSessions = useMemo(
@@ -490,10 +492,10 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 pb-4 border-b border-rule">
         <div className="space-y-1">
           <p className="font-mono text-[11px] sm:text-xs text-muted">
-            Curated YouTube talks · 100% offline voice synthesis · Local self-recording
+            {t('shadow.metaBar')}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
-            Shadowing Studio
+            {t('shadow.title')}
           </h1>
         </div>
 
@@ -503,7 +505,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
           className="inline-flex items-center justify-center gap-2 rounded-full border border-rule bg-paper-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-accent/60 transition-colors whitespace-nowrap shrink-0 min-h-[44px] surface-card"
         >
           <Plus className="w-4 h-4 text-accent" />
-          <span>Add Custom Video</span>
+          <span>{t('shadow.addCustom')}</span>
         </button>
       </div>
 
@@ -616,13 +618,13 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                 key={lvl}
                 type="button"
                 onClick={() => setLevelFilter(lvl)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-[10px] border capitalize transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                className={`px-3.5 py-2 text-xs font-semibold rounded-[10px] border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
                   levelFilter === lvl
                     ? 'bg-ink text-paper border-ink'
                     : 'bg-paper-2 border-rule text-ink-2 hover:border-ink/40'
                 }`}
               >
-                {lvl === 'all' ? `All Talks (${allSessions.length})` : lvl}
+                {lvl === 'all' ? t('shadow.allTalks', { count: allSessions.length }) : levelLabel(lvl)}
               </button>
             ))}
           </div>
@@ -636,8 +638,8 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter talks, speakers, topics..."
-              aria-label="Filter shadowing talks"
+              placeholder={t('shadow.searchPlaceholder')}
+              aria-label={t('shadow.searchPlaceholder')}
               className="w-full rounded-[10px] border border-rule bg-paper-2 pl-9 pr-3 py-2 text-xs sm:text-sm text-ink placeholder:text-muted min-h-[40px]"
             />
           </div>
@@ -728,7 +730,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     playerMode === 'youtube' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  YouTube Video
+                  {t('shadow.modeYoutube')}
                 </button>
                 <button
                   type="button"
@@ -737,7 +739,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     playerMode === 'offline' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  Offline Voice Studio
+                  {t('shadow.modeOffline')}
                 </button>
               </div>
 
@@ -747,7 +749,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
               >
-                <span>Open on YouTube</span>
+                <span>{t('shadow.openYoutube')}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
               </a>
             </div>
@@ -807,7 +809,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     className="inline-flex items-center gap-2 rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                   >
                     {isPlayingAll ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                    <span>{isPlayingAll ? 'Pause Session' : 'Play with Repeat Pauses'}</span>
+                    <span>{isPlayingAll ? t('shadow.stopAll') : t('shadow.playAll')}</span>
                   </button>
 
                   <button
@@ -816,7 +818,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[44px]"
                   >
                     <Volume2 className="w-4 h-4 text-accent" />
-                    <span>Speak Current Line</span>
+                    <span>{t('shadow.speakCurrentLine')}</span>
                   </button>
 
                   <button
@@ -829,7 +831,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     }`}
                   >
                     <Repeat className="w-4 h-4" />
-                    <span>{loopActiveLine ? 'Looping Line' : 'Loop Line'}</span>
+                    <span>{loopActiveLine ? t('shadow.loopingLine') : t('shadow.loopLine')}</span>
                   </button>
                 </div>
               </div>
@@ -839,7 +841,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
             <div className="p-5 border-t border-rule space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-muted">Offline Voice Speed</span>
+                  <span className="text-xs font-semibold text-muted">{t('shadow.voiceSpeed')}</span>
                   <div className="flex items-center gap-1.5">
                     {[0.65, 0.85, 1.0, 1.15].map((r) => (
                       <button
@@ -859,7 +861,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-muted">Repeat Gap (Pause)</span>
+                  <span className="text-xs font-semibold text-muted">{t('shadow.repeatGap')}</span>
                   <div className="flex items-center gap-1.5">
                     {[2, 3, 5].map((sec) => (
                       <button
@@ -879,7 +881,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-muted">Accent</span>
+                  <span className="text-xs font-semibold text-muted">{t('shadow.accent')}</span>
                   <div className="flex items-center gap-1.5">
                     {(['en-US', 'en-GB'] as const).map((a) => (
                       <button
@@ -905,9 +907,9 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
           <div className="rounded-xl border border-rule bg-paper-2 p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-ink">Compare Your Voice Locally</h2>
+                <h2 className="text-sm font-bold text-ink">{t('shadow.compareVoiceTitle')}</h2>
                 <p className="text-xs text-muted mt-0.5">
-                  Record yourself shadowing the current line—audio stays strictly inside your browser tab.
+                  {t('shadow.compareVoiceDesc')}
                 </p>
               </div>
 
@@ -918,7 +920,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   className="inline-flex items-center gap-2 rounded-[10px] border border-ink bg-ink px-3.5 py-2 text-xs font-semibold text-paper hover:opacity-90 shrink-0 min-h-[42px]"
                 >
                   <Mic className="w-4 h-4" />
-                  <span>Record</span>
+                  <span>{t('shadow.recordVoice')}</span>
                 </button>
               ) : (
                 <button
@@ -927,7 +929,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   className="inline-flex items-center gap-2 rounded-[10px] border border-err bg-err px-3.5 py-2 text-xs font-semibold text-accent-ink hover:opacity-90 shrink-0 min-h-[42px] tabular-nums"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
-                  <span>Stop ({formatTimer(recordingSec)})</span>
+                  <span>{t('common.stop')} ({formatTimer(recordingSec)})</span>
                 </button>
               )}
             </div>
@@ -943,7 +945,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 whitespace-nowrap shrink-0 min-h-[40px]"
                 >
                   <Download className="w-3.5 h-3.5 text-muted" />
-                  <span>Save Audio</span>
+                  <span>{t('shadow.saveAudio')}</span>
                 </a>
               </div>
             )}
@@ -953,11 +955,8 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xs font-bold text-ink">
-                    Spoken Accuracy Check (Line {activeLineIdx + 1})
+                    {t('shadow.pronunciationCheck')} (#{activeLineIdx + 1})
                   </h3>
-                  <p className="text-[11px] text-muted mt-0.5">
-                    Read the active line aloud to highlight matched words immediately (+6 XP at ≥75%).
-                  </p>
                 </div>
                 <button
                   type="button"
@@ -969,7 +968,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   }`}
                 >
                   <Mic className="w-3.5 h-3.5" />
-                  <span>{isListeningCheck ? 'Listening… Stop' : 'Speak & Check'}</span>
+                  <span>{isListeningCheck ? t('shadow.listeningStop') : t('shadow.speakAndCheck')}</span>
                 </button>
               </div>
 
@@ -1019,7 +1018,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
               <div>
                 <h2 className="text-lg font-bold text-ink">{activeSession.title}</h2>
                 <p className="text-xs text-muted mt-1">
-                  Tap any line to hear it spoken offline and shadow immediately.
+                  {t('shadow.tapLineHint')}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1037,7 +1036,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   }`}
                 >
                   {hideTranscript ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  <span>{hideTranscript ? 'Reveal Script' : 'Blind Listening'}</span>
+                  <span>{hideTranscript ? t('shadow.showScript') : t('shadow.hideScript')}</span>
                 </button>
                 <button
                   type="button"
@@ -1049,7 +1048,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{isCompleted ? 'Practiced · Log Again' : 'Complete Session'}</span>
+                  <span>{isCompleted ? t('shadow.practicedAgain') : t('shadow.markComplete')}</span>
                 </button>
               </div>
             </div>
@@ -1143,10 +1142,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
           {activeSession.keyPhrases.length > 0 && (
             <div className="space-y-2.5">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-sm font-bold text-ink">Key Expressions from This Talk</h3>
-                <span className="font-mono text-[11px] text-muted hidden sm:inline">
-                  Shortcuts: R = Replay · ↑/↓ = Step lines
-                </span>
+                <h3 className="text-sm font-bold text-ink">{t('shadow.keyPhrases')}</h3>
               </div>
               <dl className="border-t border-ink divide-y divide-rule">
                 {activeSession.keyPhrases.map((kp) => {
@@ -1162,7 +1158,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                           type="button"
                           onClick={() => handleSaveKeyPhrase(kp.phrase, kp.meaning)}
                           disabled={alreadySaved}
-                          title={alreadySaved ? 'Saved in Personal Vocab Deck' : 'Save to Personal Vocab Deck'}
+                          title={alreadySaved ? t('common.saved') : t('common.save')}
                           className={`inline-flex items-center gap-1 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold min-h-[36px] transition-colors ${
                             alreadySaved
                               ? 'border-accent bg-accent-soft text-accent-soft-ink'
@@ -1172,12 +1168,12 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                           {alreadySaved ? (
                             <>
                               <Check className="w-3.5 h-3.5" />
-                              <span>Saved</span>
+                              <span>{t('common.saved')}</span>
                             </>
                           ) : (
                             <>
                               <BookmarkPlus className="w-3.5 h-3.5 text-accent" />
-                              <span className="hidden sm:inline">Save</span>
+                              <span className="hidden sm:inline">{t('common.save')}</span>
                             </>
                           )}
                         </button>

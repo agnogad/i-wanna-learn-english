@@ -1,5 +1,5 @@
-/* IWLE (I Wanna Learn English) — Botanical Meadow Flagship Design System
- * Sunlit botanical meadow light mode & deep serene forest dark mode
+/* IWLE (I Wanna Learn English) — Multi-Theme Companion Design System
+ * 5 Handcrafted Color Worlds (Meadow · Ocean · Sakura · Sunset · Cosmic) × Light & Dark Modes
  * Outfit (Display/Numbers) + Plus Jakarta Sans (UI/Body) + IBM Plex Mono (IPA/Data)
  * Compositor-only physical motion · 44px+ touch targets · Reduced-motion safe
  */
@@ -7,10 +7,13 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+/* ============================================================================
+ * 1. DEFAULT PALETTE — MEADOW (Botanical Green · Companion: Sprout)
+ * ============================================================================ */
+:root,
+[data-palette="meadow"] {
   color-scheme: light dark;
 
-  /* Light Botanical Meadow Tokens */
   --color-paper: #f3f9ef;
   --color-paper-2: #ffffff;
   --color-paper-3: #e7f2e0;
@@ -29,10 +32,59 @@
   --color-accent-soft-ink: #1b5412;
   --color-focus: #43b61c;
 
-  /* Deep Forest Hero & Path Banner Tokens */
   --color-forest: #133614;
   --color-forest-2: #215722;
   --color-forest-border: #2c6e2d;
+
+  --bg-glow-1: rgba(162, 232, 98, 0.38);
+  --bg-glow-2: rgba(196, 245, 138, 0.28);
+  --bg-glow-3: rgba(142, 224, 114, 0.2);
+
+  --forest-glow-1: rgba(120, 224, 67, 0.24);
+  --forest-glow-2: rgba(67, 182, 28, 0.2);
+  --forest-ring: rgba(139, 240, 88, 0.16);
+  --forest-shadow: rgba(15, 48, 17, 0.38);
+
+  --hero-kicker: #d9f99d;
+  --hero-bar-from: #57d929;
+  --hero-bar-to: #8df25a;
+  --hero-thumb-bg: #4bc720;
+  --hero-thumb-border: #163d17;
+
+  --btn-from: #58d62b;
+  --btn-to: #3db017;
+  --btn-hover-from: #63df35;
+  --btn-hover-to: #44bc1c;
+  --btn-edge: #287e0e;
+  --btn-shadow: rgba(67, 182, 28, 0.38);
+
+  --node-active-from: #5edd30;
+  --node-active-to: #3fb118;
+  --node-active-edge: #26780c;
+  --node-active-ring: rgba(67, 182, 28, 0.16);
+  --node-active-shadow: rgba(67, 182, 28, 0.42);
+
+  --node-done-from: #47bd1f;
+  --node-done-to: #2f8d12;
+  --node-done-edge: #1e620a;
+  --node-done-shadow: rgba(31, 100, 11, 0.28);
+
+  --node-up-from: #ffffff;
+  --node-up-to: #e4f0dc;
+  --node-up-ink: #4b694d;
+  --node-up-border: #d4e6ca;
+  --node-up-edge: #bfd3b5;
+
+  --chart-met-from: #369e14;
+  --chart-met-to: #65e038;
+  --chart-mid-from: #65cc3f;
+  --chart-mid-to: #98ec75;
+  --heat-1: #b8eba3;
+  --heat-2: #73d44c;
+
+  --ribbon-from: #43b61c;
+  --ribbon-via: #7ae64d;
+  --ribbon-to: #2e9411;
 
   /* Semantic Feedback Tokens */
   --color-ok: #2ea01b;
@@ -62,8 +114,8 @@
   --dur-overlay: 225ms;
 }
 
-.dark {
-  /* Deep Forest Night Dark Mode */
+.dark,
+.dark[data-palette="meadow"] {
   --color-paper: #0a150c;
   --color-paper-2: #122315;
   --color-paper-3: #1a301d;
@@ -86,6 +138,19 @@
   --color-forest-2: #1c4d1e;
   --color-forest-border: #2a6a2c;
 
+  --bg-glow-1: rgba(72, 184, 34, 0.18);
+  --bg-glow-2: rgba(45, 130, 30, 0.13);
+  --bg-glow-3: rgba(67, 182, 28, 0.09);
+
+  --node-up-from: #244027;
+  --node-up-to: #172c1a;
+  --node-up-ink: #a9c7ab;
+  --node-up-border: #2d4d31;
+  --node-up-edge: #0c190e;
+
+  --heat-1: #1f4d1d;
+  --heat-2: #318524;
+
   --color-ok: #55cf2c;
   --color-ok-soft: #183617;
   --color-ok-ink: #bef7aa;
@@ -102,6 +167,490 @@
   --shadow-card: 0 3px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --shadow-hover: 0 14px 30px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow-float: 0 22px 52px -12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* ============================================================================
+ * 2. OCEAN PALETTE (Coastal Lagoon Blue · Companion: Pip the Lagoon Otter)
+ * ============================================================================ */
+[data-palette="ocean"] {
+  --color-paper: #eff7fc;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #dfeff9;
+
+  --color-ink: #0c2338;
+  --color-ink-2: #24415c;
+  --color-muted: #54728c;
+
+  --color-rule: #cde2f0;
+  --color-rule-2: #e3eff8;
+
+  --color-accent: #0284c7;
+  --color-accent-hover: #0369a1;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #dff2fe;
+  --color-accent-soft-ink: #075985;
+  --color-focus: #0284c7;
+
+  --color-forest: #0c2944;
+  --color-forest-2: #144a75;
+  --color-forest-border: #1d6499;
+
+  --bg-glow-1: rgba(56, 189, 248, 0.34);
+  --bg-glow-2: rgba(125, 211, 252, 0.28);
+  --bg-glow-3: rgba(45, 212, 191, 0.18);
+
+  --forest-glow-1: rgba(56, 189, 248, 0.28);
+  --forest-glow-2: rgba(14, 165, 233, 0.22);
+  --forest-ring: rgba(125, 211, 252, 0.18);
+  --forest-shadow: rgba(10, 38, 66, 0.38);
+
+  --hero-kicker: #bae6fd;
+  --hero-bar-from: #0ea5e9;
+  --hero-bar-to: #38bdf8;
+  --hero-thumb-bg: #0284c7;
+  --hero-thumb-border: #0c2944;
+
+  --btn-from: #1da1f2;
+  --btn-to: #0284c7;
+  --btn-hover-from: #38b2f8;
+  --btn-hover-to: #0392da;
+  --btn-edge: #075985;
+  --btn-shadow: rgba(2, 132, 199, 0.36);
+
+  --node-active-from: #22b2f5;
+  --node-active-to: #0284c7;
+  --node-active-edge: #075985;
+  --node-active-ring: rgba(2, 132, 199, 0.18);
+  --node-active-shadow: rgba(2, 132, 199, 0.42);
+
+  --node-done-from: #0ea5e9;
+  --node-done-to: #0369a1;
+  --node-done-edge: #0c4a6e;
+  --node-done-shadow: rgba(3, 105, 161, 0.28);
+
+  --node-up-from: #ffffff;
+  --node-up-to: #deeffa;
+  --node-up-ink: #3c6282;
+  --node-up-border: #c5dff0;
+  --node-up-edge: #aacbe0;
+
+  --chart-met-from: #0369a1;
+  --chart-met-to: #38bdf8;
+  --chart-mid-from: #38bdf8;
+  --chart-mid-to: #7dd3fc;
+  --heat-1: #bae6fd;
+  --heat-2: #38bdf8;
+
+  --ribbon-from: #0284c7;
+  --ribbon-via: #38bdf8;
+  --ribbon-to: #0d9488;
+
+  --color-scrim: rgba(8, 25, 42, 0.48);
+  --shadow-card: 0 3px 12px -2px rgba(12, 42, 68, 0.06), 0 1px 2px rgba(12, 42, 68, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-hover: 0 12px 26px -8px rgba(12, 42, 68, 0.14), 0 2px 6px rgba(12, 42, 68, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-float: 0 18px 44px -10px rgba(10, 36, 60, 0.22), 0 2px 10px rgba(10, 36, 60, 0.06);
+}
+
+.dark[data-palette="ocean"] {
+  --color-paper: #07121c;
+  --color-paper-2: #0f2030;
+  --color-paper-3: #172e42;
+
+  --color-ink: #eef7fc;
+  --color-ink-2: #c5d9e8;
+  --color-muted: #84a3bc;
+
+  --color-rule: #1f3950;
+  --color-rule-2: #172d40;
+
+  --color-accent: #38bdf8;
+  --color-accent-hover: #5ccbfa;
+  --color-accent-ink: #071826;
+  --color-accent-soft: #10324c;
+  --color-accent-soft-ink: #bae6fd;
+  --color-focus: #38bdf8;
+
+  --color-forest: #0a2238;
+  --color-forest-2: #134169;
+  --color-forest-border: #1e5c8e;
+
+  --bg-glow-1: rgba(56, 189, 248, 0.18);
+  --bg-glow-2: rgba(14, 165, 233, 0.13);
+  --bg-glow-3: rgba(45, 212, 191, 0.09);
+
+  --node-up-from: #1b354d;
+  --node-up-to: #112436;
+  --node-up-ink: #9fc2dc;
+  --node-up-border: #254663;
+  --node-up-edge: #091622;
+
+  --heat-1: #123c5c;
+  --heat-2: #0284c7;
+
+  --color-scrim: rgba(3, 10, 18, 0.74);
+}
+
+/* ============================================================================
+ * 3. SAKURA PALETTE (Cherry Blossom Rose · Companion: Mochi the Blossom Bunny)
+ * ============================================================================ */
+[data-palette="sakura"] {
+  --color-paper: #fcf2f5;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #f7e2ea;
+
+  --color-ink: #2f1020;
+  --color-ink-2: #54283d;
+  --color-muted: #82566b;
+
+  --color-rule: #ecd1dc;
+  --color-rule-2: #f5e4eb;
+
+  --color-accent: #db2777;
+  --color-accent-hover: #be185d;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #fce4ef;
+  --color-accent-soft-ink: #831843;
+  --color-focus: #db2777;
+
+  --color-forest: #4a122a;
+  --color-forest-2: #781d46;
+  --color-forest-border: #9c2b5d;
+
+  --bg-glow-1: rgba(244, 114, 182, 0.3);
+  --bg-glow-2: rgba(251, 182, 206, 0.34);
+  --bg-glow-3: rgba(251, 113, 133, 0.2);
+
+  --forest-glow-1: rgba(244, 114, 182, 0.28);
+  --forest-glow-2: rgba(219, 39, 119, 0.22);
+  --forest-ring: rgba(251, 182, 206, 0.2);
+  --forest-shadow: rgba(74, 18, 42, 0.38);
+
+  --hero-kicker: #fbcfe8;
+  --hero-bar-from: #ec4899;
+  --hero-bar-to: #f9a8d4;
+  --hero-thumb-bg: #db2777;
+  --hero-thumb-border: #4a122a;
+
+  --btn-from: #f04896;
+  --btn-to: #db2777;
+  --btn-hover-from: #f65da4;
+  --btn-hover-to: #e63282;
+  --btn-edge: #9d174d;
+  --btn-shadow: rgba(219, 39, 119, 0.36);
+
+  --node-active-from: #f4509b;
+  --node-active-to: #db2777;
+  --node-active-edge: #9d174d;
+  --node-active-ring: rgba(219, 39, 119, 0.18);
+  --node-active-shadow: rgba(219, 39, 119, 0.4);
+
+  --node-done-from: #e13380;
+  --node-done-to: #be185d;
+  --node-done-edge: #831843;
+  --node-done-shadow: rgba(157, 23, 77, 0.28);
+
+  --node-up-from: #ffffff;
+  --node-up-to: #f5dfea;
+  --node-up-ink: #7a4660;
+  --node-up-border: #e8c7d7;
+  --node-up-edge: #d8adc2;
+
+  --chart-met-from: #be185d;
+  --chart-met-to: #f472b6;
+  --chart-mid-from: #f472b6;
+  --chart-mid-to: #f9a8d4;
+  --heat-1: #fbcfe8;
+  --heat-2: #f472b6;
+
+  --ribbon-from: #db2777;
+  --ribbon-via: #f472b6;
+  --ribbon-to: #f43f5e;
+
+  --color-scrim: rgba(42, 11, 25, 0.48);
+  --shadow-card: 0 3px 12px -2px rgba(74, 18, 42, 0.06), 0 1px 2px rgba(74, 18, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-hover: 0 12px 26px -8px rgba(74, 18, 42, 0.14), 0 2px 6px rgba(74, 18, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-float: 0 18px 44px -10px rgba(74, 18, 42, 0.22), 0 2px 10px rgba(74, 18, 42, 0.06);
+}
+
+.dark[data-palette="sakura"] {
+  --color-paper: #170a10;
+  --color-paper-2: #26121c;
+  --color-paper-3: #361a28;
+
+  --color-ink: #fdf2f6;
+  --color-ink-2: #e5c6d5;
+  --color-muted: #b0859b;
+
+  --color-rule: #472436;
+  --color-rule-2: #371b29;
+
+  --color-accent: #f472b6;
+  --color-accent-hover: #f98bc4;
+  --color-accent-ink: #2b0a1a;
+  --color-accent-soft: #42162c;
+  --color-accent-soft-ink: #fbcfe8;
+  --color-focus: #f472b6;
+
+  --color-forest: #3b0e22;
+  --color-forest-2: #63183b;
+  --color-forest-border: #872351;
+
+  --bg-glow-1: rgba(236, 72, 153, 0.18);
+  --bg-glow-2: rgba(219, 39, 119, 0.13);
+  --bg-glow-3: rgba(244, 114, 182, 0.1);
+
+  --node-up-from: #422031;
+  --node-up-to: #2b1420;
+  --node-up-ink: #d9aac2;
+  --node-up-border: #592c43;
+  --node-up-edge: #1c0b13;
+
+  --heat-1: #5a1c3b;
+  --heat-2: #be185d;
+
+  --color-scrim: rgba(18, 5, 11, 0.74);
+}
+
+/* ============================================================================
+ * 4. SUNSET PALETTE (Warm Amber Savanna · Companion: Foxy the Amber Fox)
+ * ============================================================================ */
+[data-palette="sunset"] {
+  --color-paper: #fdf6ee;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #f6e7d6;
+
+  --color-ink: #2b1507;
+  --color-ink-2: #52301b;
+  --color-muted: #825f49;
+
+  --color-rule: #ebd5be;
+  --color-rule-2: #f4e7d8;
+
+  --color-accent: #ea580c;
+  --color-accent-hover: #c2410c;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #ffedd5;
+  --color-accent-soft-ink: #7c2d12;
+  --color-focus: #ea580c;
+
+  --color-forest: #451a08;
+  --color-forest-2: #752e10;
+  --color-forest-border: #9a3e17;
+
+  --bg-glow-1: rgba(251, 146, 60, 0.34);
+  --bg-glow-2: rgba(253, 186, 116, 0.3);
+  --bg-glow-3: rgba(251, 191, 36, 0.22);
+
+  --forest-glow-1: rgba(251, 146, 60, 0.28);
+  --forest-glow-2: rgba(234, 88, 12, 0.22);
+  --forest-ring: rgba(253, 186, 116, 0.2);
+  --forest-shadow: rgba(69, 26, 8, 0.38);
+
+  --hero-kicker: #fed7aa;
+  --hero-bar-from: #f97316;
+  --hero-bar-to: #fbbf24;
+  --hero-thumb-bg: #ea580c;
+  --hero-thumb-border: #451a08;
+
+  --btn-from: #fb7d24;
+  --btn-to: #ea580c;
+  --btn-hover-from: #fd8d3c;
+  --btn-hover-to: #f26418;
+  --btn-edge: #9a3412;
+  --btn-shadow: rgba(234, 88, 12, 0.36);
+
+  --node-active-from: #fb8229;
+  --node-active-to: #ea580c;
+  --node-active-edge: #9a3412;
+  --node-active-ring: rgba(234, 88, 12, 0.18);
+  --node-active-shadow: rgba(234, 88, 12, 0.42);
+
+  --node-done-from: #f06516;
+  --node-done-to: #c2410c;
+  --node-done-edge: #7c2d12;
+  --node-done-shadow: rgba(154, 52, 18, 0.28);
+
+  --node-up-from: #ffffff;
+  --node-up-to: #f5e4d2;
+  --node-up-ink: #784f34;
+  --node-up-border: #e6cbb0;
+  --node-up-edge: #d4b191;
+
+  --chart-met-from: #c2410c;
+  --chart-met-to: #fb923c;
+  --chart-mid-from: #fb923c;
+  --chart-mid-to: #fdba74;
+  --heat-1: #fed7aa;
+  --heat-2: #fb923c;
+
+  --ribbon-from: #ea580c;
+  --ribbon-via: #fb923c;
+  --ribbon-to: #f59e0b;
+
+  --color-scrim: rgba(40, 15, 4, 0.48);
+  --shadow-card: 0 3px 12px -2px rgba(69, 26, 8, 0.06), 0 1px 2px rgba(69, 26, 8, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-hover: 0 12px 26px -8px rgba(69, 26, 8, 0.14), 0 2px 6px rgba(69, 26, 8, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-float: 0 18px 44px -10px rgba(69, 26, 8, 0.22), 0 2px 10px rgba(69, 26, 8, 0.06);
+}
+
+.dark[data-palette="sunset"] {
+  --color-paper: #170d07;
+  --color-paper-2: #24160e;
+  --color-paper-3: #332014;
+
+  --color-ink: #fcf5ee;
+  --color-ink-2: #e3cec0;
+  --color-muted: #ae907c;
+
+  --color-rule: #462d1e;
+  --color-rule-2: #362216;
+
+  --color-accent: #fb923c;
+  --color-accent-hover: #fca55b;
+  --color-accent-ink: #271104;
+  --color-accent-soft: #421f0b;
+  --color-accent-soft-ink: #fed7aa;
+  --color-focus: #fb923c;
+
+  --color-forest: #381506;
+  --color-forest-2: #61260c;
+  --color-forest-border: #853614;
+
+  --bg-glow-1: rgba(249, 115, 22, 0.18);
+  --bg-glow-2: rgba(234, 88, 12, 0.13);
+  --bg-glow-3: rgba(245, 158, 11, 0.1);
+
+  --node-up-from: #3f281a;
+  --node-up-to: #291910;
+  --node-up-ink: #d4b49f;
+  --node-up-border: #553724;
+  --node-up-edge: #1a0f08;
+
+  --heat-1: #5a280d;
+  --heat-2: #c2410c;
+
+  --color-scrim: rgba(16, 8, 3, 0.74);
+}
+
+/* ============================================================================
+ * 5. COSMIC PALETTE (Starlight Violet · Companion: Luna the Starlight Cat)
+ * ============================================================================ */
+[data-palette="cosmic"] {
+  --color-paper: #f5f2fc;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #e8e1f9;
+
+  --color-ink: #1b1133;
+  --color-ink-2: #3b2d5c;
+  --color-muted: #6c5e8c;
+
+  --color-rule: #dad0f2;
+  --color-rule-2: #eae4f8;
+
+  --color-accent: #7c3aed;
+  --color-accent-hover: #6d28d9;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #ede9fe;
+  --color-accent-soft-ink: #4c1d95;
+  --color-focus: #7c3aed;
+
+  --color-forest: #21124a;
+  --color-forest-2: #3b1f7a;
+  --color-forest-border: #522ea3;
+
+  --bg-glow-1: rgba(167, 139, 250, 0.34);
+  --bg-glow-2: rgba(196, 181, 253, 0.3);
+  --bg-glow-3: rgba(129, 140, 248, 0.22);
+
+  --forest-glow-1: rgba(167, 139, 250, 0.3);
+  --forest-glow-2: rgba(124, 58, 237, 0.22);
+  --forest-ring: rgba(196, 181, 253, 0.2);
+  --forest-shadow: rgba(33, 18, 74, 0.4);
+
+  --hero-kicker: #ddd6fe;
+  --hero-bar-from: #8b5cf6;
+  --hero-bar-to: #c4b5fd;
+  --hero-thumb-bg: #7c3aed;
+  --hero-thumb-border: #21124a;
+
+  --btn-from: #9059f8;
+  --btn-to: #7c3aed;
+  --btn-hover-from: #9f6ffb;
+  --btn-hover-to: #8747f4;
+  --btn-edge: #5b21b6;
+  --btn-shadow: rgba(124, 58, 237, 0.36);
+
+  --node-active-from: #9461fa;
+  --node-active-to: #7c3aed;
+  --node-active-edge: #5b21b6;
+  --node-active-ring: rgba(124, 58, 237, 0.18);
+  --node-active-shadow: rgba(124, 58, 237, 0.42);
+
+  --node-done-from: #8448f0;
+  --node-done-to: #6d28d9;
+  --node-done-edge: #4c1d95;
+  --node-done-shadow: rgba(91, 33, 182, 0.28);
+
+  --node-up-from: #ffffff;
+  --node-up-to: #e8e1f8;
+  --node-up-ink: #5a4882;
+  --node-up-border: #d4c7f0;
+  --node-up-edge: #bcaae3;
+
+  --chart-met-from: #6d28d9;
+  --chart-met-to: #a78bfa;
+  --chart-mid-from: #a78bfa;
+  --chart-mid-to: #c4b5fd;
+  --heat-1: #ddd6fe;
+  --heat-2: #a78bfa;
+
+  --ribbon-from: #7c3aed;
+  --ribbon-via: #a78bfa;
+  --ribbon-to: #6366f1;
+
+  --color-scrim: rgba(18, 9, 41, 0.48);
+  --shadow-card: 0 3px 12px -2px rgba(33, 18, 74, 0.06), 0 1px 2px rgba(33, 18, 74, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-hover: 0 12px 26px -8px rgba(33, 18, 74, 0.14), 0 2px 6px rgba(33, 18, 74, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-float: 0 18px 44px -10px rgba(33, 18, 74, 0.22), 0 2px 10px rgba(33, 18, 74, 0.06);
+}
+
+.dark[data-palette="cosmic"] {
+  --color-paper: #0d0919;
+  --color-paper-2: #17122b;
+  --color-paper-3: #221b3d;
+
+  --color-ink: #f5f3ff;
+  --color-ink-2: #d3c9ec;
+  --color-muted: #988bb8;
+
+  --color-rule: #312754;
+  --color-rule-2: #241c40;
+
+  --color-accent: #a78bfa;
+  --color-accent-hover: #b8a0fc;
+  --color-accent-ink: #170d33;
+  --color-accent-soft: #2a1d54;
+  --color-accent-soft-ink: #ddd6fe;
+  --color-focus: #a78bfa;
+
+  --color-forest: #1b0f3e;
+  --color-forest-2: #311a69;
+  --color-forest-border: #482891;
+
+  --bg-glow-1: rgba(139, 92, 246, 0.2);
+  --bg-glow-2: rgba(124, 58, 237, 0.14);
+  --bg-glow-3: rgba(99, 102, 241, 0.11);
+
+  --node-up-from: #2c234d;
+  --node-up-to: #1b1533;
+  --node-up-ink: #c1b3e3;
+  --node-up-border: #3d3169;
+  --node-up-edge: #100b21;
+
+  --heat-1: #3b2373;
+  --heat-2: #6d28d9;
+
+  --color-scrim: rgba(8, 4, 18, 0.74);
 }
 
 @theme inline {
@@ -154,9 +703,9 @@
   body {
     background-color: var(--color-paper);
     background-image:
-      radial-gradient(ellipse 95% 380px at 50% -70px, rgba(162, 232, 98, 0.38), transparent 72%),
-      radial-gradient(ellipse 58% 260px at 8% -10px, rgba(196, 245, 138, 0.28), transparent 68%),
-      radial-gradient(ellipse 55% 240px at 92% 0%, rgba(142, 224, 114, 0.2), transparent 68%);
+      radial-gradient(ellipse 95% 380px at 50% -70px, var(--bg-glow-1), transparent 72%),
+      radial-gradient(ellipse 58% 260px at 8% -10px, var(--bg-glow-2), transparent 68%),
+      radial-gradient(ellipse 55% 240px at 92% 0%, var(--bg-glow-3), transparent 68%);
     background-repeat: no-repeat;
     color: var(--color-ink-2);
     font-weight: 400;
@@ -166,10 +715,6 @@
   }
 
   .dark body {
-    background-image:
-      radial-gradient(ellipse 90% 360px at 50% -80px, rgba(72, 184, 34, 0.18), transparent 72%),
-      radial-gradient(ellipse 55% 240px at 10% 0%, rgba(45, 130, 30, 0.13), transparent 68%),
-      radial-gradient(ellipse 50% 220px at 90% 0%, rgba(67, 182, 28, 0.09), transparent 68%);
     letter-spacing: 0.008em;
   }
 
@@ -278,82 +823,100 @@
   box-shadow: var(--shadow-float);
 }
 
-/* Signature Deep Forest Hero & Unit Header Surface */
+/* Signature Deep Hero & Unit Header Surface (Adapts across all 5 palettes) */
 .forest-card {
   background:
-    radial-gradient(circle at 88% 12%, rgba(120, 224, 67, 0.24), transparent 46%),
-    radial-gradient(circle at 8% 95%, rgba(67, 182, 28, 0.2), transparent 50%),
+    radial-gradient(circle at 88% 12%, var(--forest-glow-1), transparent 46%),
+    radial-gradient(circle at 8% 95%, var(--forest-glow-2), transparent 50%),
     linear-gradient(138deg, var(--color-forest) 0%, var(--color-forest-2) 100%);
   color: #ffffff;
-  border: 1px solid rgba(139, 240, 88, 0.16);
+  border: 1px solid var(--forest-ring);
   box-shadow:
-    0 16px 36px -10px rgba(15, 48, 17, 0.38),
-    0 4px 12px rgba(15, 48, 17, 0.14),
+    0 16px 36px -10px var(--forest-shadow),
+    0 4px 12px rgba(0, 0, 0, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
-/* Tactile Leaf-Green Primary Action Button */
+.hero-progress-bar {
+  background: linear-gradient(90deg, var(--hero-bar-from) 0%, var(--hero-bar-to) 100%);
+}
+
+.hero-progress-thumb {
+  background-color: var(--hero-thumb-bg);
+  border: 2px solid var(--hero-thumb-border);
+}
+
+.chart-bar-met {
+  background: linear-gradient(0deg, var(--chart-met-from) 0%, var(--chart-met-to) 100%);
+}
+
+.chart-bar-mid {
+  background: linear-gradient(0deg, var(--chart-mid-from) 0%, var(--chart-mid-to) 100%);
+}
+
+.theme-ribbon {
+  background: linear-gradient(90deg, var(--ribbon-from) 0%, var(--ribbon-via) 50%, var(--ribbon-to) 100%);
+}
+
+/* Tactile 3D Primary Action Button (Adapts across all 5 palettes) */
 .btn-meadow {
-  background: linear-gradient(180deg, #58d62b 0%, #3db017 100%);
+  background: linear-gradient(180deg, var(--btn-from) 0%, var(--btn-to) 100%);
   color: #ffffff;
   box-shadow:
-    0 3px 0 #287e0e,
-    0 8px 18px -4px rgba(67, 182, 28, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    0 3px 0 var(--btn-edge),
+    0 8px 18px -4px var(--btn-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 .btn-meadow:hover {
-  background: linear-gradient(180deg, #63df35 0%, #44bc1c 100%);
+  background: linear-gradient(180deg, var(--btn-hover-from) 0%, var(--btn-hover-to) 100%);
   box-shadow:
-    0 3px 0 #287e0e,
-    0 10px 22px -4px rgba(67, 182, 28, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 3px 0 var(--btn-edge),
+    0 10px 22px -4px var(--btn-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
 }
 
 .btn-meadow:active {
   transform: translateY(2px) scale(0.985) !important;
   box-shadow:
-    0 1px 0 #287e0e,
-    0 3px 8px rgba(67, 182, 28, 0.24),
+    0 1px 0 var(--btn-edge),
+    0 3px 8px var(--btn-shadow),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 /* Tactile 3D Stepping-Stone Nodes for Learning Path */
 .path-node-active {
-  background: linear-gradient(180deg, #5edd30 0%, #3fb118 100%);
+  background: linear-gradient(180deg, var(--node-active-from) 0%, var(--node-active-to) 100%);
   color: #ffffff;
   box-shadow:
-    0 6px 0 #26780c,
-    0 14px 26px -4px rgba(67, 182, 28, 0.42),
-    0 0 0 6px rgba(67, 182, 28, 0.16),
+    0 6px 0 var(--node-active-edge),
+    0 14px 26px -4px var(--node-active-shadow),
+    0 0 0 6px var(--node-active-ring),
     inset 0 2px 0 rgba(255, 255, 255, 0.42);
 }
 
 .path-node-done {
-  background: linear-gradient(180deg, #47bd1f 0%, #2f8d12 100%);
+  background: linear-gradient(180deg, var(--node-done-from) 0%, var(--node-done-to) 100%);
   color: #ffffff;
   box-shadow:
-    0 5px 0 #1e620a,
-    0 10px 18px -4px rgba(31, 100, 11, 0.28),
+    0 5px 0 var(--node-done-edge),
+    0 10px 18px -4px var(--node-done-shadow),
     inset 0 2px 0 rgba(255, 255, 255, 0.3);
 }
 
 .path-node-upcoming {
-  background: linear-gradient(180deg, #ffffff 0%, #e4f0dc 100%);
-  color: #4b694d;
-  border: 1.5px solid #d4e6ca;
+  background: linear-gradient(180deg, var(--node-up-from) 0%, var(--node-up-to) 100%);
+  color: var(--node-up-ink);
+  border: 1.5px solid var(--node-up-border);
   box-shadow:
-    0 5px 0 #bfd3b5,
-    0 8px 16px -4px rgba(21, 58, 22, 0.1),
-    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    0 5px 0 var(--node-up-edge),
+    0 8px 16px -4px rgba(0, 0, 0, 0.1),
+    inset 0 2px 0 rgba(255, 255, 255, 0.85);
 }
 
 .dark .path-node-upcoming {
-  background: linear-gradient(180deg, #244027 0%, #172c1a 100%);
-  color: #a9c7ab;
-  border: 1.5px solid #2d4d31;
   box-shadow:
-    0 5px 0 #0c190e,
+    0 5px 0 var(--node-up-edge),
     0 10px 18px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }

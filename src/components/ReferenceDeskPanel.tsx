@@ -10,6 +10,7 @@ import {
 import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
 import { speakText } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface ReferenceDeskPanelProps {
   store: AppStore;
@@ -36,6 +37,7 @@ function matchesVerbForm(input: string, expected: string): boolean {
 
 export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store }) => {
   const { data, logActivity, addCustomVocab } = store;
+  const { t, levelLabel } = useI18n();
 
   const [tab, setTab] = useState<RefTab>('irregular');
   const [query, setQuery] = useState<string>('');
@@ -372,13 +374,13 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {(
             [
-              { id: 'irregular', label: `Irregular Verbs (${IRREGULAR_VERBS.length})` },
-              { id: 'phrasal', label: `Phrasal Verbs (${PHRASAL_VERBS.length})` },
-              { id: 'idioms', label: `Idioms & Collocations (${IDIOMS_AND_COLLOCATIONS.length})` },
-              { id: 'families', label: `Word Families (${WORD_FAMILIES.length})` },
+              { id: 'irregular', label: `${t('ref.irregularVerbs')} (${IRREGULAR_VERBS.length})` },
+              { id: 'phrasal', label: `${t('ref.phrasalVerbs')} (${PHRASAL_VERBS.length})` },
+              { id: 'idioms', label: `${t('ref.idioms')} (${IDIOMS_AND_COLLOCATIONS.length})` },
+              { id: 'families', label: `${t('ref.wordFamilies')} (${WORD_FAMILIES.length})` },
               {
                 id: 'pronunciation',
-                label: `Pronunciation (${MINIMAL_PAIRS.length + PRONUNCIATION_TRAPS.length})`,
+                label: `${t('ref.pronunciation')} (${MINIMAL_PAIRS.length + PRONUNCIATION_TRAPS.length})`,
               },
             ] as const
           ).map((item) => (
@@ -423,17 +425,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                tab === 'irregular'
-                  ? 'Search verb (e.g., arise, lie)...'
-                  : tab === 'phrasal'
-                    ? 'Search phrasal verb...'
-                    : tab === 'idioms'
-                      ? 'Search idiom or register...'
-                      : tab === 'families'
-                        ? 'Search root, noun, verb, adj...'
-                        : 'Search sound, pair, or trap...'
-              }
+              placeholder={t('ref.searchVerb')}
               className="w-full rounded-[10px] border border-rule bg-paper-2 pl-9 pr-3 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
             />
           </div>
@@ -447,7 +439,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  { id: 'all', label: 'All Patterns' },
+                  { id: 'all', label: t('ref.allPatterns') },
                   { id: 'AAA', label: 'AAA (cut–cut–cut)' },
                   { id: 'ABB', label: 'ABB (build–built–built)' },
                   { id: 'ABA', label: 'ABA (come–came–come)' },
@@ -474,7 +466,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               onClick={() => setDrillOpen((v) => !v)}
               className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
-              {drillOpen ? 'Hide Quick Drill' : 'Quick V2 / V3 Drill'}
+              {drillOpen ? t('ref.hideDrill') : t('ref.quickDrill')}
             </button>
           </div>
 
@@ -636,7 +628,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
                   }`}
                 >
-                  {lvl === 'all' ? 'All Levels' : lvl}
+                  {lvl === 'all' ? t('common.allLevels') : levelLabel(lvl)}
                 </button>
               ))}
             </div>
@@ -649,7 +641,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               }}
               className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
-              {exprQuizOpen ? 'Hide Phrasal Quiz' : 'Quick Phrasal Quiz'}
+              {exprQuizOpen ? t('ref.hideDrill') : t('ref.quickDrill')}
             </button>
           </div>
 
@@ -813,7 +805,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
                   }`}
                 >
-                  {lvl === 'all' ? 'All Levels' : lvl}
+                  {lvl === 'all' ? t('common.allLevels') : levelLabel(lvl)}
                 </button>
               ))}
             </div>
@@ -826,7 +818,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               }}
               className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
-              {exprQuizOpen ? 'Hide Idiom Quiz' : 'Quick Idiom Quiz'}
+              {exprQuizOpen ? t('ref.hideDrill') : t('ref.quickDrill')}
             </button>
           </div>
 
@@ -996,7 +988,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
                   }`}
                 >
-                  {lvl === 'all' ? 'All Levels' : lvl}
+                  {lvl === 'all' ? t('common.allLevels') : levelLabel(lvl)}
                 </button>
               ))}
             </div>
@@ -1011,7 +1003,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               }}
               className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
-              {wfQuizOpen ? 'Hide Word Formation Quiz' : 'Word Formation Quiz'}
+              {wfQuizOpen ? t('ref.hideDrill') : t('ref.wordFormationQuiz')}
             </button>
           </div>
 

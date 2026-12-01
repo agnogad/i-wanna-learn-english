@@ -26,6 +26,7 @@ import {
   type VocabQuizMode,
 } from '../data/vocabulary';
 import { speakText } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface VocabularyViewProps {
   store: AppStore;
@@ -48,6 +49,7 @@ function shuffleArray<T>(items: T[]): T[] {
 
 export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLevel = 'all' }) => {
   const { data, stats, updateVocabProgress, addCustomVocab, removeCustomVocab } = store;
+  const { t, levelLabel } = useI18n();
   const today = getTodayKey();
 
   const [subView, setSubView] = useState<VocabSubView>('bank');
@@ -405,10 +407,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
   });
 
   const levelCountsLabel = (lvl: Level | 'all') => {
-    if (lvl === 'all') return `All (${dynamicCounts.all})`;
-    if (lvl === 'beginner') return `Beginner (${dynamicCounts.beginner})`;
-    if (lvl === 'intermediate') return `Intermediate (${dynamicCounts.intermediate})`;
-    return `Advanced (${dynamicCounts.advanced})`;
+    if (lvl === 'all') return `${t('common.all')} (${dynamicCounts.all})`;
+    if (lvl === 'beginner') return `${levelLabel('beginner')} (${dynamicCounts.beginner})`;
+    if (lvl === 'intermediate') return `${levelLabel('intermediate')} (${dynamicCounts.intermediate})`;
+    return `${levelLabel('advanced')} (${dynamicCounts.advanced})`;
   };
 
   return (
@@ -417,10 +419,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-rule">
         <div className="space-y-1">
           <p className="font-mono text-[11px] sm:text-xs text-muted tabular-nums">
-            {dynamicCounts.all.toLocaleString()} offline entries · Spaced-repetition · US & UK Speech
+            {t('vocab.metaBar', { count: dynamicCounts.all.toLocaleString() })}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
-            Vocabulary Studio
+            {t('vocab.title')}
           </h1>
         </div>
 
@@ -431,7 +433,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink hover:border-accent/60 transition-colors whitespace-nowrap min-h-[40px] surface-card"
           >
             <Plus className="w-3.5 h-3.5 text-accent" />
-            <span>Add Word</span>
+            <span>{t('vocab.addWord')}</span>
           </button>
 
           {/* Accent Switch */}
@@ -456,10 +458,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
           <div className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 overflow-x-auto no-scrollbar max-w-full surface-card">
             {(
               [
-                { id: 'bank', label: 'Word Bank' },
-                { id: 'flashcards', label: 'Flashcards' },
-                { id: 'quiz', label: 'Vocab Quiz' },
-                { id: 'match', label: 'Match Sprint' },
+                { id: 'bank', label: t('vocab.subBank') },
+                { id: 'flashcards', label: t('vocab.subFlashcards') },
+                { id: 'quiz', label: t('vocab.subQuiz') },
+                { id: 'match', label: t('vocab.subMatch') },
               ] as const
             ).map((tab) => (
               <button
@@ -492,11 +494,11 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
           className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center justify-between gap-4">
-            <h2 className="text-base font-bold text-ink">Add a Personal Word to Your Local Deck</h2>
+            <h2 className="text-base font-bold text-ink">{t('vocab.addPersonalTitle')}</h2>
             <button
               type="button"
               onClick={() => setShowAddWord(false)}
-              aria-label="Close form"
+              aria-label={t('common.close')}
               className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-paper"
             >
               <X className="w-4 h-4" />
@@ -528,9 +530,9 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               onChange={(e) => setNewLevel(e.target.value as Level)}
               className="rounded-[10px] border border-rule bg-paper px-3 py-2 text-sm text-ink min-h-[42px]"
             >
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
+              <option value="beginner">{levelLabel('beginner')}</option>
+              <option value="intermediate">{levelLabel('intermediate')}</option>
+              <option value="advanced">{levelLabel('advanced')}</option>
             </select>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -563,13 +565,13 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               onClick={() => setShowAddWord(false)}
               className="rounded-[10px] border border-rule bg-paper px-4 py-2 text-xs font-semibold text-ink min-h-[40px]"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
             >
-              Save to Local Bank
+              {t('vocab.saveToBank')}
             </button>
           </div>
         </form>
@@ -579,8 +581,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
       {stats.dueVocabCount > 0 && (
         <div className="rounded-xl border border-rule bg-accent-soft/55 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs sm:text-sm font-medium text-accent-soft-ink tabular-nums">
-            Spaced Repetition: <strong>{stats.dueVocabCount}</strong>{' '}
-            {stats.dueVocabCount === 1 ? 'word is' : 'words are'} due for review today.
+            {t('vocab.dueStrip', { count: stats.dueVocabCount })}
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -593,7 +594,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               }}
               className="rounded-[9px] border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-paper hover:opacity-90 min-h-[34px]"
             >
-              Review Due Cards
+              {t('vocab.reviewDueCards')}
             </button>
             <button
               type="button"
@@ -603,7 +604,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               }}
               className="rounded-[9px] border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[34px]"
             >
-              Quiz Due Words
+              {t('vocab.quizDueWords')}
             </button>
           </div>
         </div>
@@ -643,7 +644,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             }}
             className="rounded-[10px] border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink min-h-[40px]"
           >
-            <option value="All">All Topics</option>
+            <option value="All">{t('vocab.allTopics')}</option>
             {data.customVocab.length > 0 && <option value="Personal Deck">Personal Deck ({data.customVocab.length})</option>}
             {VOCAB_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
@@ -663,12 +664,12 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 }}
                 className="rounded-[10px] border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink min-h-[40px]"
               >
-                <option value="all">All Statuses</option>
-                <option value="due">Due Today ({stats.dueVocabCount})</option>
-                <option value="new">New</option>
-                <option value="learning">In Review</option>
-                <option value="mastered">Mastered</option>
-                <option value="bookmarked">Bookmarked</option>
+                <option value="all">{t('vocab.allStatuses')}</option>
+                <option value="due">{t('vocab.dueTodayCount', { count: stats.dueVocabCount })}</option>
+                <option value="new">{t('vocab.statusNew')}</option>
+                <option value="learning">{t('vocab.statusLearning')}</option>
+                <option value="mastered">{t('vocab.statusMastered')}</option>
+                <option value="bookmarked">{t('vocab.statusSaved')}</option>
               </select>
 
               <div className="relative flex-1 sm:w-56">
@@ -680,7 +681,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                     setSearchQuery(e.target.value);
                     setPage(1);
                   }}
-                  placeholder={`Search ${dynamicCounts.all.toLocaleString()} words...`}
+                  placeholder={t('vocab.searchPlaceholder')}
                   className="w-full rounded-[10px] border border-rule bg-paper-2 pl-9 pr-3 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
                 />
               </div>
@@ -694,16 +695,15 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted tabular-nums">
             <span>
-              Showing {filteredWords.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
-              {Math.min(safePage * PAGE_SIZE, filteredWords.length)} of {filteredWords.length.toLocaleString()} matching words
+              {filteredWords.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
+              {Math.min(safePage * PAGE_SIZE, filteredWords.length)} / {filteredWords.length.toLocaleString()} {t('common.words')}
             </span>
-            <span>Tap status to cycle New → In Review → Mastered</span>
           </div>
 
           {paginatedWords.length === 0 ? (
             <div className="rounded-xl border border-rule bg-paper-2 p-10 text-center space-y-3">
               <p className="text-sm font-semibold text-ink">
-                No vocabulary entries match your current filters.
+                {t('vocab.noWordsMatch')}
               </p>
               <button
                 type="button"
@@ -715,7 +715,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 }}
                 className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
               >
-                Clear all filters
+                {t('vocab.resetFilters')}
               </button>
             </div>
           ) : (
@@ -773,7 +773,11 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                       >
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>
-                          {status === 'mastered' ? 'Mastered' : status === 'learning' ? 'In Review' : 'Mark Learning'}
+                          {status === 'mastered'
+                            ? t('vocab.statusMastered')
+                            : status === 'learning'
+                              ? t('vocab.statusLearning')
+                              : t('vocab.markLearning')}
                         </span>
                       </button>
 
@@ -827,10 +831,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink disabled:opacity-45 hover:border-ink/40 min-h-[40px]"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Previous</span>
+                <span>{t('common.previous')}</span>
               </button>
               <span className="font-mono text-xs text-muted tabular-nums">
-                Page {safePage} of {totalPages}
+                {t('vocab.pageInfo', { cur: safePage, total: totalPages })}
               </span>
               <button
                 type="button"
@@ -838,7 +842,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink disabled:opacity-45 hover:border-ink/40 min-h-[40px]"
               >
-                <span>Next</span>
+                <span>{t('common.next')}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -851,7 +855,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="flex items-center justify-between text-xs text-muted tabular-nums">
             <span>
-              Card {(cardIndex % flashcardDeck.length) + 1} of {flashcardDeck.length} · Prioritizes unmastered words
+              {(cardIndex % flashcardDeck.length) + 1} / {flashcardDeck.length}
             </span>
             <button
               type="button"
@@ -862,7 +866,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               className="inline-flex items-center gap-1 font-semibold text-ink hover:text-accent transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Restart deck</span>
+              <span>{t('vocab.restartDeck')}</span>
             </button>
           </div>
 
@@ -878,15 +882,15 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             }}
             className="no-press relative overflow-hidden surface-float rounded-[28px] border border-rule bg-paper-2 p-7 sm:p-11 min-h-[350px] flex flex-col justify-between cursor-pointer hover:border-accent/60 transition-colors"
           >
-            {/* Top Meadow Accent Ribbon */}
+            {/* Top Theme Accent Ribbon */}
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#43b61c] via-[#7ae64d] to-[#2e9411]"
+              className="theme-ribbon absolute inset-x-0 top-0 h-1.5"
             />
 
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-rule-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-paper border border-rule font-mono text-[11px] font-semibold text-muted capitalize">
-                {activeCard.level} · {activeCard.category} · {activeCard.pos}
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-paper border border-rule font-mono text-[11px] font-semibold text-muted">
+                {levelLabel(activeCard.level)} · {activeCard.category} · {activeCard.pos}
               </span>
               <button
                 type="button"
@@ -901,7 +905,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper px-3.5 py-1.5 text-xs font-bold text-ink hover:border-accent min-h-[38px]"
               >
                 <Volume2 className="w-3.5 h-3.5 text-accent" />
-                <span>Listen</span>
+                <span>{t('common.listen')}</span>
               </button>
             </div>
 
@@ -926,14 +930,14 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 <div className="pt-4 space-y-3">
                   <div className="w-12 h-1 rounded-full bg-accent-soft mx-auto" aria-hidden="true" />
                   <p className="text-xs text-muted">
-                    Tap card or press Space to reveal meaning and example
+                    {t('vocab.tapToFlip')}
                   </p>
                 </div>
               )}
             </div>
 
             <div className="text-center font-mono text-[11px] text-muted pt-3 border-t border-rule-2">
-              {cardFlipped ? 'Rate your recall below' : 'Try recalling the definition and using it in a sentence'}
+              {t('vocab.flipCard')} (Space)
             </div>
           </div>
 
@@ -943,26 +947,23 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               onClick={() => handleRateCard('learning', false)}
               className="rounded-full border border-rule bg-paper-2 surface-card py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold text-warn-ink hover:border-warn/60 transition-colors min-h-[48px]"
             >
-              1 · Again
+              {t('vocab.rateAgain')}
             </button>
             <button
               type="button"
               onClick={() => handleRateCard('learning', true)}
               className="rounded-full border border-rule bg-paper-2 surface-card py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold text-ink hover:border-accent/60 transition-colors min-h-[48px]"
             >
-              2 · Learning
+              {t('vocab.rateLearning')}
             </button>
             <button
               type="button"
               onClick={() => handleRateCard('mastered', true)}
               className="btn-meadow rounded-full py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold min-h-[48px]"
             >
-              3 · Mastered
+              {t('vocab.rateMastered')}
             </button>
           </div>
-          <p className="text-center font-mono text-[11px] text-muted">
-            Shortcuts: Space = Flip · A = Listen · 1 / 2 / 3 = Rate recall
-          </p>
         </div>
       )}
 
@@ -972,25 +973,25 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
           {!quizQuestions ? (
             <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
               <div className="space-y-1.5">
-                <h2 className="text-xl font-bold text-ink">Configure Vocabulary Quiz</h2>
+                <h2 className="text-xl font-bold text-ink">{t('vocab.quizConfigTitle')}</h2>
                 <p className="text-sm text-ink-2 leading-relaxed">
-                  Generates interactive questions directly from all {filteredWords.length.toLocaleString()} words in your selected level & topic—100% offline.
+                  {filteredWords.length.toLocaleString()} {t('common.words')}
                 </p>
               </div>
 
               <div className="space-y-5">
                 <div>
                   <span className="block text-xs font-semibold text-ink mb-2">
-                    Question Format
+                    {t('vocab.quizFormat')}
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                     {(
                       [
-                        { id: 'mixed', label: 'Mixed All' },
+                        { id: 'mixed', label: 'Mixed' },
                         { id: 'definition', label: 'Definition' },
-                        { id: 'cloze', label: 'Context Cloze' },
-                        { id: 'listening', label: 'Listening' },
-                        { id: 'typing', label: 'Type Spelling' },
+                        { id: 'cloze', label: 'Cloze' },
+                        { id: 'listening', label: t('dash.tileListening') },
+                        { id: 'typing', label: 'Spelling' },
                       ] as const
                     ).map((m) => (
                       <button
@@ -1011,7 +1012,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
 
                 <div>
                   <span className="block text-xs font-semibold text-ink mb-2">
-                    Session Length
+                    {t('vocab.sessionLength')}
                   </span>
                   <div className="grid grid-cols-3 gap-2">
                     {[10, 20, 30].map((num) => (
@@ -1025,7 +1026,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                             : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
                         }`}
                       >
-                        {num} Questions
+                        {num} {t('common.qs')}
                       </button>
                     ))}
                   </div>
@@ -1039,7 +1040,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                     className="h-4 w-4 rounded border-rule accent-[var(--color-accent)]"
                   />
                   <span className="text-sm text-ink-2">
-                    Prioritize words I haven’t mastered yet
+                    {t('vocab.prioritizeUnmastered')}
                   </span>
                 </label>
               </div>
@@ -1049,17 +1050,17 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 onClick={() => handleStartQuiz(false)}
                 className="w-full rounded-[10px] border border-ink bg-ink py-3 px-6 text-sm font-semibold text-paper hover:opacity-90 transition-opacity min-h-[48px]"
               >
-                Start {quizCount}-Question Quiz
+                {t('vocab.startNQuiz', { count: quizCount })}
               </button>
             </div>
           ) : quizFinished ? (
             <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-8 text-center space-y-5">
-              <p className="text-xs font-semibold text-muted">Vocabulary Quiz Complete</p>
+              <p className="text-xs font-semibold text-muted">{t('vocab.quizComplete')}</p>
               <h2 className="font-display text-5xl font-bold text-ink tabular-nums">
                 {Math.round((quizScore / quizQuestions.length) * 100)}%
               </h2>
               <p className="text-sm text-ink-2 tabular-nums max-w-md mx-auto">
-                You answered {quizScore} out of {quizQuestions.length} questions accurately. Every answer updated your spaced-repetition schedule.
+                {quizScore} / {quizQuestions.length} {t('common.correct')}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
@@ -1067,14 +1068,14 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                   onClick={() => handleStartQuiz(false)}
                   className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                 >
-                  New Quiz Round
+                  {t('vocab.newQuizRound')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setQuizQuestions(null)}
                   className="rounded-[10px] border border-rule bg-paper px-5 py-2.5 text-sm font-semibold text-ink hover:border-ink/40 min-h-[44px]"
                 >
-                  Change Settings
+                  {t('vocab.changeSettings')}
                 </button>
               </div>
             </div>
@@ -1092,16 +1093,15 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               return (
                 <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
                   <div className="flex items-center justify-between gap-4 text-xs text-muted tabular-nums">
-                    <span className="capitalize">
-                      Question {quizIdx + 1} of {quizQuestions.length} ·{' '}
-                      {isTypingMode ? 'active spelling' : q.mode} · {q.wordItem.level}
+                    <span>
+                      {t('placement.questionOf', { cur: quizIdx + 1, total: quizQuestions.length })} · {levelLabel(q.wordItem.level)}
                     </span>
                     <button
                       type="button"
                       onClick={() => setQuizQuestions(null)}
                       className="font-semibold text-ink hover:text-accent transition-colors"
                     >
-                      Exit Quiz
+                      {t('vocab.exitQuiz')}
                     </button>
                   </div>
 
@@ -1310,9 +1310,9 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                   {matchMatchedIds.length} / {matchPairs.length} paired · {matchMistakes} {matchMistakes === 1 ? 'miss' : 'misses'}
                   {matchBestSec !== null ? ` · Best ${String(Math.floor(matchBestSec / 60)).padStart(2, '0')}:${String(matchBestSec % 60).padStart(2, '0')}` : ''}
                 </p>
-                <h2 className="font-display text-2xl font-semibold text-ink mt-0.5">
-                  Match each English word with its definition
-                </h2>
+                  <h2 className="font-display text-2xl font-semibold text-ink mt-0.5">
+                    {t('vocab.matchTitle')}
+                  </h2>
               </div>
 
               <div className="flex items-center gap-3">
@@ -1326,7 +1326,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                   className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[38px]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>New Round</span>
+                  <span>{t('vocab.startMatch')}</span>
                 </button>
               </div>
             </div>
@@ -1334,21 +1334,21 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             {matchCompleted ? (
               <div className="rounded-xl border border-rule bg-paper p-7 text-center space-y-4">
                 <p className="font-mono text-xs uppercase tracking-wider text-accent">
-                  Sprint Cleared
+                  {t('vocab.sprintCleared')}
                 </p>
                 <p className="font-display text-5xl font-semibold text-ink tabular-nums">
                   {String(Math.floor(matchSeconds / 60)).padStart(2, '0')}:
                   {String(matchSeconds % 60).padStart(2, '0')}
                 </p>
                 <p className="text-sm text-ink-2 tabular-nums">
-                  Matched all {matchPairs.length} pairs with {matchMistakes} {matchMistakes === 1 ? 'miss' : 'misses'}. Every matched word updated your spaced-repetition schedule (+{matchPairs.length * 5} XP).
+                  +{matchPairs.length * 5} XP
                 </p>
                 <button
                   type="button"
                   onClick={startMatchRound}
                   className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                 >
-                  Start Next 6-Pair Round
+                  {t('vocab.nextMatchRound')}
                 </button>
               </div>
             ) : (
@@ -1356,7 +1356,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 {/* Left Column: Headwords */}
                 <div className="space-y-2.5">
                   <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    1. Select a Word
+                    {t('vocab.selectWordStep')}
                   </p>
                   {matchPairs.map((item) => {
                     const matched = matchMatchedIds.includes(item.id);
@@ -1415,7 +1415,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 {/* Right Column: Shuffled Definitions */}
                 <div className="space-y-2.5">
                   <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    2. Match Its Definition
+                    {t('vocab.matchDefStep')}
                   </p>
                   {matchDefOrder.map((item) => {
                     const matched = matchMatchedIds.includes(item.id);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Level, NavTab } from './types';
 import { useAppStore } from './hooks/useAppStore';
+import { I18nProvider } from './i18n';
 import { Layout } from './components/Layout';
 import { DashboardView } from './components/DashboardView';
 import { VocabularyView } from './components/VocabularyView';
@@ -18,7 +19,8 @@ export default function App() {
   const [presetLessonId, setPresetLessonId] = useState<string | undefined>(undefined);
   const [presetGrammarSection, setPresetGrammarSection] = useState<'curriculum' | 'reference'>('curriculum');
   const [presetShadowingId, setPresetShadowingId] = useState<string | undefined>(undefined);
-  const [presetDrillType, setPresetDrillType] = useState<DrillType>('builder');
+  const [presetDrillType, setPresetDrillType] = useState<DrillType>('listening');
+  const [presetListeningVideoId, setPresetListeningVideoId] = useState<string | undefined>(undefined);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [placementOpen, setPlacementOpen] = useState<boolean>(false);
@@ -42,7 +44,10 @@ export default function App() {
       setPresetGrammarSection('curriculum');
     }
     if (tab !== 'shadowing') setPresetShadowingId(undefined);
-    if (tab !== 'exercises') setPresetDrillType('builder');
+    if (tab !== 'exercises') {
+      setPresetDrillType('listening');
+      setPresetListeningVideoId(undefined);
+    }
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -73,12 +78,24 @@ export default function App() {
   const handleJumpToPractice = (mode: DrillType, level: Level) => {
     setPresetLevel(level);
     setPresetDrillType(mode);
+    setPresetListeningVideoId(undefined);
+    setActiveTab('exercises');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleJumpToListening = (videoId: string, level: Level) => {
+    setPresetLevel(level);
+    setPresetDrillType('listening');
+    setPresetListeningVideoId(videoId);
     setActiveTab('exercises');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <>
+    <I18nProvider
+      preference={store.data.uiLanguage ?? 'auto'}
+      onChangePreference={store.setUiLanguage}
+    >
       <Layout
         activeTab={activeTab}
         onSelectTab={(tab) => handleNavigate(tab)}
@@ -86,6 +103,7 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
         streak={store.stats.streak}
         totalXp={store.stats.totalXp}
+        palette={store.data.palette}
         reminderBanner={store.activeReminderBanner}
         onDismissReminder={store.dismissReminderBanner}
       >
@@ -121,10 +139,11 @@ export default function App() {
         )}
         {activeTab === 'exercises' && (
           <ExercisesView
-            key={`${presetLevel ?? 'default'}-${presetDrillType}`}
+            key={`${presetLevel ?? 'default'}-${presetDrillType}-${presetListeningVideoId ?? 'none'}`}
             store={store}
             initialLevel={presetLevel ?? 'beginner'}
             initialDrillType={presetDrillType}
+            initialListeningVideoId={presetListeningVideoId}
           />
         )}
       </Layout>
@@ -142,6 +161,7 @@ export default function App() {
         onJumpToGrammar={handleJumpToGrammar}
         onJumpToReference={handleJumpToReference}
         onJumpToShadowing={handleJumpToShadowing}
+        onJumpToListening={handleJumpToListening}
         onJumpToPractice={handleJumpToPractice}
         onNavigate={(tab) => handleNavigate(tab)}
       />
@@ -152,7 +172,7 @@ export default function App() {
         store={store}
         onNavigate={handleNavigate}
       />
-    </>
+    </I18nProvider>
   );
 }
 

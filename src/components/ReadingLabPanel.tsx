@@ -13,6 +13,7 @@ import type { AppStore } from '../hooks/useAppStore';
 import type { Level, ReadingGlossaryTerm, ReadingPassage } from '../types';
 import { READING_PASSAGES } from '../data/readingPassages';
 import { speakText, stopSpeaking } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface ReadingLabPanelProps {
   store: AppStore;
@@ -21,6 +22,7 @@ interface ReadingLabPanelProps {
 
 export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }) => {
   const { data, recordReadingComplete, addCustomVocab } = store;
+  const { t, levelLabel } = useI18n();
 
   const passages = useMemo(
     () => READING_PASSAGES.filter((p) => p.level === level),
@@ -240,18 +242,18 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
           <div className="flex flex-wrap items-start justify-between gap-4 pb-5 editorial-double-rule">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted tabular-nums">
-                <span className="capitalize">{activePassage.level}</span>
+                <span>{levelLabel(activePassage.level)}</span>
                 <span>·</span>
                 <span>{activePassage.cefr}</span>
                 <span>·</span>
                 <span>{activePassage.topic}</span>
                 <span>·</span>
-                <span>{wordCount} words</span>
+                <span>{wordCount} {t('common.words')}</span>
                 {isCompleted && (
                   <span className="font-sans inline-flex items-center gap-1 text-xs font-semibold text-accent">
                     <span>·</span>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Completed</span>
+                    <span>{t('common.completed')}</span>
                   </span>
                 )}
               </div>
@@ -270,7 +272,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               }`}
             >
               {isSpeaking ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
-              <span>{isSpeaking ? 'Stop Audio' : 'Read Aloud'}</span>
+              <span>{isSpeaking ? t('reading.stopReading') : t('reading.readAloud')}</span>
             </button>
           </div>
 
@@ -287,7 +289,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                 }`}
               >
                 <Timer className="w-3.5 h-3.5 text-accent" />
-                <span>{timerRunning ? 'Finish & Calculate WPM' : 'Measure Reading Speed'}</span>
+                <span>{timerRunning ? t('reading.stopTimer') : t('reading.startTimer')}</span>
               </button>
 
               {(timerRunning || elapsedSec > 0) && (
@@ -343,7 +345,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
 
           <p className="text-xs text-muted flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5 text-accent shrink-0" />
-            <span>Tap any underlined vocabulary word below to inspect its meaning and save it to your deck.</span>
+            <span>{t('reading.tapGlossaryHint')}</span>
           </p>
 
           {/* Article Body — Literary Journal Reading Measure & Drop Cap */}
@@ -374,7 +376,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
           <div className="rounded-[10px] border border-rule bg-paper p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                Key Vocabulary ({activePassage.glossary.length})
+                {t('reading.glossary')} ({activePassage.glossary.length})
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {activePassage.glossary.map((item) => (
@@ -409,7 +411,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                       className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-2 px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-ink/40"
                     >
                       <Volume2 className="w-3.5 h-3.5 text-accent" />
-                      <span>Hear</span>
+                      <span>{t('common.hear')}</span>
                     </button>
                     <button
                       type="button"
@@ -417,7 +419,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                       className="inline-flex items-center gap-1 rounded-lg border border-ink bg-ink px-2.5 py-1.5 text-xs font-semibold text-paper hover:opacity-90"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Save to Deck</span>
+                      <span>{t('reading.saveToDeck')}</span>
                     </button>
                   </div>
                 </div>
@@ -426,7 +428,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               </div>
             ) : (
               <p className="text-xs text-muted pt-1">
-                Select any underlined word in the text or keyword above to view pronunciation, definition, and usage.
+                {t('reading.tapGlossaryHint')}
               </p>
             )}
 
@@ -442,9 +444,9 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
         <section className="lg:col-span-5 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
           <div className="pb-3 border-b border-ink flex items-baseline justify-between gap-2">
             <div>
-              <h3 className="text-base font-bold text-ink">Comprehension Check</h3>
+              <h3 className="text-base font-bold text-ink">{t('reading.comprehension')}</h3>
               <p className="text-xs text-muted mt-0.5">
-                {activePassage.questions.length} questions · Main idea, detail & inference
+                {activePassage.questions.length} {t('common.questions')}
               </p>
             </div>
             {submitted && (
@@ -517,12 +519,12 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               onClick={handleSubmitQuiz}
               className="w-full rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[44px]"
             >
-              Check Comprehension
+              {t('reading.submitAnswers')}
             </button>
           ) : (
             <div className="rounded-[10px] border border-rule bg-paper p-4 space-y-3">
               <p className="text-sm font-bold text-ink">
-                Score: {correctCount} / {activePassage.questions.length} (+{Math.max(12, correctCount * 6)} XP logged)
+                {t('common.score')}: {correctCount} / {activePassage.questions.length} (+{Math.max(12, correctCount * 6)} XP)
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -533,7 +535,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                   }}
                   className="rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink min-h-[40px]"
                 >
-                  Retry Questions
+                  {t('reading.retryQuestions')}
                 </button>
                 {passages.length > 1 && (
                   <button
@@ -545,7 +547,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                     }}
                     className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
                   >
-                    Next Article
+                    {t('reading.nextArticle')}
                   </button>
                 )}
               </div>

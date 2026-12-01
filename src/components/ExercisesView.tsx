@@ -20,17 +20,29 @@ import {
 import { READING_PASSAGES } from '../data/readingPassages';
 import { WRITING_PROMPTS } from '../data/writingPrompts';
 import { DIALOGUE_SCENARIOS } from '../data/dialogues';
+import { LISTENING_VIDEOS } from '../data/listeningVideos';
 import { ReadingLabPanel } from './ReadingLabPanel';
 import { WritingLabPanel } from './WritingLabPanel';
 import { DialogueLabPanel } from './DialogueLabPanel';
+import { ListeningLabPanel } from './ListeningLabPanel';
 import { speakText } from '../utils/speech';
+import { useI18n } from '../i18n';
 
-export type DrillType = 'builder' | 'error' | 'cloze' | 'dictation' | 'reading' | 'writing' | 'dialogue';
+export type DrillType =
+  | 'listening'
+  | 'builder'
+  | 'error'
+  | 'cloze'
+  | 'dictation'
+  | 'reading'
+  | 'writing'
+  | 'dialogue';
 
 interface ExercisesViewProps {
   store: AppStore;
   initialLevel?: Level;
   initialDrillType?: DrillType;
+  initialListeningVideoId?: string;
 }
 
 function normalizeWord(w: string): string {
@@ -51,9 +63,11 @@ function buildDictationHint(sentence: string): string {
 export const ExercisesView: React.FC<ExercisesViewProps> = ({
   store,
   initialLevel = 'beginner',
-  initialDrillType = 'builder',
+  initialDrillType = 'listening',
+  initialListeningVideoId,
 }) => {
   const { data, recordExerciseComplete } = store;
+  const { t, levelLabel } = useI18n();
 
   const [level, setLevel] = useState<Level>(initialLevel);
   const [drillType, setDrillType] = useState<DrillType>(initialDrillType);
@@ -322,8 +336,17 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
     [level]
   );
 
+  const levelListening = useMemo(
+    () => LISTENING_VIDEOS.filter((v) => v.level === level),
+    [level]
+  );
+
   const drillStats = useMemo(
     () => ({
+      listening: {
+        done: levelListening.filter((v) => data.listeningProgress[v.id]?.completed).length,
+        total: levelListening.length,
+      },
       builder: {
         done: allBuilderList.filter((e) => completedSet.has(e.id)).length,
         total: allBuilderList.length,
@@ -361,8 +384,10 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       completedSet,
       data.completedDialogues,
       data.completedReadings,
+      data.listeningProgress,
       data.writingDrafts,
       levelDialogues,
+      levelListening,
       levelReadings,
       levelWriting,
     ]
@@ -372,10 +397,10 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
     <div className="max-w-3xl mx-auto rounded-xl border border-rule border-t-2 border-t-accent bg-paper-2 p-8 text-center space-y-3">
       <CheckCircle2 className="w-8 h-8 text-accent mx-auto" />
       <h2 className="text-lg font-bold text-ink">
-        All {categoryLabel} drills completed for {level}!
+        {t('practice.allDoneTitle', { category: categoryLabel, level: levelLabel(level) })}
       </h2>
       <p className="text-sm text-muted max-w-md mx-auto">
-        Switch off “Uncompleted Only” to review finished items, or advance to another difficulty tier.
+        {t('practice.allDoneDesc')}
       </p>
       <div className="pt-2">
         <button
@@ -383,7 +408,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
           onClick={handleToggleHideCompleted}
           className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
         >
-          Show All Drills
+          {t('practice.showAllDrills')}
         </button>
       </div>
     </div>
@@ -395,10 +420,20 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-rule">
         <div className="space-y-1">
           <p className="font-mono text-[11px] sm:text-xs text-muted">
-            {SENTENCE_BUILDER_EXERCISES.length + ERROR_SPOT_EXERCISES.length + CLOZE_PASSAGE_EXERCISES.length + DICTATION_EXERCISES.length} drills · {READING_PASSAGES.length} reading · {WRITING_PROMPTS.length} writing · {DIALOGUE_SCENARIOS.length} dialogues
+            {t('practice.metaBar', {
+              videos: LISTENING_VIDEOS.length,
+              drills:
+                SENTENCE_BUILDER_EXERCISES.length +
+                ERROR_SPOT_EXERCISES.length +
+                CLOZE_PASSAGE_EXERCISES.length +
+                DICTATION_EXERCISES.length,
+              readings: READING_PASSAGES.length,
+              writings: WRITING_PROMPTS.length,
+              dialogues: DIALOGUE_SCENARIOS.length,
+            })}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
-            Interactive Practice Lab
+            {t('practice.title')}
           </h1>
         </div>
 
@@ -414,7 +449,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 : 'border-rule bg-paper-2 text-ink-2 hover:border-accent/50'
             }`}
           >
-            {hideCompleted ? 'Uncompleted Only' : 'Show All'}
+            {hideCompleted ? t('common.uncompletedOnly') : t('common.showAll')}
           </button>
 
           {/* Level Segmented Tabs */}
@@ -442,16 +477,17 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       </div>
 
       {/* Exercise Mode Selector: horizontal snap strip on mobile, responsive grid on tablet/desktop */}
-      <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-7 gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-3.5 px-3.5 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+      <div className="flex sm:grid sm:grid-cols-4 lg:grid-cols-8 gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-3.5 px-3.5 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
         {(
           [
-            { id: 'builder', num: '01', title: 'Sentence Builder', desc: 'Natural word order' },
-            { id: 'error', num: '02', title: 'Spot the Error', desc: 'Subtle grammar slips' },
-            { id: 'cloze', num: '03', title: 'Context Cloze', desc: 'Cohesive passages' },
-            { id: 'dictation', num: '04', title: 'Audio Dictation', desc: 'Listen & transcribe' },
-            { id: 'reading', num: '05', title: 'Graded Reading', desc: 'Articles & glossary' },
-            { id: 'writing', num: '06', title: 'Guided Writing', desc: 'Essays & analyzer' },
-            { id: 'dialogue', num: '07', title: 'Real Dialogues', desc: 'Branching roleplay' },
+            { id: 'listening', title: t('practice.modeListening'), desc: t('practice.modeListeningDesc') },
+            { id: 'builder', title: t('practice.modeBuilder'), desc: t('practice.modeBuilderDesc') },
+            { id: 'error', title: t('practice.modeError'), desc: t('practice.modeErrorDesc') },
+            { id: 'cloze', title: t('practice.modeCloze'), desc: t('practice.modeClozeDesc') },
+            { id: 'dictation', title: t('practice.modeDictation'), desc: t('practice.modeDictationDesc') },
+            { id: 'reading', title: t('practice.modeReading'), desc: t('practice.modeReadingDesc') },
+            { id: 'writing', title: t('practice.modeWriting'), desc: t('practice.modeWritingDesc') },
+            { id: 'dialogue', title: t('practice.modeDialogue'), desc: t('practice.modeDialogueDesc') },
           ] as const
         ).map((tab) => {
           const active = drillType === tab.id;
@@ -487,15 +523,15 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
           <div className="max-w-3xl mx-auto rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
-                <span className="capitalize font-mono">
-                  Exercise {safeBuilderIdx + 1} / {builderList.length} · {currentBuilder.level} ·{' '}
+                <span className="font-mono">
+                  {t('practice.exerciseNum', { cur: safeBuilderIdx + 1, total: builderList.length })} · {levelLabel(currentBuilder.level)} ·{' '}
                   {currentBuilder.topic}
                 </span>
                 {completedSet.has(currentBuilder.id) && (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
                     <span>·</span>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Done</span>
+                    <span>{t('common.done')}</span>
                   </span>
                 )}
               </div>
@@ -503,7 +539,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepBuilder(-1)}
-                  aria-label="Previous sentence"
+                  aria-label={t('common.previous')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -511,7 +547,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepBuilder(1)}
-                  aria-label="Next sentence"
+                  aria-label={t('common.next')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -521,16 +557,16 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
             <div className="space-y-1.5">
               <h2 className="text-lg sm:text-xl font-bold text-ink">
-                Tap the phrases in the right order to form an accurate English sentence.
+                {t('practice.builderPrompt')}
               </h2>
-              <p className="text-xs text-muted">Hint: {currentBuilder.hint}</p>
+              <p className="text-xs text-muted">{t('common.hint')}: {currentBuilder.hint}</p>
             </div>
 
             {/* Constructed Sentence Drop Zone */}
             <div className="min-h-[78px] rounded-[10px] border border-dashed border-rule bg-paper p-4 flex flex-wrap items-center gap-2">
               {chosenIndices.length === 0 ? (
                 <span className="text-xs text-muted">
-                  Select words below to build your sentence...
+                  {t('practice.builderDropHint')}
                 </span>
               ) : (
                 chosenIndices.map((tokenIdx, pos) => (
@@ -579,7 +615,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink min-h-[40px]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Clear</span>
+                  <span>{t('common.clear')}</span>
                 </button>
                 <button
                   type="button"
@@ -587,7 +623,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   onClick={handleCheckBuilder}
                   className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[44px]"
                 >
-                  Check Sentence
+                  {t('practice.checkSentence')}
                 </button>
               </div>
             ) : (
@@ -601,12 +637,12 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     {builderCorrect ? (
                       <>
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Spotless syntax (+12 XP)</span>
+                        <span>{t('practice.spotlessSyntax')}</span>
                       </>
                     ) : (
                       <>
                         <XCircle className="w-4 h-4" />
-                        <span>Correct order: “{currentBuilder.correctSentence}”</span>
+                        <span>{t('practice.correctOrder', { sentence: currentBuilder.correctSentence })}</span>
                       </>
                     )}
                   </span>
@@ -616,7 +652,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     className="inline-flex items-center gap-1 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-accent" />
-                    <span>Listen</span>
+                    <span>{t('common.listen')}</span>
                   </button>
                 </div>
                 <p className="text-sm text-ink-2 leading-relaxed">{currentBuilder.explanation}</p>
@@ -630,7 +666,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                       }}
                       className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink min-h-[42px]"
                     >
-                      Try Again
+                      {t('common.retry')}
                     </button>
                   )}
                   <button
@@ -638,14 +674,14 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     onClick={() => stepBuilder(1)}
                     className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                   >
-                    Next Sentence <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
+                    {t('practice.nextSentence')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                   </button>
                 </div>
               </div>
             )}
           </div>
         ) : (
-          renderAllDoneCard('Sentence Builder')
+          renderAllDoneCard(t('practice.modeBuilder'))
         ))}
 
       {/* DRILL 2: SPOT THE ERROR */}
@@ -654,15 +690,15 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
           <div className="max-w-3xl mx-auto rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
-                <span className="capitalize font-mono">
-                  Exercise {safeErrorIdx + 1} / {errorList.length} · {currentError.level} ·{' '}
+                <span className="font-mono">
+                  {t('practice.exerciseNum', { cur: safeErrorIdx + 1, total: errorList.length })} · {levelLabel(currentError.level)} ·{' '}
                   {currentError.topic}
                 </span>
                 {completedSet.has(currentError.id) && (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
                     <span>·</span>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Done</span>
+                    <span>{t('common.done')}</span>
                   </span>
                 )}
               </div>
@@ -670,7 +706,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepError(-1)}
-                  aria-label="Previous error drill"
+                  aria-label={t('common.previous')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -678,7 +714,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepError(1)}
-                  aria-label="Next error drill"
+                  aria-label={t('common.next')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -688,10 +724,10 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
             <div className="space-y-1">
               <h2 className="text-lg sm:text-xl font-bold text-ink">
-                Select the single segment that contains a grammatical mistake.
+                {t('practice.errorPrompt')}
               </h2>
               <p className="text-xs text-muted hidden sm:block">
-                Keyboard tip: Press 1–4 to pick a segment, Enter for next.
+                {t('practice.errorKeyTip')}
               </p>
             </div>
 
@@ -742,8 +778,11 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   }`}
                 >
                   {pickedSegment === currentError.errorIndex
-                    ? `Sharp eye (+12 XP) — Replace with “${currentError.correction}”`
-                    : `The error is in segment ${currentError.errorIndex + 1} — Use “${currentError.correction}”`}
+                    ? t('practice.errorCorrect', { correction: currentError.correction })
+                    : t('practice.errorWrong', {
+                        num: currentError.errorIndex + 1,
+                        correction: currentError.correction,
+                      })}
                 </p>
                 <p className="text-sm text-ink-2 leading-relaxed">{currentError.explanation}</p>
                 <button
@@ -751,13 +790,13 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   onClick={() => stepError(1)}
                   className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                 >
-                  Next Error Drill <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
+                  {t('practice.nextError')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                 </button>
               </div>
             )}
           </div>
         ) : (
-          renderAllDoneCard('Spot the Error')
+          renderAllDoneCard(t('practice.modeError'))
         ))}
 
       {/* DRILL 3: CONTEXT CLOZE PASSAGES */}
@@ -766,15 +805,15 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
           <div className="max-w-3xl mx-auto rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
-                <span className="capitalize font-mono">
-                  Passage {safeClozeIdx + 1} / {clozeList.length} · {currentCloze.level} ·{' '}
+                <span className="font-mono">
+                  {t('practice.passageNum', { cur: safeClozeIdx + 1, total: clozeList.length })} · {levelLabel(currentCloze.level)} ·{' '}
                   {currentCloze.topic}
                 </span>
                 {completedSet.has(currentCloze.id) && (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
                     <span>·</span>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Done</span>
+                    <span>{t('common.done')}</span>
                   </span>
                 )}
               </div>
@@ -782,7 +821,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepCloze(-1)}
-                  aria-label="Previous passage"
+                  aria-label={t('common.previous')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -790,7 +829,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepCloze(1)}
-                  aria-label="Next passage"
+                  aria-label={t('common.next')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -812,7 +851,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     <span>{part}</span>
                     {blank && (
                       <select
-                        aria-label={`Blank ${idx + 1}`}
+                        aria-label={t('practice.blankNum', { num: idx + 1 })}
                         disabled={clozeChecked}
                         value={chosen}
                         onChange={(e) =>
@@ -826,7 +865,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                               : 'border-rule bg-paper text-ink'
                         }`}
                       >
-                        <option value="">Choose...</option>
+                        <option value="">{t('practice.chooseOption')}</option>
                         {blank.options.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}
@@ -847,7 +886,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   onClick={handleCheckCloze}
                   className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[44px]"
                 >
-                  Check Passage
+                  {t('practice.checkPassage')}
                 </button>
               </div>
             ) : (
@@ -864,7 +903,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                         )}
                         <span className="text-ink-2">
                           <strong className="text-ink">
-                            Blank {idx + 1} ({b.answer}):
+                            {t('practice.blankNum', { num: idx + 1 })} ({b.answer}):
                           </strong>{' '}
                           {b.explanation}
                         </span>
@@ -881,21 +920,21 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     }}
                     className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink min-h-[42px]"
                   >
-                    Retry Passage
+                    {t('practice.retryPassage')}
                   </button>
                   <button
                     type="button"
                     onClick={() => stepCloze(1)}
                     className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                   >
-                    Next Passage <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
+                    {t('practice.nextPassage')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                   </button>
                 </div>
               </div>
             )}
           </div>
         ) : (
-          renderAllDoneCard('Context Cloze')
+          renderAllDoneCard(t('practice.modeCloze'))
         ))}
 
       {/* DRILL 4: OFFLINE AUDIO DICTATION */}
@@ -904,15 +943,15 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
           <div className="max-w-3xl mx-auto rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
-                <span className="capitalize font-mono">
-                  Dictation {safeDictIdx + 1} / {dictationList.length} · {currentDict.level} ·{' '}
+                <span className="font-mono">
+                  {t('practice.dictationNum', { cur: safeDictIdx + 1, total: dictationList.length })} · {levelLabel(currentDict.level)} ·{' '}
                   {currentDict.topic}
                 </span>
                 {completedSet.has(currentDict.id) && (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
                     <span>·</span>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Done</span>
+                    <span>{t('common.done')}</span>
                   </span>
                 )}
               </div>
@@ -920,7 +959,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepDict(-1)}
-                  aria-label="Previous dictation"
+                  aria-label={t('common.previous')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -928,7 +967,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepDict(1)}
-                  aria-label="Next dictation"
+                  aria-label={t('common.next')}
                   className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper text-ink hover:border-ink/40"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -938,11 +977,10 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
             <div className="space-y-1.5">
               <h2 className="text-lg sm:text-xl font-bold text-ink">
-                Listen closely and type the exact sentence you hear.
+                {t('practice.dictationPrompt')}
               </h2>
               <p className="text-xs text-muted">
-                Works 100% offline using your device’s English voice synthesis ·{' '}
-                {currentDict.sentence.split(/\s+/).length} words
+                {t('practice.dictationSub', { count: currentDict.sentence.split(/\s+/).length })}
               </p>
             </div>
 
@@ -954,14 +992,14 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   className="inline-flex items-center gap-2 rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                 >
                   <Volume2 className="w-4 h-4" />
-                  <span>Play Normal</span>
+                  <span>{t('practice.playNormal')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => speakText(currentDict.sentence, { rate: 0.7, accent: dictAccent })}
                   className="inline-flex items-center gap-2 rounded-[10px] border border-rule bg-paper px-4 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[44px]"
                 >
-                  <span>Play Slowly (0.7x)</span>
+                  <span>{t('practice.playSlowly')}</span>
                 </button>
               </div>
 
@@ -993,7 +1031,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   }`}
                 >
                   {showDictHint ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  <span>{showDictHint ? 'Hide Hint' : 'Letter Hint'}</span>
+                  <span>{showDictHint ? t('practice.hideHint') : t('practice.letterHint')}</span>
                 </button>
               </div>
             </div>
@@ -1006,7 +1044,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
             <div>
               <label htmlFor="dictation-input" className="sr-only">
-                Type the sentence you hear
+                {t('practice.dictationPrompt')}
               </label>
               <textarea
                 id="dictation-input"
@@ -1020,7 +1058,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     handleCheckDictation();
                   }
                 }}
-                placeholder="Type the spoken sentence here... (Ctrl/⌘ + Enter to check)"
+                placeholder={t('practice.dictationPlaceholder')}
                 className="w-full rounded-[10px] border border-rule bg-paper p-4 text-base text-ink placeholder:text-muted"
               />
             </div>
@@ -1033,7 +1071,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   onClick={handleCheckDictation}
                   className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[44px]"
                 >
-                  Check Transcription
+                  {t('practice.checkTranscription')}
                 </button>
               </div>
             ) : (
@@ -1045,7 +1083,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                         dictationDiff.accuracy >= 80 ? 'text-ok' : 'text-warn'
                       }`}
                     >
-                      Word Accuracy: {dictationDiff.accuracy}%
+                      {t('practice.wordAccuracy', { pct: dictationDiff.accuracy })}
                       {dictationDiff.accuracy >= 80 ? ' (+15 XP)' : ''}
                     </span>
                   </div>
@@ -1066,7 +1104,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                     ))}
                   </p>
 
-                  <p className="text-xs text-muted">Focus note: {currentDict.focusNote}</p>
+                  <p className="text-xs text-muted">{t('practice.focusNote')}: {currentDict.focusNote}</p>
 
                   <div className="flex gap-2.5 pt-1">
                     <button
@@ -1077,14 +1115,14 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                       }}
                       className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink min-h-[42px]"
                     >
-                      Try Again
+                      {t('common.retry')}
                     </button>
                     <button
                       type="button"
                       onClick={() => stepDict(1)}
                       className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                     >
-                      Next Sentence <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
+                      {t('practice.nextDictation')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                     </button>
                   </div>
                 </div>
@@ -1092,8 +1130,18 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
             )}
           </div>
         ) : (
-          renderAllDoneCard('Audio Dictation')
+          renderAllDoneCard(t('practice.modeDictation'))
         ))}
+
+      {/* DRILL 0: YOUTUBE VIDEO LISTENING COMPREHENSION */}
+      {drillType === 'listening' && (
+        <ListeningLabPanel
+          store={store}
+          level={level}
+          hideCompleted={hideCompleted}
+          initialVideoId={initialListeningVideoId}
+        />
+      )}
 
       {/* DRILL 5: GRADED READING COMPREHENSION */}
       {drillType === 'reading' && <ReadingLabPanel store={store} level={level} />}

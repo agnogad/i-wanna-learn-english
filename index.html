@@ -6,12 +6,12 @@
     <title>IWLE — I Wanna Learn English</title>
     <meta
       name="description"
-      content="IWLE (I Wanna Learn English): an offline-first English learning studio featuring 1,769 vocabulary words with quizzes, 48 A1–C2 grammar lessons and 1,248 test questions, 21 shadowing talks, 288 interactive drills, 24 graded readings, 24 writing prompts, and 24 roleplay dialogues."
+      content="IWLE (I Wanna Learn English): an offline-first English learning studio featuring 1,820 vocabulary words with quizzes, 48 A1–C2 grammar lessons and 1,248 test questions, 21 shadowing talks, 348 interactive drills, 33 graded readings, 36 writing prompts, and 30 roleplay dialogues."
     />
     <meta property="og:title" content="IWLE — I Wanna Learn English" />
     <meta
       property="og:description"
-      content="Master English locally with IWLE (I Wanna Learn English): 1,769 vocabulary words, 48 grammar units and 1,248 questions, 21 shadowing talks, 288 interactive drills, 24 readings, 24 writing prompts, and 24 dialogues."
+      content="Master English locally with IWLE (I Wanna Learn English): 1,820 vocabulary words, 48 grammar units and 1,248 questions, 21 shadowing talks, 348 interactive drills, 33 readings, 36 writing prompts, and 30 dialogues."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -36,6 +36,12 @@
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           if (stored === 'dark' || (!stored && prefersDark)) {
             document.documentElement.classList.add('dark');
+          }
+          var pal = localStorage.getItem('iwle_palette');
+          if (pal === 'meadow' || pal === 'ocean' || pal === 'sakura' || pal === 'sunset' || pal === 'cosmic') {
+            document.documentElement.dataset.palette = pal;
+          } else {
+            document.documentElement.dataset.palette = 'meadow';
           }
         } catch (e) {}
       })();

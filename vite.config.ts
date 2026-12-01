@@ -21,7 +21,7 @@ export default defineConfig(() => {
           id: base,
           name: 'IWLE — I Wanna Learn English',
           short_name: 'IWLE',
-          description: 'IWLE (I Wanna Learn English): offline-first English studio with 1,769 vocabulary words, 48 A1–C2 grammar lessons and 1,248 test items, 21 shadowing talks, 288 interactive drills, 24 readings, and 24 dialogues.',
+          description: 'IWLE (I Wanna Learn English): offline-first English studio with 1,820 vocabulary words, 48 A1–C2 grammar lessons and 1,248 test items, 21 shadowing talks, 348 interactive drills, 33 readings, 36 writing prompts, 30 dialogues, and downloadable neural TTS voices.',
           theme_color: '#43b61c',
           background_color: '#f5faf2',
           display: 'standalone',
@@ -73,6 +73,34 @@ export default defineConfig(() => {
                 cacheName: 'gstatic-fonts-cache',
                 expiration: {
                   maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/onnxruntime-web\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'onnx-runtime-wasm-cache',
+                expiration: {
+                  maxEntries: 12,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/@diffusionstudio\/piper-wasm.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'piper-phonemize-wasm-cache',
+                expiration: {
+                  maxEntries: 12,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {

@@ -11,6 +11,7 @@ import type { AppStore } from '../hooks/useAppStore';
 import type { DialogueOption, DialogueScenario, Level } from '../types';
 import { DIALOGUE_SCENARIOS } from '../data/dialogues';
 import { speakText, stopSpeaking } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface DialogueLabPanelProps {
   store: AppStore;
@@ -39,6 +40,7 @@ function deterministicShuffleOptions(options: DialogueOption[], seed: string): D
 
 export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level }) => {
   const { data, recordDialogueComplete, addCustomVocab } = store;
+  const { t, levelLabel } = useI18n();
 
   const scenarios = useMemo(
     () => DIALOGUE_SCENARIOS.filter((s) => s.level === level),
@@ -209,7 +211,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
           <div className="flex flex-wrap items-start justify-between gap-4 pb-5 editorial-double-rule">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
-                <span className="capitalize">{activeScenario.level}</span>
+                <span>{levelLabel(activeScenario.level)}</span>
                 <span>·</span>
                 <span>{activeScenario.cefr}</span>
                 <span>·</span>
@@ -218,7 +220,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                   <span className="font-sans inline-flex items-center gap-1 text-xs font-semibold text-accent">
                     <span>·</span>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Completed</span>
+                    <span>{t('common.completed')}</span>
                   </span>
                 )}
               </div>
@@ -252,7 +254,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
                 }`}
               >
-                {autoSpeak ? 'Auto-Voice On' : 'Auto-Voice Off'}
+                {autoSpeak ? t('dialogue.autoVoiceOn') : t('dialogue.autoVoiceOff')}
               </button>
             </div>
           </div>
@@ -306,13 +308,13 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
           {finished ? (
             <div className="rounded-xl border border-rule bg-paper p-6 sm:p-8 text-center space-y-4">
               <p className="font-mono text-xs uppercase tracking-wider text-accent">
-                Dialogue Roleplay Complete
+                {t('dialogue.roleplayComplete')}
               </p>
               <p className="font-display text-5xl font-semibold text-ink tabular-nums">
                 {fluencyScore}%
               </p>
               <p className="text-sm text-ink-2 max-w-md mx-auto leading-relaxed tabular-nums">
-                Naturalness score · {optimalCount} of {activeScenario.turns.length} turns used optimal native phrasing (+{Math.max(14, optimalCount * 6 + 4)} XP logged).
+                {optimalCount} / {activeScenario.turns.length} (+{Math.max(14, optimalCount * 6 + 4)} XP)
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                 <button
@@ -321,7 +323,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                   className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Replay Dialogue</span>
+                  <span>{t('dialogue.restartScene')}</span>
                 </button>
                 {scenarios.length > 1 && (
                   <button
@@ -333,7 +335,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     }}
                     className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                   >
-                    Next Roleplay Scenario
+                    {t('dialogue.nextScene')}
                   </button>
                 )}
               </div>
@@ -344,7 +346,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                 {/* Turn Progress */}
                 <div className="flex items-center justify-between gap-2 text-xs text-muted tabular-nums">
                   <span className="font-mono">
-                    Turn {turnIdx + 1} of {activeScenario.turns.length} · Speaking with {activeScenario.partnerRole}
+                    {turnIdx + 1} / {activeScenario.turns.length} · {activeScenario.partnerRole}
                   </span>
                   <button
                     type="button"
@@ -352,7 +354,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink"
                   >
                     <RotateCcw className="w-3 h-3" />
-                    <span>Restart</span>
+                    <span>{t('dialogue.restartScene')}</span>
                   </button>
                 </div>
 
@@ -361,7 +363,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1.5">
                       <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
-                        {activeScenario.partnerRole} says:
+                        {activeScenario.partnerRole}:
                       </span>
                       <p className="font-display text-lg sm:text-xl font-medium text-ink leading-relaxed">
                         “{activeTurn.partnerLine}”
@@ -370,22 +372,22 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     <button
                       type="button"
                       onClick={() => speakText(activeTurn.partnerLine, { accent, rate: 0.92 })}
-                      aria-label="Listen to partner line"
+                      aria-label={t('common.listen')}
                       className="inline-flex items-center gap-1.5 rounded-[10px] border border-ink bg-ink px-3 py-2 text-xs font-semibold text-paper hover:opacity-90 shrink-0 min-h-[38px]"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
-                      <span>Listen</span>
+                      <span>{t('common.listen')}</span>
                     </button>
                   </div>
                   <p className="text-xs text-muted pt-2 border-t border-rule-2 flex items-center gap-1.5">
                     <MessageSquare className="w-3.5 h-3.5 text-accent shrink-0" />
-                    <span>Your goal: {activeTurn.contextCue}</span>
+                    <span>{t('dialogue.yourGoal')}: {activeTurn.contextCue}</span>
                   </p>
                 </div>
 
                 {/* 3 Pragmatic Response Choices */}
                 <div className="space-y-2.5">
-                  <p className="text-xs font-semibold text-muted">Choose the most natural response:</p>
+                  <p className="text-xs font-semibold text-muted">{t('dialogue.yourResponse')}:</p>
                   {shuffledOptions.map((opt, idx) => {
                     const isPicked = pendingChoice?.text === opt.text;
                     let style = 'border-rule bg-paper hover:border-ink/50 text-ink';
@@ -448,7 +450,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                         className="inline-flex items-center gap-1 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-accent" />
-                        <span>Practice Saying Your Line</span>
+                        <span>{t('dialogue.practiceLine')}</span>
                       </button>
                     </div>
 
@@ -457,7 +459,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     <div className="rounded-[10px] border border-rule-2 bg-paper-2 p-3.5 flex items-start justify-between gap-3">
                       <div className="space-y-0.5">
                         <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                          {activeScenario.partnerRole} replies:
+                          {activeScenario.partnerRole}:
                         </span>
                         <p className="text-sm text-ink italic leading-relaxed">
                           “{pendingChoice.partnerReply}”
@@ -466,7 +468,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                       <button
                         type="button"
                         onClick={() => speakText(pendingChoice.partnerReply, { accent, rate: 0.92 })}
-                        aria-label="Hear partner reply"
+                        aria-label={t('common.hear')}
                         className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper text-muted hover:text-accent shrink-0"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -479,8 +481,8 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                       className="w-full rounded-[10px] border border-ink bg-ink py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                     >
                       {turnIdx + 1 >= activeScenario.turns.length
-                        ? 'Finish Dialogue Roleplay'
-                        : 'Continue Conversation'}
+                        ? t('dialogue.finishRoleplay')
+                        : t('dialogue.continueConv')}
                     </button>
                   </div>
                 )}
@@ -492,16 +494,15 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
         {/* Right: Scenario Brief & Saveable Key Expressions */}
         <aside className="lg:col-span-4 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
           <div className="space-y-1.5 pb-4 border-b border-rule">
-            <h3 className="text-base font-bold text-ink">Roleplay Brief</h3>
+            <h3 className="text-base font-bold text-ink">{t('dialogue.roleplayBrief')}</h3>
             <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">{activeScenario.goal}</p>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-baseline justify-between gap-2">
               <h4 className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                Key Pragmatic Expressions
+                {t('dialogue.keyExpressions')}
               </h4>
-              <span className="text-[11px] text-muted">Tap to hear or save</span>
             </div>
 
             <div className="divide-y divide-rule border-t border-rule">
@@ -517,7 +518,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                         <button
                           type="button"
                           onClick={() => speakText(item.expression, { accent, rate: 0.9 })}
-                          aria-label={`Hear ${item.expression}`}
+                          aria-label={`${t('common.hear')} ${item.expression}`}
                           className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rule bg-paper text-muted hover:text-accent"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
@@ -526,7 +527,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                           type="button"
                           disabled={alreadySaved}
                           onClick={() => handleSaveExpression(item.expression, item.meaning)}
-                          aria-label={alreadySaved ? 'Already in deck' : `Save ${item.expression} to deck`}
+                          aria-label={alreadySaved ? t('common.saved') : t('common.save')}
                           className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors min-h-[30px] ${
                             alreadySaved
                               ? 'border-accent/35 bg-accent-soft text-accent-soft-ink'
@@ -536,12 +537,12 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                           {alreadySaved ? (
                             <>
                               <Check className="w-3 h-3" />
-                              <span>Saved</span>
+                              <span>{t('common.saved')}</span>
                             </>
                           ) : (
                             <>
                               <BookmarkPlus className="w-3 h-3 text-accent" />
-                              <span>Save</span>
+                              <span>{t('common.save')}</span>
                             </>
                           )}
                         </button>

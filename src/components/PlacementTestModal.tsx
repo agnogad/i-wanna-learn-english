@@ -4,6 +4,7 @@ import type { AppStore } from '../hooks/useAppStore';
 import { getTodayKey } from '../hooks/useAppStore';
 import type { Level, NavTab, PlacementResult } from '../types';
 import { speakText } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface PlacementTestModalProps {
   open: boolean;
@@ -281,6 +282,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
   store,
   onNavigate,
 }) => {
+  const { t, levelLabel } = useI18n();
   const [step, setStep] = useState<'intro' | 'quiz' | 'result'>('intro');
   const [idx, setIdx] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -369,16 +371,16 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
         <div className="flex items-start justify-between gap-4 border-b border-rule pb-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
-              100% Offline Diagnostic
+              {t('placement.offlineBadge')}
             </p>
             <h2 className="font-display text-2xl font-bold text-ink mt-0.5">
-              CEFR English Level Placement
+              {t('placement.title')}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close placement test"
+            aria-label={t('common.close')}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-muted hover:bg-paper-2 hover:text-ink"
           >
             <X className="w-5 h-5" />
@@ -389,20 +391,20 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
         {step === 'intro' && (
           <div className="space-y-6">
             <p className="text-sm sm:text-base text-ink-2 leading-relaxed">
-              Answer 18 quick questions spanning A1–C2 grammar, vocabulary, and idiomatic usage. IWLE will estimate your current CEFR band locally and tailor your next study steps.
+              {t('placement.subtitle')}
             </p>
             <div className="grid grid-cols-3 gap-3 border-t border-b border-rule py-4 text-center">
               <div>
                 <p className="font-display text-2xl font-bold text-ink tabular-nums">18</p>
-                <p className="text-xs text-muted mt-0.5">Graded items</p>
+                <p className="text-xs text-muted mt-0.5">{t('placement.gradedItems')}</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-bold text-ink tabular-nums">~4 min</p>
-                <p className="text-xs text-muted mt-0.5">Self-paced</p>
+                <p className="font-display text-2xl font-bold text-ink tabular-nums">~4 {t('common.min')}</p>
+                <p className="text-xs text-muted mt-0.5">{t('placement.selfPaced')}</p>
               </div>
               <div>
                 <p className="font-display text-2xl font-bold text-accent tabular-nums">A1–C2</p>
-                <p className="text-xs text-muted mt-0.5">Instant band</p>
+                <p className="text-xs text-muted mt-0.5">{t('placement.instantBand')}</p>
               </div>
             </div>
             <div className="flex justify-end gap-2.5">
@@ -411,7 +413,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                 onClick={onClose}
                 className="rounded-full border border-rule bg-paper-2 px-4 py-2.5 text-sm font-semibold text-ink min-h-[44px]"
               >
-                Maybe Later
+                {t('placement.maybeLater')}
               </button>
               <button
                 type="button"
@@ -423,7 +425,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                 }}
                 className="btn-meadow inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold min-h-[44px]"
               >
-                <span>Begin Placement Check</span>
+                <span>{t('placement.startTest')}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -436,9 +438,9 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-mono text-muted tabular-nums">
                 <span>
-                  Question {idx + 1} / {DIAGNOSTIC_ITEMS.length} · {currentItem.skill}
+                  {t('placement.questionOf', { cur: idx + 1, total: DIAGNOSTIC_ITEMS.length })} · {currentItem.skill}
                 </span>
-                <span>Band {currentItem.cefrTag}</span>
+                <span>{currentItem.cefrTag}</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
                 <div
@@ -517,7 +519,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                   onClick={handleNext}
                   className="rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 whitespace-nowrap shrink-0 min-h-[42px]"
                 >
-                  {idx + 1 >= DIAGNOSTIC_ITEMS.length ? 'View CEFR Result' : 'Next'} ↵
+                  {idx + 1 >= DIAGNOSTIC_ITEMS.length ? t('placement.seeResult') : t('common.next')} ↵
                 </button>
               </div>
             )}
@@ -530,13 +532,13 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
             <div className="rounded-xl border border-rule bg-paper-2 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-mono text-muted uppercase tracking-wider">
-                  Estimated CEFR Band · {result.takenAt}
+                  {t('placement.yourResult')} · {result.takenAt}
                 </p>
                 <p className="font-display text-5xl font-bold text-accent mt-1 leading-none">
                   {result.cefr}
                 </p>
-                <p className="text-xs text-muted mt-2 capitalize">
-                  Recommended track: <strong className="text-ink">{result.recommendedLevel}</strong> · Score {result.score}/{result.total}
+                <p className="text-xs text-muted mt-2">
+                  {t('placement.recommendedTrack')}: <strong className="text-ink">{levelLabel(result.recommendedLevel)}</strong> · {t('common.score')} {result.score}/{result.total}
                 </p>
               </div>
               <p className="text-sm text-ink-2 leading-relaxed max-w-sm">
@@ -546,12 +548,12 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
 
             {/* Band Breakdown */}
             <div className="space-y-3 border-t border-ink pt-4">
-              <p className="text-xs font-semibold text-ink">Accuracy by tier</p>
+              <p className="text-xs font-semibold text-ink">{t('placement.accuracyByTier')}</p>
               {(
                 [
-                  { key: 'beginner', label: 'Beginner (A1–A2)' },
-                  { key: 'intermediate', label: 'Intermediate (B1–B2)' },
-                  { key: 'advanced', label: 'Advanced (C1–C2)' },
+                  { key: 'beginner', label: `${levelLabel('beginner')} (A1–A2)` },
+                  { key: 'intermediate', label: `${levelLabel('intermediate')} (B1–B2)` },
+                  { key: 'advanced', label: `${levelLabel('advanced')} (C1–C2)` },
                 ] as const
               ).map((tier) => {
                 const stat = result.breakdown[tier.key];
@@ -588,7 +590,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink min-h-[40px]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Retake Diagnostic</span>
+                <span>{t('placement.retake')}</span>
               </button>
 
               <div className="flex flex-wrap gap-2">
@@ -600,7 +602,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                   }}
                   className="rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-accent/60 min-h-[42px]"
                 >
-                  Open {result.recommendedLevel} Path
+                  {t('placement.openPath', { level: levelLabel(result.recommendedLevel) })}
                 </button>
                 <button
                   type="button"
@@ -610,7 +612,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                   }}
                   className="btn-meadow inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold min-h-[42px]"
                 >
-                  <span>Start {result.recommendedLevel} Vocab</span>
+                  <span>{t('placement.startVocab', { level: levelLabel(result.recommendedLevel) })}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>

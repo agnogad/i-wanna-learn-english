@@ -12,6 +12,7 @@ import type { AppStore } from '../hooks/useAppStore';
 import type { Level } from '../types';
 import { WRITING_PROMPTS } from '../data/writingPrompts';
 import { speakText } from '../utils/speech';
+import { useI18n } from '../i18n';
 
 interface WritingLabPanelProps {
   store: AppStore;
@@ -48,6 +49,7 @@ function hasTargetTerm(text: string, term: string): boolean {
 
 export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }) => {
   const { data, saveWritingDraft } = store;
+  const { t, levelLabel } = useI18n();
 
   const prompts = useMemo(
     () => WRITING_PROMPTS.filter((p) => p.level === level),
@@ -239,16 +241,16 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
         <div className="lg:col-span-8 rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-rule">
             <div className="space-y-1">
-              <p className="font-mono text-xs text-muted capitalize">
-                {activePrompt.level} ({activePrompt.cefr}) · {activePrompt.genre} · Target{' '}
-                {activePrompt.minWords}–{activePrompt.maxWords} words
+              <p className="font-mono text-xs text-muted">
+                {levelLabel(activePrompt.level)} ({activePrompt.cefr}) · {activePrompt.genre} ·{' '}
+                {t('writing.targetLength', { min: activePrompt.minWords, max: activePrompt.maxWords })}
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">{activePrompt.title}</h2>
             </div>
             {isCompleted && (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Logged Complete</span>
+                <span>{t('common.completed')}</span>
               </span>
             )}
           </div>
@@ -262,7 +264,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
           {/* Clickable Useful Expressions */}
           <div className="space-y-2">
             <p className="text-xs font-semibold text-muted">
-              Useful Expressions (tap to insert into your draft)
+              {t('writing.usefulExpressions')}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {activePrompt.usefulExpressions.map((expr) => (
@@ -282,9 +284,9 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs text-muted">
               <label htmlFor="guided-writing-draft" className="font-semibold text-ink">
-                Your Draft
+                {t('writing.yourDraft')}
               </label>
-              <span>Auto-saved locally on this device</span>
+              <span>{t('writing.autoSaved')}</span>
             </div>
             <textarea
               ref={textareaRef}
@@ -295,7 +297,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                 saveWritingDraft(activePrompt.id, e.target.value, false);
                 if (savedNotice) setSavedNotice(null);
               }}
-              placeholder="Write your response here using clear sentences, natural transitions, and the target vocabulary below..."
+              placeholder={t('writing.placeholder')}
               className="w-full rounded-[10px] border border-rule bg-paper p-4 text-sm sm:text-base text-ink leading-relaxed placeholder:text-muted focus:border-ink"
             />
           </div>
@@ -303,9 +305,9 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
           {/* Target Vocabulary Checklist */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-ink">Target Vocabulary Checklist</span>
+              <span className="font-semibold text-ink">{t('writing.targetVocab')}</span>
               <span className="font-mono text-muted tabular-nums">
-                {analysis.matchedVocabCount} / {analysis.vocabMatches.length} used
+                {analysis.matchedVocabCount} / {analysis.vocabMatches.length}
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -344,7 +346,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-muted hover:text-ink hover:border-ink/40 disabled:opacity-45 min-h-[40px]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Clear Draft</span>
+                <span>{t('writing.clearDraft')}</span>
               </button>
               <button
                 type="button"
@@ -353,7 +355,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 disabled:opacity-45 min-h-[40px]"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Export .txt</span>
+                <span>{t('writing.downloadTxt')}</span>
               </button>
               <button
                 type="button"
@@ -361,7 +363,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[40px]"
               >
                 {showModel ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>{showModel ? 'Hide Model' : 'Compare Model'}</span>
+                <span>{showModel ? t('writing.hideModel') : t('writing.showModel')}</span>
               </button>
             </div>
 
@@ -371,15 +373,13 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
               disabled={analysis.wordCount < minNeededToComplete}
               className="rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[42px]"
             >
-              {isCompleted
-                ? 'Log Updated Draft (+20 XP)'
-                : `Complete Draft (+20 XP)`}
+              {t('writing.completeDraft')} (+20 XP)
             </button>
           </div>
 
           {analysis.wordCount < minNeededToComplete && (
             <p className="text-[11px] text-muted text-right tabular-nums">
-              Write at least {minNeededToComplete} words to log completion.
+              ≥ {minNeededToComplete} {t('common.words')}
             </p>
           )}
 
@@ -388,7 +388,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
             <div className="rounded-[10px] border border-rule bg-paper p-5 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-semibold text-accent uppercase tracking-wider font-mono">
-                  Reference Model Response ({activePrompt.cefr})
+                  {activePrompt.cefr}
                 </p>
                 <button
                   type="button"
@@ -396,7 +396,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
                 >
                   <Volume2 className="w-3.5 h-3.5 text-accent" />
-                  <span>Read Aloud</span>
+                  <span>{t('reading.readAloud')}</span>
                 </button>
               </div>
               <p className="text-sm sm:text-[15px] text-ink-2 leading-[1.8] whitespace-pre-line max-w-prose">
@@ -409,23 +409,23 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
         {/* Right: Real-Time Offline Writing Analyzer */}
         <aside className="lg:col-span-4 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
           <div>
-            <h3 className="text-base font-bold text-ink">Offline Writing Analyzer</h3>
+            <h3 className="text-base font-bold text-ink">{t('writing.analyzerTitle')}</h3>
             <p className="text-xs text-muted mt-0.5">
-              Live readability, vocabulary richness, and filler check.
+              {t('writing.analyzerSub')}
             </p>
           </div>
 
           {/* Word Count Progress */}
           <div className="space-y-2 pb-4 border-b border-rule">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs text-muted">Word count</span>
+              <span className="text-xs text-muted">{t('writing.wordCount')}</span>
               <span className="font-mono text-xs text-ink-2 tabular-nums">
-                Target {activePrompt.minWords}–{activePrompt.maxWords}
+                {t('writing.targetLength', { min: activePrompt.minWords, max: activePrompt.maxWords })}
               </span>
             </div>
             <p className="font-display text-3xl font-bold text-ink tabular-nums">
               {analysis.wordCount}
-              <span className="text-sm font-normal text-muted ml-1.5">words</span>
+              <span className="text-sm font-normal text-muted ml-1.5">{t('common.words')}</span>
             </p>
             <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
               <div
@@ -446,25 +446,25 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
           {/* Structural Metrics */}
           <div className="grid grid-cols-2 gap-3 pb-4 border-b border-rule">
             <div className="rounded-[10px] border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">Sentences</p>
+              <p className="text-[11px] text-muted">{t('writing.sentences')}</p>
               <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
                 {analysis.sentenceCount}
               </p>
             </div>
             <div className="rounded-[10px] border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">Avg words / sent.</p>
+              <p className="text-[11px] text-muted">{t('writing.avgWords')}</p>
               <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
                 {analysis.avgWordsPerSentence}
               </p>
             </div>
             <div className="rounded-[10px] border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">Lexical variety</p>
+              <p className="text-[11px] text-muted">{t('writing.lexicalVariety')}</p>
               <p className="font-mono text-lg font-bold text-accent tabular-nums mt-0.5">
                 {analysis.lexicalVariety}%
               </p>
             </div>
             <div className="rounded-[10px] border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">Weak fillers</p>
+              <p className="text-[11px] text-muted">{t('writing.weakFillers')}</p>
               <p
                 className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${
                   analysis.totalWeak > 3 ? 'text-warn' : 'text-ink'
@@ -477,7 +477,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
 
           {/* Weak Word / Style Suggestions */}
           <div className="space-y-2.5">
-            <p className="text-xs font-semibold text-ink">Style & Clarity Notes</p>
+            <p className="text-xs font-semibold text-ink">{t('writing.styleNotes')}</p>
             {analysis.weakCounts.length > 0 ? (
               <div className="rounded-[10px] border border-rule bg-paper p-3.5 space-y-2">
                 <p className="text-xs text-ink-2">

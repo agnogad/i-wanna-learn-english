@@ -151,9 +151,14 @@ export interface GrammarProgress {
   lastAttempt: string;
 }
 
+export type TtsEngine = 'browser' | 'neural';
+
 export interface AudioPreferences {
   accent: 'en-US' | 'en-GB';
   rate: number;
+  engine?: TtsEngine;
+  neuralVoiceId?: string;
+  browserVoiceName?: string;
 }
 
 export interface PlacementResult {
@@ -265,9 +270,54 @@ export interface DialogueScenario {
   turns: DialogueTurn[];
 }
 
+export interface ListeningVocabItem {
+  term: string;
+  meaning: string;
+  example: string;
+}
+
+export interface ListeningQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+  timestampSec?: number;
+}
+
+export interface ListeningVideoLesson {
+  id: string;
+  title: string;
+  channel: string;
+  level: Level;
+  cefr: string;
+  topic: string;
+  accent: 'American (US)' | 'British (UK)' | 'International';
+  durationLabel: string;
+  youtubeId: string;
+  summary: string;
+  listeningTip: string;
+  keyVocab: ListeningVocabItem[];
+  questions: ListeningQuestion[];
+}
+
+export interface ListeningProgress {
+  completed: boolean;
+  bestScore: number; // percentage 0..100
+  attempts: number;
+  lastAttempt: string; // YYYY-MM-DD
+}
+
+export type ColorPalette = 'meadow' | 'ocean' | 'sakura' | 'sunset' | 'cosmic';
+
+export type UiLanguage = 'en' | 'tr' | 'ru';
+export type UiLanguagePreference = 'auto' | UiLanguage;
+
 export interface UserStoreData {
   version: number;
   theme: 'light' | 'dark';
+  palette: ColorPalette;
+  uiLanguage?: UiLanguagePreference;
   audioPrefs: AudioPreferences;
   vocabProgress: Record<string, VocabProgress>;
   customVocab: VocabItem[];
@@ -279,6 +329,7 @@ export interface UserStoreData {
   completedExercises: string[];
   completedReadings: string[];
   completedDialogues: string[];
+  listeningProgress: Record<string, ListeningProgress>;
   writingDrafts: Record<string, WritingDraft>;
   placementResult?: PlacementResult;
   dailyLog: Record<string, DailyActivity>;
