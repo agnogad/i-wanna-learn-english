@@ -1,0 +1,513 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  CheckCircle2,
+  Download,
+  Eye,
+  EyeOff,
+  RotateCcw,
+  Volume2,
+} from 'lucide-react';
+import type { AppStore } from '../hooks/useAppStore';
+import type { Level } from '../types';
+import { WRITING_PROMPTS } from '../data/writingPrompts';
+import { speakText } from '../utils/speech';
+
+interface WritingLabPanelProps {
+  store: AppStore;
+  level: Level;
+}
+
+const WEAK_WORDS = [
+  'very',
+  'really',
+  'nice',
+  'good',
+  'thing',
+  'things',
+  'stuff',
+  'basically',
+  'actually',
+  'just',
+];
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasTargetTerm(text: string, term: string): boolean {
+  const lower = text.toLowerCase();
+  const cleanTerm = term.trim().toLowerCase();
+  if (!cleanTerm) return false;
+  if (cleanTerm.includes(' ')) {
+    return lower.includes(cleanTerm);
+  }
+  const regex = new RegExp(`\\b${escapeRegex(cleanTerm)}`, 'i');
+  return regex.test(lower);
+}
+
+export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }) => {
+  const { data, saveWritingDraft } = store;
+
+  const prompts = useMemo(
+    () => WRITING_PROMPTS.filter((p) => p.level === level),
+    [level]
+  );
+
+  const [selectedId, setSelectedId] = useState<string>(() => prompts[0]?.id ?? '');
+  const [showModel, setShowModel] = useState<boolean>(false);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    if (!prompts.some((p) => p.id === selectedId)) {
+      setSelectedId(prompts[0]?.id ?? '');
+      setShowModel(false);
+      setSavedNotice(null);
+    }
+  }, [prompts, selectedId]);
+
+  const activePrompt = prompts.find((p) => p.id === selectedId) ?? prompts[0];
+  const savedDraft = activePrompt ? data.writingDrafts[activePrompt.id] : undefined;
+  const draftText = savedDraft?.text ?? '';
+  const isCompleted = Boolean(savedDraft?.completed);
+
+  const analysis = useMemo(() => {
+    const trimmed = draftText.trim();
+    const rawWords = trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
+    const wordCount = rawWords.length;
+
+    const normalizedWords = rawWords
+      .map((w) => w.toLowerCase().replace(/[^a-z']/g, ''))
+      .filter(Boolean);
+
+    const uniqueWords = new Set(normalizedWords);
+    const lexicalVariety =
+      normalizedWords.length > 0
+        ? Math.round((uniqueWords.size / normalizedWords.length) * 100)
+        : 0;
+
+    const sentences = trimmed
+      ? trimmed
+          .split(/[.!?]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+    const sentenceCount = sentences.length;
+    const avgWordsPerSentence =
+      sentenceCount > 0 ? Math.round((wordCount / sentenceCount) * 10) / 10 : 0;
+
+    const weakCounts: { word: string; count: number }[] = [];
+    for (const w of WEAK_WORDS) {
+      const count = normalizedWords.filter((token) => token === w).length;
+      if (count > 0) weakCounts.push({ word: w, count });
+    }
+    const aLotMatches = trimmed.toLowerCase().match(/\ba lot\b/g);
+    if (aLotMatches && aLotMatches.length > 0) {
+      weakCounts.push({ word: 'a lot', count: aLotMatches.length });
+    }
+    const totalWeak = weakCounts.reduce((acc, item) => acc + item.count, 0);
+
+    const vocabMatches = activePrompt
+      ? activePrompt.targetVocabulary.map((term) => ({
+          term,
+          used: hasTargetTerm(draftText, term),
+        }))
+      : [];
+    const matchedVocabCount = vocabMatches.filter((v) => v.used).length;
+
+    return {
+      wordCount,
+      sentenceCount,
+      avgWordsPerSentence,
+      lexicalVariety,
+      weakCounts,
+      totalWeak,
+      vocabMatches,
+      matchedVocabCount,
+    };
+  }, [draftText, activePrompt]);
+
+  if (!activePrompt) return null;
+
+  const minNeededToComplete = Math.max(20, Math.round(activePrompt.minWords * 0.6));
+  const lengthStatus =
+    analysis.wordCount === 0
+      ? 'Start drafting'
+      : analysis.wordCount < activePrompt.minWords
+        ? `${activePrompt.minWords - analysis.wordCount} more words to target`
+        : analysis.wordCount <= activePrompt.maxWords
+          ? 'Within target range'
+          : `${analysis.wordCount - activePrompt.maxWords} words over target`;
+
+  const progressPct = Math.min(
+    100,
+    Math.round((analysis.wordCount / activePrompt.minWords) * 100)
+  );
+
+  const handleInsertExpression = (expr: string) => {
+    const cleanExpr = expr.replace(/\.{3}$/, '').trim();
+    const needsSpace = draftText.length > 0 && !/\s$/.test(draftText);
+    const nextText = `${draftText}${needsSpace ? ' ' : ''}${cleanExpr} `;
+    saveWritingDraft(activePrompt.id, nextText, false);
+    setSavedNotice(null);
+    requestAnimationFrame(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.setSelectionRange(nextText.length, nextText.length);
+      }
+    });
+  };
+
+  const handleCompleteDraft = () => {
+    if (analysis.wordCount < minNeededToComplete) return;
+    saveWritingDraft(activePrompt.id, draftText, true);
+    setSavedNotice('Draft logged as complete! +20 XP and +6 min added to today’s study record.');
+  };
+
+  const handleDownloadTxt = () => {
+    if (!draftText.trim()) return;
+    const header = [
+      `IWLE (I Wanna Learn English) — Guided Writing Draft`,
+      `Title: ${activePrompt.title}`,
+      `Level: ${activePrompt.level} (${activePrompt.cefr}) · ${activePrompt.genre}`,
+      `Target Length: ${activePrompt.minWords}–${activePrompt.maxWords} words`,
+      `Actual Words: ${analysis.wordCount} · Sentences: ${analysis.sentenceCount} · Lexical Variety: ${analysis.lexicalVariety}%`,
+      `---`,
+      ``,
+      draftText.trim(),
+    ].join('\n');
+
+    const blob = new Blob([header], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activePrompt.id}-draft.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Prompt Selector Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {prompts.map((prompt, idx) => {
+          const active = prompt.id === activePrompt.id;
+          const draft = data.writingDrafts[prompt.id];
+          return (
+            <button
+              key={prompt.id}
+              type="button"
+              onClick={() => {
+                setSelectedId(prompt.id);
+                setShowModel(false);
+                setSavedNotice(null);
+              }}
+              className={`rounded-xl border p-3.5 text-left transition-colors ${
+                active
+                  ? 'border-accent bg-accent-soft/65'
+                  : 'border-rule bg-paper-2 hover:border-ink/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
+                <span>
+                  {String(idx + 1).padStart(2, '0')} · {prompt.cefr} · {prompt.genre}
+                </span>
+                {draft?.completed ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />
+                ) : draft?.wordCount ? (
+                  <span className="tabular-nums">{draft.wordCount}w</span>
+                ) : null}
+              </div>
+              <p
+                className={`text-sm font-bold mt-1 leading-snug ${
+                  active ? 'text-accent-soft-ink' : 'text-ink'
+                }`}
+              >
+                {prompt.title}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Writing Studio Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Writing Desk */}
+        <div className="lg:col-span-8 rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-7 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-rule">
+            <div className="space-y-1">
+              <p className="font-mono text-xs text-muted capitalize">
+                {activePrompt.level} ({activePrompt.cefr}) · {activePrompt.genre} · Target{' '}
+                {activePrompt.minWords}–{activePrompt.maxWords} words
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">{activePrompt.title}</h2>
+            </div>
+            {isCompleted && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Logged Complete</span>
+              </span>
+            )}
+          </div>
+
+          <div className="rounded-[10px] border border-rule bg-paper p-4">
+            <p className="text-sm sm:text-[15px] text-ink leading-relaxed">
+              {activePrompt.scenario}
+            </p>
+          </div>
+
+          {/* Clickable Useful Expressions */}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-muted">
+              Useful Expressions (tap to insert into your draft)
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {activePrompt.usefulExpressions.map((expr) => (
+                <button
+                  key={expr}
+                  type="button"
+                  onClick={() => handleInsertExpression(expr)}
+                  className="rounded-[8px] border border-rule bg-paper px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:border-ink/50 hover:text-ink transition-colors"
+                >
+                  + {expr}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Local Auto-Saving Editor */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted">
+              <label htmlFor="guided-writing-draft" className="font-semibold text-ink">
+                Your Draft
+              </label>
+              <span>Auto-saved locally on this device</span>
+            </div>
+            <textarea
+              ref={textareaRef}
+              id="guided-writing-draft"
+              rows={9}
+              value={draftText}
+              onChange={(e) => {
+                saveWritingDraft(activePrompt.id, e.target.value, false);
+                if (savedNotice) setSavedNotice(null);
+              }}
+              placeholder="Write your response here using clear sentences, natural transitions, and the target vocabulary below..."
+              className="w-full rounded-[10px] border border-rule bg-paper p-4 text-sm sm:text-base text-ink leading-relaxed placeholder:text-muted focus:border-ink"
+            />
+          </div>
+
+          {/* Target Vocabulary Checklist */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-ink">Target Vocabulary Checklist</span>
+              <span className="font-mono text-muted tabular-nums">
+                {analysis.matchedVocabCount} / {analysis.vocabMatches.length} used
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {analysis.vocabMatches.map((item) => (
+                <span
+                  key={item.term}
+                  className={`inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    item.used
+                      ? 'border-accent/35 bg-accent-soft text-accent-soft-ink'
+                      : 'border-rule bg-paper text-muted'
+                  }`}
+                >
+                  {item.used && <Check className="w-3 h-3" aria-hidden="true" />}
+                  <span>{item.term}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {savedNotice && (
+            <div className="rounded-[10px] border border-accent bg-accent-soft/65 px-4 py-3 text-xs sm:text-sm font-semibold text-accent-soft-ink">
+              {savedNotice}
+            </div>
+          )}
+
+          {/* Action Footer */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-rule">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  saveWritingDraft(activePrompt.id, '', false);
+                  setSavedNotice(null);
+                }}
+                disabled={!draftText}
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-muted hover:text-ink hover:border-ink/40 disabled:opacity-45 min-h-[40px]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Clear Draft</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadTxt}
+                disabled={!draftText.trim()}
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 disabled:opacity-45 min-h-[40px]"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export .txt</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowModel((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[40px]"
+              >
+                {showModel ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                <span>{showModel ? 'Hide Model' : 'Compare Model'}</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCompleteDraft}
+              disabled={analysis.wordCount < minNeededToComplete}
+              className="rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[42px]"
+            >
+              {isCompleted
+                ? 'Log Updated Draft (+20 XP)'
+                : `Complete Draft (+20 XP)`}
+            </button>
+          </div>
+
+          {analysis.wordCount < minNeededToComplete && (
+            <p className="text-[11px] text-muted text-right tabular-nums">
+              Write at least {minNeededToComplete} words to log completion.
+            </p>
+          )}
+
+          {/* Collapsible Model Response */}
+          {showModel && (
+            <div className="rounded-[10px] border border-rule bg-paper p-5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold text-accent uppercase tracking-wider font-mono">
+                  Reference Model Response ({activePrompt.cefr})
+                </p>
+                <button
+                  type="button"
+                  onClick={() => speakText(activePrompt.modelResponse, { rate: 0.92 })}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                >
+                  <Volume2 className="w-3.5 h-3.5 text-accent" />
+                  <span>Read Aloud</span>
+                </button>
+              </div>
+              <p className="text-sm sm:text-[15px] text-ink-2 leading-[1.8] whitespace-pre-line max-w-prose">
+                {activePrompt.modelResponse}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Real-Time Offline Writing Analyzer */}
+        <aside className="lg:col-span-4 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 className="text-base font-bold text-ink">Offline Writing Analyzer</h3>
+            <p className="text-xs text-muted mt-0.5">
+              Live readability, vocabulary richness, and filler check.
+            </p>
+          </div>
+
+          {/* Word Count Progress */}
+          <div className="space-y-2 pb-4 border-b border-rule">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-xs text-muted">Word count</span>
+              <span className="font-mono text-xs text-ink-2 tabular-nums">
+                Target {activePrompt.minWords}–{activePrompt.maxWords}
+              </span>
+            </div>
+            <p className="font-display text-3xl font-bold text-ink tabular-nums">
+              {analysis.wordCount}
+              <span className="text-sm font-normal text-muted ml-1.5">words</span>
+            </p>
+            <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
+              <div
+                style={{ width: `${progressPct}%` }}
+                className={`h-full rounded-full transition-all duration-200 ${
+                  analysis.wordCount >= activePrompt.minWords &&
+                  analysis.wordCount <= activePrompt.maxWords
+                    ? 'bg-accent'
+                    : analysis.wordCount > activePrompt.maxWords
+                      ? 'bg-warn'
+                      : 'bg-ink/75'
+                }`}
+              />
+            </div>
+            <p className="text-xs text-muted tabular-nums">{lengthStatus}</p>
+          </div>
+
+          {/* Structural Metrics */}
+          <div className="grid grid-cols-2 gap-3 pb-4 border-b border-rule">
+            <div className="rounded-[10px] border border-rule bg-paper p-3">
+              <p className="text-[11px] text-muted">Sentences</p>
+              <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
+                {analysis.sentenceCount}
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-rule bg-paper p-3">
+              <p className="text-[11px] text-muted">Avg words / sent.</p>
+              <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
+                {analysis.avgWordsPerSentence}
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-rule bg-paper p-3">
+              <p className="text-[11px] text-muted">Lexical variety</p>
+              <p className="font-mono text-lg font-bold text-accent tabular-nums mt-0.5">
+                {analysis.lexicalVariety}%
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-rule bg-paper p-3">
+              <p className="text-[11px] text-muted">Weak fillers</p>
+              <p
+                className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${
+                  analysis.totalWeak > 3 ? 'text-warn' : 'text-ink'
+                }`}
+              >
+                {analysis.totalWeak}
+              </p>
+            </div>
+          </div>
+
+          {/* Weak Word / Style Suggestions */}
+          <div className="space-y-2.5">
+            <p className="text-xs font-semibold text-ink">Style & Clarity Notes</p>
+            {analysis.weakCounts.length > 0 ? (
+              <div className="rounded-[10px] border border-rule bg-paper p-3.5 space-y-2">
+                <p className="text-xs text-ink-2">
+                  Consider replacing generic fillers with sharper vocabulary:
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {analysis.weakCounts.map((item) => (
+                    <span
+                      key={item.word}
+                      className="rounded-md border border-rule bg-paper-2 px-2 py-0.5 font-mono text-[11px] text-warn-ink"
+                    >
+                      “{item.word}” ×{item.count}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-muted leading-relaxed">
+                No repetitive filler words detected so far. Keep combining concise topic sentences with concrete details.
+              </p>
+            )}
+
+            {analysis.avgWordsPerSentence > 26 && (
+              <p className="text-xs text-warn-ink bg-paper border border-rule rounded-[10px] p-3">
+                Your sentences average {analysis.avgWordsPerSentence} words. Try splitting one long clause for crisp readability.
+              </p>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+};

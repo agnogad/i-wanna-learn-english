@@ -1,0 +1,6 @@
+{
+  "name": "Lexicona",
+  "description": "An offline-first English learning studio featuring 1,050+ vocabulary words with quizzes, comprehensive grammar lessons and tests, YouTube and offline shadowing practice, interactive level exercises, progress analytics, dark mode, and daily study reminders.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

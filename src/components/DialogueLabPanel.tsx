@@ -1,0 +1,566 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BookmarkPlus,
+  Check,
+  CheckCircle2,
+  MessageSquare,
+  RotateCcw,
+  Volume2,
+} from 'lucide-react';
+import type { AppStore } from '../hooks/useAppStore';
+import type { DialogueOption, DialogueScenario, Level } from '../types';
+import { DIALOGUE_SCENARIOS } from '../data/dialogues';
+import { speakText, stopSpeaking } from '../utils/speech';
+
+interface DialogueLabPanelProps {
+  store: AppStore;
+  level: Level;
+}
+
+interface TurnHistoryEntry {
+  turnId: string;
+  partnerLine: string;
+  chosen: DialogueOption;
+}
+
+function deterministicShuffleOptions(options: DialogueOption[], seed: string): DialogueOption[] {
+  const arr = [...options];
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    hash = (hash * 1664525 + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level }) => {
+  const { data, recordDialogueComplete, addCustomVocab } = store;
+
+  const scenarios = useMemo(
+    () => DIALOGUE_SCENARIOS.filter((s) => s.level === level),
+    [level]
+  );
+
+  const [selectedId, setSelectedId] = useState<string>(() => scenarios[0]?.id ?? '');
+  const [turnIdx, setTurnIdx] = useState<number>(0);
+  const [history, setHistory] = useState<TurnHistoryEntry[]>([]);
+  const [pendingChoice, setPendingChoice] = useState<DialogueOption | null>(null);
+  const [finished, setFinished] = useState<boolean>(false);
+  const [accent, setAccent] = useState<'en-US' | 'en-GB'>(() => data.audioPrefs.accent || 'en-US');
+  const [autoSpeak, setAutoSpeak] = useState<boolean>(false);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (scenarios.length > 0 && !scenarios.some((s) => s.id === selectedId)) {
+      stopSpeaking();
+      setSelectedId(scenarios[0].id);
+      setTurnIdx(0);
+      setHistory([]);
+      setPendingChoice(null);
+      setFinished(false);
+    }
+  }, [scenarios, selectedId]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
+  const activeScenario: DialogueScenario | undefined =
+    scenarios.find((s) => s.id === selectedId) ?? scenarios[0];
+
+  const activeTurn = activeScenario?.turns[turnIdx];
+
+  const shuffledOptions = useMemo(() => {
+    if (!activeTurn || !activeScenario) return [];
+    return deterministicShuffleOptions(activeTurn.options, `${activeScenario.id}-${activeTurn.id}`);
+  }, [activeScenario, activeTurn]);
+
+  const savedSet = useMemo(
+    () => new Set(data.customVocab.map((w) => w.word.toLowerCase())),
+    [data.customVocab]
+  );
+
+  if (!activeScenario) return null;
+
+  const isCompleted = data.completedDialogues.includes(activeScenario.id);
+
+  const handleSelectScenario = (id: string) => {
+    stopSpeaking();
+    setSelectedId(id);
+    setTurnIdx(0);
+    setHistory([]);
+    setPendingChoice(null);
+    setFinished(false);
+    setSavedNotice(null);
+  };
+
+  const handleRestart = () => {
+    stopSpeaking();
+    setTurnIdx(0);
+    setHistory([]);
+    setPendingChoice(null);
+    setFinished(false);
+  };
+
+  const handlePickOption = (opt: DialogueOption) => {
+    if (pendingChoice || !activeTurn) return;
+    setPendingChoice(opt);
+    if (autoSpeak) {
+      speakText(opt.partnerReply, { accent, rate: 0.94 });
+    }
+  };
+
+  const handleAdvanceTurn = () => {
+    if (!pendingChoice || !activeTurn) return;
+    const nextHistory: TurnHistoryEntry[] = [
+      ...history,
+      {
+        turnId: activeTurn.id,
+        partnerLine: activeTurn.partnerLine,
+        chosen: pendingChoice,
+      },
+    ];
+    setHistory(nextHistory);
+    setPendingChoice(null);
+
+    if (turnIdx + 1 >= activeScenario.turns.length) {
+      const optimalCount = nextHistory.filter((h) => h.chosen.quality === 'optimal').length;
+      recordDialogueComplete(activeScenario.id, optimalCount, activeScenario.turns.length);
+      setFinished(true);
+      return;
+    }
+
+    const nextIdx = turnIdx + 1;
+    setTurnIdx(nextIdx);
+    if (autoSpeak) {
+      const nextLine = activeScenario.turns[nextIdx]?.partnerLine;
+      if (nextLine && !nextLine.startsWith('(')) {
+        speakText(nextLine, { accent, rate: 0.94 });
+      }
+    }
+  };
+
+  const handleSaveExpression = (expression: string, meaning: string) => {
+    if (savedSet.has(expression.toLowerCase())) return;
+    addCustomVocab({
+      id: `custom-v-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      word: expression,
+      pos: 'phrase',
+      ipa: `/${expression.toLowerCase()}/`,
+      definition: meaning,
+      example: `Used during “${activeScenario.title}” (${activeScenario.setting}).`,
+      level: activeScenario.level,
+      category: 'Dialogue Deck',
+    });
+    setSavedNotice(`Saved “${expression}” to your Personal Vocabulary Deck.`);
+    window.setTimeout(() => setSavedNotice(null), 3000);
+  };
+
+  const optimalCount = history.filter((h) => h.chosen.quality === 'optimal').length;
+  const acceptableCount = history.filter((h) => h.chosen.quality === 'acceptable').length;
+  const fluencyScore = finished
+    ? Math.round(
+        ((optimalCount * 100 + acceptableCount * 70) / Math.max(1, activeScenario.turns.length * 100)) *
+          100
+      )
+    : 0;
+
+  return (
+    <div className="space-y-6">
+      {/* Scenario Selector Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {scenarios.map((sc, idx) => {
+          const active = sc.id === activeScenario.id;
+          const done = data.completedDialogues.includes(sc.id);
+          return (
+            <button
+              key={sc.id}
+              type="button"
+              onClick={() => handleSelectScenario(sc.id)}
+              className={`rounded-xl border p-4 text-left transition-colors ${
+                active
+                  ? 'border-accent bg-accent-soft/60'
+                  : 'border-rule bg-paper-2 hover:border-ink/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
+                <span>
+                  {String(idx + 1).padStart(2, '0')} · {sc.cefr} · {sc.turns.length} turns
+                </span>
+                {done && <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />}
+              </div>
+              <p className="mt-1.5 text-sm font-bold text-ink line-clamp-2 leading-snug">
+                {sc.title}
+              </p>
+              <p className="mt-1 text-xs text-muted">{sc.setting}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Roleplay Studio Workbench */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Live Branching Conversation Stage */}
+        <section className="lg:col-span-8 rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-7 space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-5 editorial-double-rule">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
+                <span className="capitalize">{activeScenario.level}</span>
+                <span>·</span>
+                <span>{activeScenario.cefr}</span>
+                <span>·</span>
+                <span>{activeScenario.setting}</span>
+                {isCompleted && (
+                  <span className="font-sans inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                    <span>·</span>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Completed</span>
+                  </span>
+                )}
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink leading-tight">
+                {activeScenario.title}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="inline-flex items-center p-0.5 rounded-[9px] border border-rule bg-paper">
+                {(['en-US', 'en-GB'] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setAccent(code)}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-[7px] transition-colors min-h-[30px] ${
+                      accent === code ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {code === 'en-US' ? 'US' : 'UK'}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setAutoSpeak((v) => !v)}
+                aria-pressed={autoSpeak}
+                className={`rounded-[9px] border px-3 py-1.5 text-xs font-semibold transition-colors min-h-[34px] ${
+                  autoSpeak
+                    ? 'border-accent bg-accent-soft text-accent-soft-ink'
+                    : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
+                }`}
+              >
+                {autoSpeak ? 'Auto-Voice On' : 'Auto-Voice Off'}
+              </button>
+            </div>
+          </div>
+
+          {/* Conversation Transcript History */}
+          {history.length > 0 && (
+            <div className="space-y-3 pb-4 border-b border-rule">
+              {history.map((entry, idx) => (
+                <div key={entry.turnId} className="space-y-2 text-sm">
+                  <div className="flex items-start justify-between gap-3 rounded-[10px] border border-rule bg-paper px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] text-muted">
+                        Turn {idx + 1} · {activeScenario.partnerRole}
+                      </p>
+                      <p className="text-ink mt-0.5 leading-relaxed">{entry.partnerLine}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakText(entry.partnerLine, { accent, rate: 0.94 })}
+                      aria-label="Replay partner line"
+                      className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="ml-4 sm:ml-8 flex items-start justify-between gap-3 rounded-[10px] border border-accent/30 bg-accent-soft/40 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] text-accent">
+                        You · {entry.chosen.quality === 'optimal' ? 'Natural & Idiomatic' : entry.chosen.quality === 'acceptable' ? 'Acceptable' : 'Needs Softening'}
+                      </p>
+                      <p className="text-ink font-medium mt-0.5 leading-relaxed">
+                        {entry.chosen.text}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakText(entry.chosen.text, { accent, rate: 0.92 })}
+                      aria-label="Hear your line"
+                      className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper text-muted hover:text-accent shrink-0"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Active Turn OR Completion Summary */}
+          {finished ? (
+            <div className="rounded-xl border border-rule bg-paper p-6 sm:p-8 text-center space-y-4">
+              <p className="font-mono text-xs uppercase tracking-wider text-accent">
+                Dialogue Roleplay Complete
+              </p>
+              <p className="font-display text-5xl font-semibold text-ink tabular-nums">
+                {fluencyScore}%
+              </p>
+              <p className="text-sm text-ink-2 max-w-md mx-auto leading-relaxed tabular-nums">
+                Naturalness score · {optimalCount} of {activeScenario.turns.length} turns used optimal native phrasing (+{Math.max(14, optimalCount * 6 + 4)} XP logged).
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={handleRestart}
+                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Replay Dialogue</span>
+                </button>
+                {scenarios.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const curIdx = scenarios.findIndex((s) => s.id === activeScenario.id);
+                      const next = scenarios[(curIdx + 1) % scenarios.length];
+                      handleSelectScenario(next.id);
+                    }}
+                    className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
+                  >
+                    Next Roleplay Scenario
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            activeTurn && (
+              <div className="space-y-5">
+                {/* Turn Progress */}
+                <div className="flex items-center justify-between gap-2 text-xs text-muted tabular-nums">
+                  <span className="font-mono">
+                    Turn {turnIdx + 1} of {activeScenario.turns.length} · Speaking with {activeScenario.partnerRole}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRestart}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Restart</span>
+                  </button>
+                </div>
+
+                {/* Partner Prompt Bubble */}
+                <div className="rounded-xl border border-rule bg-paper p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                        {activeScenario.partnerRole} says:
+                      </span>
+                      <p className="font-display text-lg sm:text-xl font-medium text-ink leading-relaxed">
+                        “{activeTurn.partnerLine}”
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakText(activeTurn.partnerLine, { accent, rate: 0.92 })}
+                      aria-label="Listen to partner line"
+                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-ink bg-ink px-3 py-2 text-xs font-semibold text-paper hover:opacity-90 shrink-0 min-h-[38px]"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>Listen</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted pt-2 border-t border-rule-2 flex items-center gap-1.5">
+                    <MessageSquare className="w-3.5 h-3.5 text-accent shrink-0" />
+                    <span>Your goal: {activeTurn.contextCue}</span>
+                  </p>
+                </div>
+
+                {/* 3 Pragmatic Response Choices */}
+                <div className="space-y-2.5">
+                  <p className="text-xs font-semibold text-muted">Choose the most natural response:</p>
+                  {shuffledOptions.map((opt, idx) => {
+                    const isPicked = pendingChoice?.text === opt.text;
+                    let style = 'border-rule bg-paper hover:border-ink/50 text-ink';
+                    if (pendingChoice) {
+                      if (opt.quality === 'optimal') {
+                        style = 'border-ok bg-ok-soft text-ok-ink font-semibold';
+                      } else if (isPicked && opt.quality === 'awkward') {
+                        style = 'border-err bg-err-soft text-err-ink';
+                      } else if (isPicked && opt.quality === 'acceptable') {
+                        style = 'border-accent bg-accent-soft text-accent-soft-ink font-semibold';
+                      } else {
+                        style = 'border-rule bg-paper opacity-55 text-muted';
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={`${activeTurn.id}-opt-${idx}`}
+                        type="button"
+                        disabled={Boolean(pendingChoice)}
+                        onClick={() => handlePickOption(opt)}
+                        className={`w-full rounded-[10px] border px-4 py-3.5 text-left text-sm transition-colors flex items-start justify-between gap-3 ${style}`}
+                      >
+                        <span className="flex items-baseline gap-2.5">
+                          <span className="font-mono text-xs text-muted shrink-0">{idx + 1}.</span>
+                          <span className="leading-relaxed">{opt.text}</span>
+                        </span>
+                        {pendingChoice && opt.quality === 'optimal' && (
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-ok shrink-0 mt-0.5">
+                            Best
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Pragmatic Coaching & Partner Reaction */}
+                {pendingChoice && (
+                  <div className="rounded-xl border border-rule bg-paper p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`text-xs font-semibold ${
+                          pendingChoice.quality === 'optimal'
+                            ? 'text-ok'
+                            : pendingChoice.quality === 'acceptable'
+                              ? 'text-accent'
+                              : 'text-err'
+                        }`}
+                      >
+                        {pendingChoice.quality === 'optimal'
+                          ? 'Native & Natural Choice'
+                          : pendingChoice.quality === 'acceptable'
+                            ? 'Acceptable — Can Be Even Smoother'
+                            : 'Register Warning — Sounds Direct or Unnatural'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => speakText(pendingChoice.text, { accent, rate: 0.9 })}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                      >
+                        <Volume2 className="w-3.5 h-3.5 text-accent" />
+                        <span>Practice Saying Your Line</span>
+                      </button>
+                    </div>
+
+                    <p className="text-sm text-ink-2 leading-relaxed">{pendingChoice.feedback}</p>
+
+                    <div className="rounded-[10px] border border-rule-2 bg-paper-2 p-3.5 flex items-start justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                          {activeScenario.partnerRole} replies:
+                        </span>
+                        <p className="text-sm text-ink italic leading-relaxed">
+                          “{pendingChoice.partnerReply}”
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => speakText(pendingChoice.partnerReply, { accent, rate: 0.92 })}
+                        aria-label="Hear partner reply"
+                        className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper text-muted hover:text-accent shrink-0"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAdvanceTurn}
+                      className="w-full rounded-[10px] border border-ink bg-ink py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                    >
+                      {turnIdx + 1 >= activeScenario.turns.length
+                        ? 'Finish Dialogue Roleplay'
+                        : 'Continue Conversation'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
+          )}
+        </section>
+
+        {/* Right: Scenario Brief & Saveable Key Expressions */}
+        <aside className="lg:col-span-4 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
+          <div className="space-y-1.5 pb-4 border-b border-rule">
+            <h3 className="text-base font-bold text-ink">Roleplay Brief</h3>
+            <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">{activeScenario.goal}</p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <h4 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                Key Pragmatic Expressions
+              </h4>
+              <span className="text-[11px] text-muted">Tap to hear or save</span>
+            </div>
+
+            <div className="divide-y divide-rule border-t border-rule">
+              {activeScenario.keyExpressions.map((item) => {
+                const alreadySaved = savedSet.has(item.expression.toLowerCase());
+                return (
+                  <div key={item.expression} className="py-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-base font-semibold text-ink">
+                        {item.expression}
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => speakText(item.expression, { accent, rate: 0.9 })}
+                          aria-label={`Hear ${item.expression}`}
+                          className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rule bg-paper text-muted hover:text-accent"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={alreadySaved}
+                          onClick={() => handleSaveExpression(item.expression, item.meaning)}
+                          aria-label={alreadySaved ? 'Already in deck' : `Save ${item.expression} to deck`}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors min-h-[30px] ${
+                            alreadySaved
+                              ? 'border-accent/35 bg-accent-soft text-accent-soft-ink'
+                              : 'border-rule bg-paper text-ink hover:border-ink/40'
+                          }`}
+                        >
+                          {alreadySaved ? (
+                            <>
+                              <Check className="w-3 h-3" />
+                              <span>Saved</span>
+                            </>
+                          ) : (
+                            <>
+                              <BookmarkPlus className="w-3 h-3 text-accent" />
+                              <span>Save</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted leading-relaxed">{item.meaning}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {savedNotice && (
+              <p className="text-xs font-semibold text-accent-soft-ink bg-accent-soft rounded-lg px-3 py-2">
+                {savedNotice}
+              </p>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,654 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Search, Volume2, X } from 'lucide-react';
+import type { Level, NavTab, VocabItem } from '../types';
+import { ALL_VOCABULARY } from '../data/vocabulary';
+import { ALL_GRAMMAR_LESSONS } from '../data/grammar';
+import { CURATED_SHADOWING } from '../data/shadowing';
+import { IDIOMS_AND_COLLOCATIONS, IRREGULAR_VERBS, PHRASAL_VERBS } from '../data/referenceDesk';
+import { READING_PASSAGES } from '../data/readingPassages';
+import { WRITING_PROMPTS } from '../data/writingPrompts';
+import { DIALOGUE_SCENARIOS } from '../data/dialogues';
+import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
+import { WORD_FAMILIES } from '../data/wordFamilies';
+import { speakText } from '../utils/speech';
+
+interface QuickSearchModalProps {
+  open: boolean;
+  onClose: () => void;
+  customVocab: VocabItem[];
+  onJumpToGrammar: (lessonId: string) => void;
+  onJumpToReference: () => void;
+  onJumpToShadowing: (sessionId: string) => void;
+  onJumpToPractice: (mode: 'reading' | 'writing' | 'dialogue', level: Level) => void;
+  onNavigate: (tab: NavTab) => void;
+}
+
+export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
+  open,
+  onClose,
+  customVocab,
+  onJumpToGrammar,
+  onJumpToReference,
+  onJumpToShadowing,
+  onJumpToPractice,
+  onNavigate,
+}) => {
+  const [query, setQuery] = useState<string>('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      window.setTimeout(() => inputRef.current?.focus(), 20);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  const allVocab = useMemo(
+    () => [...customVocab, ...ALL_VOCABULARY],
+    [customVocab]
+  );
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return {
+        grammar: ALL_GRAMMAR_LESSONS.slice(0, 4),
+        vocab: allVocab.slice(0, 5),
+        irregular: IRREGULAR_VERBS.slice(0, 3),
+        phrasal: PHRASAL_VERBS.slice(0, 3),
+        idioms: IDIOMS_AND_COLLOCATIONS.slice(0, 3),
+        families: WORD_FAMILIES.slice(0, 3),
+        readings: READING_PASSAGES.slice(0, 3),
+        writing: WRITING_PROMPTS.slice(0, 3),
+        dialogues: DIALOGUE_SCENARIOS.slice(0, 3),
+        pronunciation: MINIMAL_PAIRS.slice(0, 2),
+        traps: PRONUNCIATION_TRAPS.slice(0, 2),
+        shadowing: CURATED_SHADOWING.slice(0, 3),
+      };
+    }
+
+    const grammar = ALL_GRAMMAR_LESSONS.filter(
+      (g) =>
+        g.title.toLowerCase().includes(q) ||
+        g.category.toLowerCase().includes(q) ||
+        g.summary.toLowerCase().includes(q) ||
+        g.cefr.toLowerCase().includes(q)
+    ).slice(0, 6);
+
+    const vocab = allVocab
+      .filter(
+        (v) =>
+          v.word.toLowerCase().includes(q) ||
+          v.definition.toLowerCase().includes(q)
+      )
+      .sort((a, b) => {
+        const aStarts = a.word.toLowerCase().startsWith(q) ? 0 : 1;
+        const bStarts = b.word.toLowerCase().startsWith(q) ? 0 : 1;
+        return aStarts - bStarts;
+      })
+      .slice(0, 8);
+
+    const irregular = IRREGULAR_VERBS.filter(
+      (v) =>
+        v.base.toLowerCase().includes(q) ||
+        v.past.toLowerCase().includes(q) ||
+        v.participle.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    const phrasal = PHRASAL_VERBS.filter(
+      (p) =>
+        p.verb.toLowerCase().includes(q) || p.meaning.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    const idioms = IDIOMS_AND_COLLOCATIONS.filter(
+      (i) =>
+        i.expression.toLowerCase().includes(q) ||
+        i.meaning.toLowerCase().includes(q) ||
+        i.register.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    const families = WORD_FAMILIES.filter(
+      (wf) =>
+        wf.root.toLowerCase().includes(q) ||
+        wf.noun.toLowerCase().includes(q) ||
+        wf.verb.toLowerCase().includes(q) ||
+        wf.adjective.toLowerCase().includes(q) ||
+        wf.adverb.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    const readings = READING_PASSAGES.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q) ||
+        r.topic.toLowerCase().includes(q) ||
+        r.cefr.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    const writing = WRITING_PROMPTS.filter(
+      (w) =>
+        w.title.toLowerCase().includes(q) ||
+        w.genre.toLowerCase().includes(q) ||
+        w.cefr.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    const dialogues = DIALOGUE_SCENARIOS.filter(
+      (d) =>
+        d.title.toLowerCase().includes(q) ||
+        d.setting.toLowerCase().includes(q) ||
+        d.cefr.toLowerCase().includes(q) ||
+        d.partnerRole.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    const pronunciation = MINIMAL_PAIRS.filter(
+      (p) =>
+        p.wordA.toLowerCase().includes(q) ||
+        p.wordB.toLowerCase().includes(q) ||
+        p.contrast.toLowerCase().includes(q)
+    ).slice(0, 3);
+
+    const traps = PRONUNCIATION_TRAPS.filter(
+      (t) =>
+        t.word.toLowerCase().includes(q) ||
+        t.trap.toLowerCase().includes(q)
+    ).slice(0, 3);
+
+    const shadowing = CURATED_SHADOWING.filter(
+      (s) =>
+        s.title.toLowerCase().includes(q) ||
+        s.topic.toLowerCase().includes(q) ||
+        s.speaker.toLowerCase().includes(q)
+    ).slice(0, 4);
+
+    return {
+      grammar,
+      vocab,
+      irregular,
+      phrasal,
+      idioms,
+      families,
+      readings,
+      writing,
+      dialogues,
+      pronunciation,
+      traps,
+      shadowing,
+    };
+  }, [query, allVocab]);
+
+  if (!open) return null;
+
+  const hasAny =
+    results.grammar.length > 0 ||
+    results.vocab.length > 0 ||
+    results.irregular.length > 0 ||
+    results.phrasal.length > 0 ||
+    results.idioms.length > 0 ||
+    results.families.length > 0 ||
+    results.readings.length > 0 ||
+    results.writing.length > 0 ||
+    results.dialogues.length > 0 ||
+    results.pronunciation.length > 0 ||
+    results.traps.length > 0 ||
+    results.shadowing.length > 0;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-scrim backdrop-blur-xs px-4 pt-[10vh] pb-6 t-scrim-enter"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quick offline lookup"
+    >
+      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+      <div className="relative z-10 w-full max-w-2xl rounded-[14px] border border-rule bg-paper surface-float overflow-hidden flex flex-col max-h-[78vh] t-modal-enter">
+        {/* Search Bar */}
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-rule bg-paper">
+          <Search className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search words, grammar, writing prompts, pronunciation, talks..."
+            className="flex-1 bg-transparent text-sm sm:text-base text-ink placeholder:text-muted outline-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close quick lookup"
+            className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Results */}
+        <div className="overflow-y-auto p-4 sm:p-5 space-y-6">
+          {!hasAny ? (
+            <p className="text-sm text-muted text-center py-8">
+              No offline entries match “{query}”. Try another word, tense, or verb.
+            </p>
+          ) : (
+            <>
+              {/* Grammar Units */}
+              {results.grammar.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Grammar Units
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.grammar.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => {
+                          onJumpToGrammar(g.id);
+                          onClose();
+                        }}
+                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">
+                            <span className="font-mono text-xs text-muted mr-2">
+                              {String(g.order).padStart(2, '0')}
+                            </span>
+                            {g.title}
+                          </p>
+                          <p className="text-xs text-muted truncate mt-0.5">
+                            {g.cefr} · {g.category} · {g.questions.length} Qs
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Vocabulary Entries */}
+              {results.vocab.length > 0 && (
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                      Vocabulary Bank
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate('vocabulary');
+                        onClose();
+                      }}
+                      className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                    >
+                      Open Vocabulary
+                    </button>
+                  </div>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.vocab.map((v) => (
+                      <div
+                        key={v.id}
+                        className="py-2.5 flex items-start justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-baseline gap-2 flex-wrap">
+                            <span className="text-sm font-bold text-ink">{v.word}</span>
+                            <span className="font-mono text-xs text-muted">{v.ipa}</span>
+                            <span className="text-[11px] text-muted capitalize">
+                              {v.pos} · {v.level}
+                            </span>
+                          </div>
+                          <p className="text-xs text-ink-2 mt-0.5 leading-relaxed">
+                            {v.definition}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${v.word}. ${v.example}`, { rate: 0.92 })}
+                          aria-label={`Pronounce ${v.word}`}
+                          className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Irregular & Phrasal Verbs */}
+              {(results.irregular.length > 0 || results.phrasal.length > 0) && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Irregular & Phrasal Verbs
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.irregular.map((v) => (
+                      <div
+                        key={`irr-${v.base}`}
+                        className="py-2 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-bold text-ink">{v.base}</span>
+                          <span className="font-mono text-accent mx-2">→ {v.past} → {v.participle}</span>
+                          <span className="text-muted hidden sm:inline">({v.meaning})</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${v.base}, ${v.past}, ${v.participle}`, { rate: 0.9 })}
+                          aria-label={`Hear ${v.base}`}
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                    {results.phrasal.map((p) => (
+                      <div
+                        key={`pv-${p.verb}`}
+                        className="py-2 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-bold text-ink">{p.verb}</span>
+                          <span className="text-ink-2 ml-2">{p.meaning}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${p.verb}. ${p.example}`, { rate: 0.92 })}
+                          aria-label={`Hear ${p.verb}`}
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Idioms & Collocations */}
+              {results.idioms.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Idioms & Collocations
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.idioms.map((item) => (
+                      <div
+                        key={`idiom-${item.expression}`}
+                        className="py-2 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-bold text-ink">{item.expression}</span>
+                          <span className="text-ink-2 ml-2">{item.meaning}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${item.expression}. ${item.example}`)}
+                          aria-label={`Hear ${item.expression}`}
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Word Families */}
+              {results.families.length > 0 && (
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                      Word Families & Morphology
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onJumpToReference();
+                        onClose();
+                      }}
+                      className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                    >
+                      Open Reference Desk
+                    </button>
+                  </div>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.families.map((wf) => (
+                      <div
+                        key={wf.id}
+                        className="py-2 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-display font-semibold text-ink">{wf.root}</span>
+                          <span className="font-mono text-xs text-accent ml-2">
+                            {[wf.noun, wf.verb, wf.adjective, wf.adverb]
+                              .filter((f) => f && f !== '—')
+                              .join(' · ')}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${wf.noun}, ${wf.verb}, ${wf.adjective}. ${wf.example}`)}
+                          aria-label={`Hear ${wf.root} family`}
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Graded Reading Articles */}
+              {results.readings.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Graded Reading Articles
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.readings.map((r) => (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => {
+                          onJumpToPractice('reading', r.level);
+                          onClose();
+                        }}
+                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">{r.title}</p>
+                          <p className="text-xs text-muted truncate">
+                            {r.cefr} · {r.topic} · {r.readTimeMin} min read
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Guided Writing Prompts */}
+              {results.writing.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Guided Writing Prompts
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.writing.map((w) => (
+                      <button
+                        key={w.id}
+                        type="button"
+                        onClick={() => {
+                          onJumpToPractice('writing', w.level);
+                          onClose();
+                        }}
+                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">{w.title}</p>
+                          <p className="text-xs text-muted truncate">
+                            {w.cefr} · {w.genre} · {w.minWords}–{w.maxWords} words
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Real-Life Dialogue Roleplays */}
+              {results.dialogues.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Real-Life Dialogue Roleplays
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.dialogues.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => {
+                          onJumpToPractice('dialogue', d.level);
+                          onClose();
+                        }}
+                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">{d.title}</p>
+                          <p className="text-xs text-muted truncate">
+                            {d.cefr} · {d.setting} · {d.partnerRole}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Pronunciation & Minimal Pairs */}
+              {(results.pronunciation.length > 0 || results.traps.length > 0) && (
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                      Pronunciation & Minimal Pairs
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onJumpToReference();
+                        onClose();
+                      }}
+                      className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                    >
+                      Open Reference Desk
+                    </button>
+                  </div>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.pronunciation.map((p) => (
+                      <div
+                        key={p.id}
+                        className="py-2 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono text-xs text-accent mr-2">{p.contrast}</span>
+                          <span className="font-bold text-ink">
+                            {p.wordA} / {p.wordB}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${p.wordA}, ${p.wordB}. ${p.sentence}`)}
+                          aria-label={`Hear ${p.wordA} and ${p.wordB}`}
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                    {results.traps.map((t) => (
+                      <div
+                        key={t.word}
+                        className="py-2 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-bold text-ink">{t.word}</span>
+                          <span className="font-mono text-xs text-accent mx-2">{t.ipa}</span>
+                          <span className="text-muted hidden sm:inline">{t.trap}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${t.word}. ${t.example}`)}
+                          aria-label={`Hear ${t.word}`}
+                          className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Shadowing Talks */}
+              {results.shadowing.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Shadowing Talks
+                  </h3>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.shadowing.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          onJumpToShadowing(s.id);
+                          onClose();
+                        }}
+                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">{s.title}</p>
+                          <p className="text-xs text-muted truncate">
+                            {s.speaker} · {s.cefr} · {s.topic}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Footer Hint */}
+        <div className="px-4 py-2.5 border-t border-rule bg-paper-2 flex items-center justify-between gap-2 text-[11px] text-muted">
+          <span>100% offline dictionary & curriculum search</span>
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="kbd-cap">Esc</kbd>
+            <span>close</span>
+            <span aria-hidden="true">·</span>
+            <kbd className="kbd-cap">⌘K</kbd>
+            <span>toggle</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
