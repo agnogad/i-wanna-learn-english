@@ -702,4 +702,702 @@ export const EXTRA_DIALOGUE_SCENARIOS: DialogueScenario[] = [
       },
     ],
   },
+
+  // ================= MASTER EXPANSION (A1–C2) =================
+  {
+    id: 'dlg-b7',
+    title: 'Buying an Express Train Ticket',
+    level: 'beginner',
+    cefr: 'A1–A2',
+    setting: 'Central Station Ticket Counter',
+    partnerRole: 'Ticket Agent',
+    goal: 'Buy a round-trip ticket, choose a quiet window seat, and check which platform the train departs from.',
+    keyExpressions: [
+      { expression: 'round-trip ticket', meaning: 'A ticket that covers both going to a destination and coming back.' },
+      { expression: 'quiet carriage', meaning: 'A train car where passengers avoid phone calls and loud talk.' },
+      { expression: 'depart from', meaning: 'Leave from a specific platform, gate, or station.' },
+    ],
+    turns: [
+      {
+        id: 'dlg-b7-t1',
+        partnerLine: 'Good morning! Where are you traveling today?',
+        contextCue: 'Ask politely for one round-trip ticket to Bristol leaving this morning.',
+        options: [
+          {
+            text: 'Good morning! Could I get one round-trip ticket to Bristol for the next express train, please?',
+            quality: 'optimal',
+            feedback: 'Polite, complete request specifying both ticket type (“round-trip”) and train preference.',
+            partnerReply: 'Certainly! The next express leaves at 10:20 AM. When will you be returning?',
+          },
+          {
+            text: 'Hi, I need a ticket to Bristol and back today.',
+            quality: 'acceptable',
+            feedback: 'Clear and friendly; “round-trip ticket” (US) or “return ticket” (UK) sounds even more natural.',
+            partnerReply: 'Sure thing! The 10:20 express has seats open—what time would you like to return?',
+          },
+          {
+            text: 'Bristol ticket. Two ways. Fast train.',
+            quality: 'awkward',
+            feedback: 'Use a polite complete phrase like “Could I get a round-trip ticket to Bristol, please?”',
+            partnerReply: 'Alright, one round-trip to Bristol on the 10:20 express. When are you coming back?',
+          },
+        ],
+      },
+      {
+        id: 'dlg-b7-t2',
+        partnerLine: 'Would you like an open return for tonight, and do you prefer a window or aisle seat?',
+        contextCue: 'Choose an open return ticket and politely request a window seat in the quiet carriage.',
+        options: [
+          {
+            text: 'An open return sounds great, and if there’s a window seat in the quiet carriage, I’d love that.',
+            quality: 'optimal',
+            feedback: 'Natural phrasing (“sounds great”, “I’d love that”) while answering both questions clearly.',
+            partnerReply: 'You’re in luck—Seat 14A in Coach C is a quiet window seat. That comes to $38.',
+          },
+          {
+            text: 'Yes, an open return please, and a window seat if possible.',
+            quality: 'acceptable',
+            feedback: 'Polite and easy to understand.',
+            partnerReply: 'Got it! Seat 14A by the window is yours—that will be $38.',
+          },
+          {
+            text: 'Give me open ticket and window.',
+            quality: 'awkward',
+            feedback: 'Avoid “Give me” at service counters; “I’d like… please” sounds far warmer.',
+            partnerReply: 'Sure—Seat 14A by the window, $38 total.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-b7-t3',
+        partnerLine: 'That comes to $38. Will you be paying by card or cash?',
+        contextCue: 'Say you will pay by contactless card and ask which platform the 10:20 train leaves from.',
+        options: [
+          {
+            text: 'By card, please. Also, do you know which platform the 10:20 express departs from?',
+            quality: 'optimal',
+            feedback: 'Smooth transition (“Also, do you know…”) with accurate indirect question order.',
+            partnerReply: 'Just tap right here. It departs from Platform 4, just past the coffee stand.',
+          },
+          {
+            text: 'Card please. Which platform is the train on?',
+            quality: 'acceptable',
+            feedback: 'Clear and polite.',
+            partnerReply: 'Tap your card here—you’ll want Platform 4 right past the café.',
+          },
+          {
+            text: 'Card. Where train?',
+            quality: 'awkward',
+            feedback: 'Ask a full question: “Which platform does the train depart from?”',
+            partnerReply: 'Please tap here. Your train leaves from Platform 4.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-b7-t4',
+        partnerLine: 'Here are both your tickets and your receipt. Boarding starts in ten minutes at Platform 4!',
+        contextCue: 'Thank the agent warmly and wish them a nice morning.',
+        options: [
+          {
+            text: 'Thank you so much for your help—have a wonderful morning!',
+            quality: 'optimal',
+            feedback: 'Warm, natural everyday sign-off.',
+            partnerReply: 'You’re very welcome—enjoy your trip to Bristol!',
+          },
+          {
+            text: 'Thanks a lot! Goodbye.',
+            quality: 'acceptable',
+            feedback: 'Friendly and concise.',
+            partnerReply: 'Have a safe trip!',
+          },
+          {
+            text: 'Okay.',
+            quality: 'awkward',
+            feedback: 'A quick “Thank you!” always completes a polite service interaction.',
+            partnerReply: 'Safe travels—Platform 4 is straight ahead.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dlg-b8',
+    title: 'Exchanging a Sweater at a Shop',
+    level: 'beginner',
+    cefr: 'A1–A2',
+    setting: 'Neighborhood Clothing Store',
+    partnerRole: 'Sales Associate',
+    goal: 'Explain why you are returning a sweater, ask to swap it for a larger size, and confirm the receipt.',
+    keyExpressions: [
+      { expression: 'exchange it for', meaning: 'Trade an item you bought for a different size, color, or product.' },
+      { expression: 'a size up', meaning: 'One size larger than the one you currently have.' },
+      { expression: 'in stock', meaning: 'Currently available at the store to buy or swap.' },
+    ],
+    turns: [
+      {
+        id: 'dlg-b8-t1',
+        partnerLine: 'Hi there! Welcome in—how can I help you today?',
+        contextCue: 'Explain politely that you bought this sweater yesterday, it runs small, and you’d like to exchange it.',
+        options: [
+          {
+            text: 'Hi! I bought this wool sweater here yesterday, and it’s a bit tight—could I exchange it for a size up?',
+            quality: 'optimal',
+            feedback: 'Clear, idiomatic (“a bit tight”, “a size up”), and politely phrased.',
+            partnerReply: 'Of course! Do you happen to have the receipt and are the tags still attached?',
+          },
+          {
+            text: 'Hello, I want to change this sweater because it is too small for me.',
+            quality: 'acceptable',
+            feedback: 'Easy to understand; “exchange” is more idiomatic than “change” in retail English.',
+            partnerReply: 'No problem at all—do you have your receipt with you?',
+          },
+          {
+            text: 'This sweater is bad size. Take it back.',
+            quality: 'awkward',
+            feedback: 'Use polite phrasing like “Could I exchange this for a larger size, please?”',
+            partnerReply: 'We can certainly swap sizes if you have the receipt.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-b8-t2',
+        partnerLine: 'Great, the receipt looks fine. You currently have a Medium in navy—let me check if we have a Large in stock.',
+        contextCue: 'Thank them and mention that forest green would also work if navy is sold out.',
+        options: [
+          {
+            text: 'Thanks so much! If navy is out of stock in a Large, forest green would work great too.',
+            quality: 'optimal',
+            feedback: 'Helpful flexibility paired with natural shopping vocabulary (“out of stock”).',
+            partnerReply: 'Good news—we actually have one Large left in navy right behind the counter!',
+          },
+          {
+            text: 'Thank you. If you don’t have navy, green is okay too.',
+            quality: 'acceptable',
+            feedback: 'Clear and polite.',
+            partnerReply: 'Actually, we do have one navy Large left! Let me grab it for you.',
+          },
+          {
+            text: 'Hurry up and check green too.',
+            quality: 'awkward',
+            feedback: 'Avoid rushing staff—keep requests friendly and patient.',
+            partnerReply: 'One moment please—looks like we do have a Large in navy.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-b8-t3',
+        partnerLine: 'Here is the Large in navy. Would you like to try it on quickly before I print the exchange slip?',
+        contextCue: 'Say yes—you’d love to try it on quickly—and ask where the fitting rooms are.',
+        options: [
+          {
+            text: 'Yes, I’d love to check the fit quickly—where are your fitting rooms?',
+            quality: 'optimal',
+            feedback: 'Natural retail phrase (“check the fit”, “fitting rooms”).',
+            partnerReply: 'Right around the corner on the left—take your time!',
+          },
+          {
+            text: 'Yes please, where can I try it on?',
+            quality: 'acceptable',
+            feedback: 'Clear and polite.',
+            partnerReply: 'Our changing rooms are just around the corner to your left.',
+          },
+          {
+            text: 'Yes. Show me mirror room.',
+            quality: 'awkward',
+            feedback: 'In English stores, say “fitting rooms” or “changing rooms”.',
+            partnerReply: 'The fitting rooms are right over there on the left.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-b8-t4',
+        partnerLine: 'How did the Large feel? Here is your updated receipt if you’re happy with it.',
+        contextCue: 'Say it fits much better and thank the associate warmly.',
+        options: [
+          {
+            text: 'The Large fits so much better—thanks for making the exchange so easy!',
+            quality: 'optimal',
+            feedback: 'Warm, specific gratitude that ends the visit on a bright note.',
+            partnerReply: 'So glad it fits well! Enjoy the sweater and have a great rest of your day.',
+          },
+          {
+            text: 'It fits nicely, thank you very much!',
+            quality: 'acceptable',
+            feedback: 'Polite and natural.',
+            partnerReply: 'You’re welcome—enjoy your new sweater!',
+          },
+          {
+            text: 'It is fine. Give me the bag.',
+            quality: 'awkward',
+            feedback: 'Replace “Give me” with a warm “Thank you so much!”',
+            partnerReply: 'Here’s your bag—take care!',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dlg-i7',
+    title: 'Proposing a Flexible Hybrid Schedule',
+    level: 'intermediate',
+    cefr: 'B1–B2',
+    setting: 'Quarterly Check-In with Your Manager',
+    partnerRole: 'Team Manager',
+    goal: 'Propose working remotely two days a week, address team-collaboration concerns proactively, and suggest a trial period.',
+    keyExpressions: [
+      { expression: 'deep-focus work', meaning: 'Demanding tasks that require long stretches without interruption.' },
+      { expression: 'core collaboration hours', meaning: 'Shared hours when everyone is online and reachable together.' },
+      { expression: 'trial period', meaning: 'A temporary test run to verify whether a new arrangement works well.' },
+    ],
+    turns: [
+      {
+        id: 'dlg-i7-t1',
+        partnerLine: 'Your Q2 deliverables were super steady—before we wrap up, is there anything you’d like to raise about your workflow?',
+        contextCue: 'Bring up your idea to work remotely on Tuesdays and Thursdays while staying in-office three days for team sessions.',
+        options: [
+          {
+            text: 'Thanks—I’m glad Q2 went smoothly. Actually, I’d love to discuss trying a hybrid rhythm: coming into the office Monday, Wednesday, and Friday for team sessions, and working from home Tuesday and Thursday for deep-focus writing.',
+            quality: 'optimal',
+            feedback: 'Constructive framing: ties the request directly to productivity (“deep-focus writing”) and keeps collaborative in-office days clear.',
+            partnerReply: 'Interesting idea. My main question is how we’d handle quick ad-hoc questions from the design team on Tuesdays.',
+          },
+          {
+            text: 'Yes, I was hoping to work from home two days a week so I can save commute time and concentrate better.',
+            quality: 'acceptable',
+            feedback: 'Clear and honest, though emphasizing team benefits alongside personal focus makes proposals easier to approve.',
+            partnerReply: 'I understand the commute factor—how would we make sure design handoffs don’t slow down on your remote days?',
+          },
+          {
+            text: 'Honestly, the office is way too noisy and I’m tired of commuting every day, so I want to stay home twice a week.',
+            quality: 'awkward',
+            feedback: 'Frame schedule proposals around mutual output and collaboration rather than complaints.',
+            partnerReply: 'Let’s look at how a schedule change would affect the rest of the team first.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-i7-t2',
+        partnerLine: 'How would we make sure quick design questions don’t stall while you’re working remotely on Tuesdays and Thursdays?',
+        contextCue: 'Offer clear core collaboration hours, fast chat response times, and a short 10-minute video huddle if needed.',
+        options: [
+          {
+            text: 'I’d stay fully available on team chat during core collaboration hours from 9:30 to 4:00, keep a 15-minute afternoon slot open for quick video huddles, and front-load any in-person whiteboard reviews on Mondays and Wednesdays.',
+            quality: 'optimal',
+            feedback: 'Thoughtful, concrete safeguards that directly neutralize the manager’s concern.',
+            partnerReply: 'That’s well thought out. What if we test it first before making it permanent?',
+          },
+          {
+            text: 'I’ll stay online on chat all day and answer video calls whenever someone needs me.',
+            quality: 'acceptable',
+            feedback: 'Reassuring; specifying core hours and batching whiteboard sessions makes the plan even stronger.',
+            partnerReply: 'Okay, staying reachable helps. Would you be open to testing this for a month first?',
+          },
+          {
+            text: 'They can just wait until Wednesday to ask me in person.',
+            quality: 'awkward',
+            feedback: 'Delaying teammates by 24 hours makes remote flexibility harder to justify.',
+            partnerReply: 'Waiting a full day could block a sprint—we’d need reliable remote check-ins.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-i7-t3',
+        partnerLine: 'Would you be comfortable treating this as a 30-day trial period and reviewing how it feels for both you and the team?',
+        contextCue: 'Enthusiastically welcome the 30-day trial and suggest two clear things to check at the end of the month.',
+        options: [
+          {
+            text: 'A 30-day trial sounds completely fair. At the end of the month, we can check both my sprint turnaround times and quick feedback from design to make sure communication stayed seamless.',
+            quality: 'optimal',
+            feedback: 'Collaborative B2+ professionalism: embraces accountability and proposes objective check-in criteria.',
+            partnerReply: 'Love that approach. Let’s start next Tuesday and put a 15-minute review on the calendar for four weeks out.',
+          },
+          {
+            text: 'Yes, a 30-day trial works for me—we can review how it went after a month.',
+            quality: 'acceptable',
+            feedback: 'Positive and agreeable.',
+            partnerReply: 'Great, let’s kick off next Tuesday and check back in four weeks.',
+          },
+          {
+            text: 'Why do we need a trial if I already did well in Q2?',
+            quality: 'awkward',
+            feedback: 'Trial periods lower risk for managers and usually make approval far easier—welcome them warmly.',
+            partnerReply: 'A short trial just lets us adjust any team friction early—let’s start next week.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-i7-t4',
+        partnerLine: 'Great—I’ll note the trial start date for next Tuesday and send a quick calendar invite for our 30-day check-in.',
+        contextCue: 'Thank your manager for being open-minded and say you’ll share your remote availability note with the team Monday.',
+        options: [
+          {
+            text: 'Really appreciate your openness to testing this. I’ll post a quick note in the team channel Monday morning so everyone knows my Tuesday/Thursday huddle window.',
+            quality: 'optimal',
+            feedback: 'Proactive team communication shows strong ownership.',
+            partnerReply: 'Perfect—thanks for being proactive about looping everyone in!',
+          },
+          {
+            text: 'Thank you for agreeing! I’ll let the team know on Monday.',
+            quality: 'acceptable',
+            feedback: 'Clear and appreciative.',
+            partnerReply: 'Sounds good—have a great rest of your week!',
+          },
+          {
+            text: 'Cool, see you Monday.',
+            quality: 'awkward',
+            feedback: 'Thanking your manager explicitly for flexibility builds lasting goodwill.',
+            partnerReply: 'See you Monday—don’t forget to update the team channel.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dlg-i8',
+    title: 'Describing Symptoms at a Walk-In Clinic',
+    level: 'intermediate',
+    cefr: 'B1–B2',
+    setting: 'Neighborhood Medical Clinic',
+    partnerRole: 'Nurse Practitioner',
+    goal: 'Describe your symptoms, timeline, and allergies accurately, and confirm dosage instructions clearly.',
+    keyExpressions: [
+      { expression: 'on and off', meaning: 'Happening intermittently—stopping for a while and then starting again.' },
+      { expression: 'mild fever', meaning: 'A slightly elevated body temperature, not dangerously high.' },
+      { expression: 'on an empty stomach', meaning: 'Without having eaten food beforehand.' },
+    ],
+    turns: [
+      {
+        id: 'dlg-i8-t1',
+        partnerLine: 'Hello! Come on in and have a seat. What brings you into the clinic today?',
+        contextCue: 'Explain clearly that you’ve had a dry cough and mild fever on and off since Tuesday evening.',
+        options: [
+          {
+            text: 'Hi—since Tuesday evening I’ve had a persistent dry cough, a sore throat, and a mild fever that comes and goes on and off.',
+            quality: 'optimal',
+            feedback: 'Clear, structured clinical summary giving exact onset (“since Tuesday evening”) and symptom details.',
+            partnerReply: 'Thanks for laying that out clearly. Have you had any shortness of breath, and have you taken anything for the fever yet?',
+          },
+          {
+            text: 'Hello, I have been coughing and feeling hot since Tuesday night.',
+            quality: 'acceptable',
+            feedback: 'Understandable; naming “dry cough” and “mild fever” helps clinicians triage faster.',
+            partnerReply: 'Got it—any trouble breathing, and have you tried any medicine so far?',
+          },
+          {
+            text: 'I feel terrible. Give me strong antibiotics please.',
+            quality: 'awkward',
+            feedback: 'Describe your specific symptoms and onset first so the clinician can recommend the right treatment.',
+            partnerReply: 'Let’s check your symptoms carefully first before deciding what treatment fits best.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-i8-t2',
+        partnerLine: 'Any shortness of breath or chest tightness, and do you have any medication allergies we should note?',
+        contextCue: 'Say your breathing feels normal, you only took ibuprofen yesterday, and you are allergic to penicillin.',
+        options: [
+          {
+            text: 'No shortness of breath or chest tightness, thankfully. I took one ibuprofen last night, and I should mention I’m allergic to penicillin.',
+            quality: 'optimal',
+            feedback: 'Thorough, calm, and highlights the crucial allergy clearly.',
+            partnerReply: 'Very glad you flagged penicillin—I’ll highlight that in your chart. Let me listen to your lungs and check your throat.',
+          },
+          {
+            text: 'My breathing is okay. I took ibuprofen yesterday, and I cannot take penicillin.',
+            quality: 'acceptable',
+            feedback: 'Clear and safe communication.',
+            partnerReply: 'Noted on the penicillin allergy—let me listen to your chest quickly.',
+          },
+          {
+            text: 'No breathing problem. I don’t remember my allergies.',
+            quality: 'awkward',
+            feedback: 'Always share known drug allergies explicitly during medical visits.',
+            partnerReply: 'Let’s double-check your clinic record for any allergies before prescribing anything.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-i8-t3',
+        partnerLine: 'Your lungs sound completely clear—it looks like a mild viral throat infection, so antibiotics aren’t needed. I’m recommending a soothing lozenge and an anti-inflammatory tablet twice a day for four days.',
+        contextCue: 'Ask whether the tablets should be taken with food and what signs would mean you should return.',
+        options: [
+          {
+            text: 'That’s a relief to hear. Should I take those tablets with meals rather than on an empty stomach, and what symptoms would mean I should come back?',
+            quality: 'optimal',
+            feedback: 'Smart patient communication: checks safe administration and red-flag return criteria.',
+            partnerReply: 'Always take them with food and plenty of water. If your fever climbs above 38.5°C or doesn’t ease after four days, come right back in.',
+          },
+          {
+            text: 'Okay, do I take the medicine with food? And when should I come back if I’m not better?',
+            quality: 'acceptable',
+            feedback: 'Clear, sensible follow-up questions.',
+            partnerReply: 'Take them with meals, and return if the fever rises or lingers past four days.',
+          },
+          {
+            text: 'Are you sure I don’t need antibiotics? I want to recover by tomorrow.',
+            quality: 'awkward',
+            feedback: 'Antibiotics don’t treat viral infections—ask about recovery timeline and self-care instead.',
+            partnerReply: 'Antibiotics won’t help a virus, but rest, fluids, and taking these tablets with food should help within a few days.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-i8-t4',
+        partnerLine: 'I’ve printed your care summary and dosage schedule right here. Any other questions before you head home to rest?',
+        contextCue: 'Confirm the plan briefly and thank the nurse practitioner.',
+        options: [
+          {
+            text: 'Everything is crystal clear—tablets with meals, plenty of fluids, and I’ll come back if the fever worsens. Thanks so much for taking such good care of me!',
+            quality: 'optimal',
+            feedback: 'Teach-back confirmation ensures zero dosage confusion while ending warmly.',
+            partnerReply: 'You’ve got it down perfectly—get some good rest and feel better soon!',
+          },
+          {
+            text: 'No more questions—thank you very much for your help!',
+            quality: 'acceptable',
+            feedback: 'Polite and appreciative.',
+            partnerReply: 'You’re welcome—take good care and rest up!',
+          },
+          {
+            text: 'No, bye.',
+            quality: 'awkward',
+            feedback: 'A brief thank-you acknowledges the clinician’s care politely.',
+            partnerReply: 'Take care and get plenty of rest.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dlg-a7',
+    title: 'Moderating a Contentious Architecture Review',
+    level: 'advanced',
+    cefr: 'C1–C2',
+    setting: 'Principal Engineering Design Review',
+    partnerRole: 'Staff Architect (Disagreeing Peer)',
+    goal: 'De-escalate a heated technical disagreement, surface the underlying trade-offs neutrally, and drive toward a reversible decision.',
+    keyExpressions: [
+      { expression: 'steel-man an argument', meaning: 'Restate an opposing view in its strongest, fairest possible form before evaluating it.' },
+      { expression: 'one-way vs. two-way door', meaning: 'Distinguishing irreversible high-stakes choices from easily reversible experiments.' },
+      { expression: 'time-boxed spike', meaning: 'A strictly limited short investigation to gather concrete data before committing.' },
+    ],
+    turns: [
+      {
+        id: 'dlg-a7-t1',
+        partnerLine: 'With respect, adopting an event-driven queue for a workflow this small is pure over-engineering—we’ll spend three months debugging retries instead of shipping.',
+        contextCue: 'De-escalate calmly, steel-man their concern about operational complexity, and invite the hidden constraint onto the table.',
+        options: [
+          {
+            text: 'I want to steel-man that concern because it’s vital: adding a distributed queue carries real operational drag if our volume stays modest. Before we dismiss it or commit to it, let’s align on whether Q4 partner webhooks will actually exceed what a simple relational job table can handle.',
+            quality: 'optimal',
+            feedback: 'High-trust C2 facilitation: validates the complexity risk fairly and reframes the debate around concrete load thresholds.',
+            partnerReply: 'Fair enough—if Q4 traffic really jumps tenfold, a naive table could lock up. I just haven’t seen numbers proving we’ll hit that scale this year.',
+          },
+          {
+            text: 'I see why you worry about retry complexity, so maybe we should check our Q4 traffic estimates before choosing.',
+            quality: 'acceptable',
+            feedback: 'Constructive and calm; framing the explicit trade-off between a relational job table and a queue sharpens the discussion.',
+            partnerReply: 'Right—without hard Q4 volume numbers, a full queue feels premature.',
+          },
+          {
+            text: 'You’re being shortsighted—if we don’t build the queue today, the whole platform will fall apart in Q4.',
+            quality: 'awkward',
+            feedback: 'Dismissing a peer’s caution as “shortsighted” polarizes design reviews; anchor on verifiable traffic assumptions.',
+            partnerReply: 'Calling caution shortsighted doesn’t give us data—show me where the database actually breaks.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-a7-t2',
+        partnerLine: 'Show me where a tuned PostgreSQL queue actually breaks—otherwise we’re paying a steep complexity tax for hypothetical scale.',
+        contextCue: 'Acknowledge that point and propose a 3-day time-boxed load spike with clear pass/fail criteria.',
+        options: [
+          {
+            text: 'You’re right that we shouldn’t pay a complexity tax on guesswork. What if we treat this as a two-way door and run a three-day time-boxed spike benchmarking PostgreSQL at 5× projected peak load? If p99 latency stays under 80ms, we stay simple; if locks degrade, we have hard proof for a dedicated broker.',
+            quality: 'optimal',
+            feedback: 'Decisive, empirical leadership: converts an opinion deadlock into a fast, pre-agreed benchmark.',
+            partnerReply: 'Now that’s engineering I can get behind—a three-day benchmark with an 80ms p99 bar settles it objectively.',
+          },
+          {
+            text: 'Good point—let’s test PostgreSQL under heavy load for a few days so we can decide based on real numbers.',
+            quality: 'acceptable',
+            feedback: 'Sensible evidence-based step; defining exact pass/fail thresholds upfront prevents endless re-debating.',
+            partnerReply: 'Agreed—let’s define the exact latency threshold before running the test.',
+          },
+          {
+            text: 'We don’t have time to benchmark; let’s just vote right now and move on.',
+            quality: 'awkward',
+            feedback: 'Majority voting on untested infrastructure assumptions leaves lingering technical debt and resentment.',
+            partnerReply: 'Voting without data just guesses—a brief benchmark will save us far more time.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-a7-t3',
+        partnerLine: 'Who’s owning the spike, and how do we make sure the rest of the product team isn’t blocked while we run it?',
+        contextCue: 'Clarify that the feature team can code against a clean storage interface in parallel while two engineers run the benchmark.',
+        options: [
+          {
+            text: 'Maya and I can pair on the benchmark and publish findings by Thursday at 3:00. Meanwhile, if we freeze the narrow queue interface today, the feature squad can build end-to-end tests in parallel without losing a single sprint hour.',
+            quality: 'optimal',
+            feedback: 'Executive technical clarity: names owners, deadline, and an interface boundary that unblocks parallel work.',
+            partnerReply: 'Freezing the interface today is smart—count me in to review the benchmark harness before you run it.',
+          },
+          {
+            text: 'I can run the benchmark by Thursday while the product team works on the frontend and interface.',
+            quality: 'acceptable',
+            feedback: 'Clear ownership and timeline.',
+            partnerReply: 'Sounds solid—send me the benchmark setup so I can sanity-check the load profile.',
+          },
+          {
+            text: 'Everyone can just pause sprint tasks until Thursday afternoon.',
+            quality: 'awkward',
+            feedback: 'Never halt a whole squad when a thin abstraction interface allows parallel progress.',
+            partnerReply: 'Pausing the whole team is too expensive—let’s define the interface so they keep moving.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-a7-t4',
+        partnerLine: 'Send me the benchmark harness link this afternoon and I’ll add the realistic burst-traffic scenarios.',
+        contextCue: 'Welcome their collaboration and summarize the agreed next steps crisply.',
+        options: [
+          {
+            text: 'Appreciate you stress-testing the burst scenarios—I’ll drop the repo link by 2:00 PM and circulate a one-page decision record right after Thursday’s run.',
+            quality: 'optimal',
+            feedback: 'Turns an earlier adversary into a co-owner of the solution and closes with crisp written follow-through.',
+            partnerReply: 'Sounds like a plan—glad we landed on an objective bar.',
+          },
+          {
+            text: 'Will do—I’ll send the link this afternoon and share results Thursday.',
+            quality: 'acceptable',
+            feedback: 'Clean, dependable close.',
+            partnerReply: 'Great, talk this afternoon.',
+          },
+          {
+            text: 'Okay, hopefully your burst scenarios prove me right.',
+            quality: 'awkward',
+            feedback: 'Keep technical investigations ego-free—the goal is finding the best system, not “winning”.',
+            partnerReply: 'Let’s let the p99 numbers speak for themselves.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dlg-a8',
+    title: 'Pitching a Cross-Border Partnership to a Board',
+    level: 'advanced',
+    cefr: 'C1–C2',
+    setting: 'International Advisory Board Session',
+    partnerRole: 'Board Chair',
+    goal: 'Articulate strategic synergy concisely, address regulatory and cultural risks candidly, and secure approval for a scoped pilot.',
+    keyExpressions: [
+      { expression: 'asymmetric upside', meaning: 'A deal structure where potential gains far outweigh the capped downside risk.' },
+      { expression: 'regulatory alignment', meaning: 'Ensuring legal, privacy, and compliance frameworks match across jurisdictions.' },
+      { expression: 'exit ramp', meaning: 'A clear pre-agreed clause allowing either partner to unwind a pilot cleanly.' },
+    ],
+    turns: [
+      {
+        id: 'dlg-a8-t1',
+        partnerLine: 'We’ve reviewed your memo on partnering with NordRail Digital. In ninety seconds, why is this partnership strategically superior to building our own European distribution channel?',
+        contextCue: 'Deliver a crisp executive thesis contrasting build-time and trust against immediate distribution synergy.',
+        options: [
+          {
+            text: 'Two reasons: speed to trust and asymmetric upside. Building local enterprise credibility across DACH and the Nordics from scratch would take at least twenty-four months and significant fixed headcount; NordRail already holds trusted relationships with forty-two municipal operators and lacks our offline analytics layer—so we complement rather than compete.',
+            quality: 'optimal',
+            feedback: 'Boardroom C2 precision: structured (“Two reasons”), quantified (“24 months”, “42 operators”), and emphasizes mutual complementarity.',
+            partnerReply: 'Crisp thesis. What worries me is cross-border data residency—how exposed are we if European privacy audits tighten next year?',
+          },
+          {
+            text: 'Building our own European sales team would take two years, whereas NordRail already knows forty municipal clients who need our analytics.',
+            quality: 'acceptable',
+            feedback: 'Clear and direct; framing complementarity (“complement rather than compete”) adds strong strategic depth.',
+            partnerReply: 'Speed makes sense, yet cross-border privacy compliance is no small hurdle—how are you handling data residency?',
+          },
+          {
+            text: 'Honestly, Europe is huge and we’d be crazy to miss out on working with such a famous rail brand.',
+            quality: 'awkward',
+            feedback: 'Boards expect structured strategic logic and downside analysis, never hype or FOMO.',
+            partnerReply: 'Brand appeal alone isn’t a strategy—walk me through the compliance and data-residency risks.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-a8-t2',
+        partnerLine: 'Cross-border data residency and procurement rules have derailed stronger partnerships than this. How have you ring-fenced regulatory risk?',
+        contextCue: 'Address data residency directly with architectural guarantees and confirm local legal counsel has already reviewed the draft.',
+        options: [
+          {
+            text: 'We treated regulatory alignment as a Day-1 design constraint rather than an afterthought. All telemetry remains strictly local within EU-hosted regional clusters with zero personal rider data ever leaving the jurisdiction, and our Frankfurt privacy counsel has already signed off on the standard data-processing addendum.',
+            quality: 'optimal',
+            feedback: 'Inspires immediate board confidence: concrete architectural safeguards + external legal sign-off.',
+            partnerReply: 'Knowing Frankfurt counsel has already reviewed the DPA lowers my blood pressure considerably. What if cultural or sales execution still underperforms?',
+          },
+          {
+            text: 'We plan to host European data inside the EU without personal user records, and our lawyers reviewed the privacy terms.',
+            quality: 'acceptable',
+            feedback: 'Accurate and reassuring; citing specific counsel sign-off and “Day-1 constraint” elevates board authority.',
+            partnerReply: 'Good—still, what protects us financially if sales velocity disappoints?',
+          },
+          {
+            text: 'We’ll figure out the privacy paperwork once the first few contracts close.',
+            quality: 'awkward',
+            feedback: 'Deferring regulatory compliance in European public-sector deals is an immediate board red flag.',
+            partnerReply: 'We cannot approve any cross-border deal without pre-cleared compliance safeguards.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-a8-t3',
+        partnerLine: 'Suppose joint sales stall six months in—what protects us from being locked into an underperforming exclusivity clause?',
+        contextCue: 'Highlight that the agreement is non-exclusive for the six-month pilot and includes a clean mutual exit ramp.',
+        options: [
+          {
+            text: 'We deliberately avoided blanket exclusivity. The initial six-month pilot covers just three transit corridors on a non-exclusive basis, with a clean exit ramp if joint pipeline falls short of €600K—converting to regional exclusivity only after both sides clear verified revenue milestones.',
+            quality: 'optimal',
+            feedback: 'Exemplary commercial discipline: capped scope, objective revenue gate, and zero lock-in.',
+            partnerReply: 'Non-exclusive pilot with a €600K milestone gate—that’s the exact governance discipline this board likes to see.',
+          },
+          {
+            text: 'There is no exclusivity during the six-month pilot, and either side can stop if sales targets aren’t met.',
+            quality: 'acceptable',
+            feedback: 'Solid protection; stating the exact corridor scope and revenue gate makes it board-ready.',
+            partnerReply: 'Smart to keep the pilot non-exclusive with clear exit terms.',
+          },
+          {
+            text: 'We gave them two years of exclusivity because they seemed really enthusiastic in meetings.',
+            quality: 'awkward',
+            feedback: 'Never trade multi-year exclusivity for enthusiasm—tie exclusivity strictly to verified performance gates.',
+            partnerReply: 'Two years of ungated exclusivity is a non-starter; renegotiate a short pilot first.',
+          },
+        ],
+      },
+      {
+        id: 'dlg-a8-t4',
+        partnerLine: 'On those pilot terms, you have the board’s conditional green light. When do you expect to bring back the signed term sheet?',
+        contextCue: 'Confirm exact sign-off timeline and commit to sharing a mid-pilot checkpoint report.',
+        options: [
+          {
+            text: 'Thank you—we’ll finalize the three-corridor pilot term sheet with NordRail’s general counsel by May 15th and circulate a concise 90-day pipeline scorecard ahead of the August board meeting.',
+            quality: 'optimal',
+            feedback: 'Crisp executive close with exact dates and proactive governance reporting.',
+            partnerReply: 'Excellent—looking forward to seeing the signed sheet next month and the 90-day scorecard in August.',
+          },
+          {
+            text: 'Thanks very much—we should have the term sheet signed by mid-May and will update you in August.',
+            quality: 'acceptable',
+            feedback: 'Clear, reliable board follow-through.',
+            partnerReply: 'Great—keep us posted once signatures are in.',
+          },
+          {
+            text: 'Awesome! We’ll reach out whenever everything is done.',
+            quality: 'awkward',
+            feedback: 'Commit to explicit milestone dates and structured reporting in board meetings.',
+            partnerReply: 'Please give us a firm target date for the term sheet and a 90-day check-in.',
+          },
+        ],
+      },
+    ],
+  },
 ];

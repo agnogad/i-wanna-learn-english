@@ -203,29 +203,29 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-scrim backdrop-blur-xs px-4 pt-[10vh] pb-6 t-scrim-enter"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-scrim backdrop-blur-xs px-2.5 sm:px-4 pt-3 sm:pt-[10vh] pb-6 t-scrim-enter"
       role="dialog"
       aria-modal="true"
       aria-label="Quick offline lookup"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-2xl rounded-[14px] border border-rule bg-paper surface-float overflow-hidden flex flex-col max-h-[78vh] t-modal-enter">
+      <div className="relative z-10 w-full max-w-2xl rounded-[24px] border border-rule bg-paper surface-float overflow-hidden flex flex-col max-h-[82vh] sm:max-h-[78vh] t-modal-enter">
         {/* Search Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-rule bg-paper">
-          <Search className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-rule bg-paper">
+          <Search className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search words, grammar, writing prompts, pronunciation, talks..."
-            className="flex-1 bg-transparent text-sm sm:text-base text-ink placeholder:text-muted outline-none"
+            placeholder="Search words, grammar, writing prompts, talks..."
+            className="flex-1 bg-transparent text-base sm:text-sm text-ink placeholder:text-muted outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close quick lookup"
-            className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-muted hover:text-ink hover:bg-paper-2 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

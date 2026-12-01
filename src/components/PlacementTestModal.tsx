@@ -357,20 +357,21 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim backdrop-blur-xs t-scrim-enter"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim backdrop-blur-xs t-scrim-enter"
       role="dialog"
       aria-modal="true"
       aria-label="CEFR Placement Diagnostic"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[16px] border border-rule bg-paper surface-float p-6 sm:p-8 space-y-6 t-modal-enter">
+      <div className="relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-rule bg-paper surface-float p-5 sm:p-8 space-y-6 t-sheet-enter sm:t-modal-enter pb-safe">
+        <div className="sm:hidden w-10 h-1.5 rounded-full bg-rule mx-auto -mt-1.5" aria-hidden="true" />
         {/* Top bar */}
         <div className="flex items-start justify-between gap-4 border-b border-rule pb-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
               100% Offline Diagnostic
             </p>
-            <h2 className="font-display text-2xl font-semibold text-ink mt-0.5">
+            <h2 className="font-display text-2xl font-bold text-ink mt-0.5">
               CEFR English Level Placement
             </h2>
           </div>
@@ -378,7 +379,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close placement test"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-[10px] text-muted hover:bg-paper-2 hover:text-ink"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-muted hover:bg-paper-2 hover:text-ink"
           >
             <X className="w-5 h-5" />
           </button>
@@ -408,7 +409,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2.5 text-sm font-semibold text-ink min-h-[44px]"
+                className="rounded-full border border-rule bg-paper-2 px-4 py-2.5 text-sm font-semibold text-ink min-h-[44px]"
               >
                 Maybe Later
               </button>
@@ -420,7 +421,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                   setAnswers({});
                   setPickedNow(null);
                 }}
-                className="inline-flex items-center gap-2 rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                className="btn-meadow inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold min-h-[44px]"
               >
                 <span>Begin Placement Check</span>
                 <ArrowRight className="w-4 h-4" />
@@ -597,9 +598,9 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                     onClose();
                     onNavigate('grammar', result.recommendedLevel);
                   }}
-                  className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[40px]"
+                  className="rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-accent/60 min-h-[42px]"
                 >
-                  Open {result.recommendedLevel} Grammar
+                  Open {result.recommendedLevel} Path
                 </button>
                 <button
                   type="button"
@@ -607,7 +608,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                     onClose();
                     onNavigate('vocabulary', result.recommendedLevel);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
+                  className="btn-meadow inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold min-h-[42px]"
                 >
                   <span>Start {result.recommendedLevel} Vocab</span>
                   <ArrowRight className="w-3.5 h-3.5" />

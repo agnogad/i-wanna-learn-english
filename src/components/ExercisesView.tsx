@@ -392,46 +392,46 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
   return (
     <div className="space-y-6 md:space-y-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 editorial-double-rule">
-        <div className="space-y-1.5">
-          <p className="font-mono text-xs text-muted">
-            {SENTENCE_BUILDER_EXERCISES.length + ERROR_SPOT_EXERCISES.length + CLOZE_PASSAGE_EXERCISES.length + DICTATION_EXERCISES.length} drills · {READING_PASSAGES.length} reading articles · {WRITING_PROMPTS.length} writing prompts · {DIALOGUE_SCENARIOS.length} real-life dialogues
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-rule">
+        <div className="space-y-1">
+          <p className="font-mono text-[11px] sm:text-xs text-muted">
+            {SENTENCE_BUILDER_EXERCISES.length + ERROR_SPOT_EXERCISES.length + CLOZE_PASSAGE_EXERCISES.length + DICTATION_EXERCISES.length} drills · {READING_PASSAGES.length} reading · {WRITING_PROMPTS.length} writing · {DIALOGUE_SCENARIOS.length} dialogues
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
             Interactive Practice Lab
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto max-w-full">
           {/* Uncompleted Only Filter */}
           <button
             type="button"
             onClick={handleToggleHideCompleted}
             aria-pressed={hideCompleted}
-            className={`px-3 py-2 text-xs font-semibold rounded-[10px] border transition-colors whitespace-nowrap min-h-[40px] ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap min-h-[40px] ${
               hideCompleted
                 ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
+                : 'border-rule bg-paper-2 text-ink-2 hover:border-accent/50'
             }`}
           >
-            {hideCompleted ? 'Showing Uncompleted Only' : 'Uncompleted Only'}
+            {hideCompleted ? 'Uncompleted Only' : 'Show All'}
           </button>
 
           {/* Level Segmented Tabs */}
-          <div className="inline-flex items-center p-1 rounded-[10px] border border-rule bg-paper-2 overflow-x-auto max-w-full">
+          <div className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 overflow-x-auto no-scrollbar max-w-full surface-card">
             {(
               [
-                { id: 'beginner', label: 'Beginner A1–A2' },
-                { id: 'intermediate', label: 'Intermediate B1–B2' },
-                { id: 'advanced', label: 'Advanced C1–C2' },
+                { id: 'beginner', label: 'A1–A2' },
+                { id: 'intermediate', label: 'B1–B2' },
+                { id: 'advanced', label: 'C1–C2' },
               ] as const
             ).map((lvl) => (
               <button
                 key={lvl.id}
                 type="button"
                 onClick={() => handleChangeLevel(lvl.id)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-[7px] transition-colors whitespace-nowrap min-h-[36px] ${
-                  level === lvl.id ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[36px] ${
+                  level === lvl.id ? 'bg-accent text-accent-ink shadow-xs' : 'text-muted hover:text-ink'
                 }`}
               >
                 {lvl.label}
@@ -441,17 +441,17 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         </div>
       </div>
 
-      {/* Exercise Mode Selector with Level Completion Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+      {/* Exercise Mode Selector: horizontal snap strip on mobile, responsive grid on tablet/desktop */}
+      <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-7 gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-3.5 px-3.5 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
         {(
           [
-            { id: 'builder', num: '01', title: 'Sentence Builder', desc: 'Assemble natural word order' },
-            { id: 'error', num: '02', title: 'Spot the Error', desc: 'Identify subtle grammar slips' },
-            { id: 'cloze', num: '03', title: 'Context Cloze', desc: 'Complete cohesive passages' },
-            { id: 'dictation', num: '04', title: 'Audio Dictation', desc: 'Listen offline & transcribe' },
-            { id: 'reading', num: '05', title: 'Graded Reading', desc: 'Articles, glossary & questions' },
-            { id: 'writing', num: '06', title: 'Guided Writing', desc: 'Essays, analyzer & models' },
-            { id: 'dialogue', num: '07', title: 'Real Dialogues', desc: 'Branching roleplay & tone' },
+            { id: 'builder', num: '01', title: 'Sentence Builder', desc: 'Natural word order' },
+            { id: 'error', num: '02', title: 'Spot the Error', desc: 'Subtle grammar slips' },
+            { id: 'cloze', num: '03', title: 'Context Cloze', desc: 'Cohesive passages' },
+            { id: 'dictation', num: '04', title: 'Audio Dictation', desc: 'Listen & transcribe' },
+            { id: 'reading', num: '05', title: 'Graded Reading', desc: 'Articles & glossary' },
+            { id: 'writing', num: '06', title: 'Guided Writing', desc: 'Essays & analyzer' },
+            { id: 'dialogue', num: '07', title: 'Real Dialogues', desc: 'Branching roleplay' },
           ] as const
         ).map((tab) => {
           const active = drillType === tab.id;
@@ -461,21 +461,21 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setDrillType(tab.id)}
-              className={`rounded-xl border p-4 text-left transition-colors min-h-[82px] ${
+              className={`shrink-0 w-[164px] sm:w-auto snap-start rounded-[20px] border p-3.5 text-left transition-all min-h-[78px] surface-card ${
                 active
-                  ? 'border-accent bg-accent-soft/65'
-                  : 'border-rule bg-paper-2 hover:border-ink/40'
+                  ? 'border-accent bg-accent-soft/75 ring-1 ring-accent/30'
+                  : 'border-rule bg-paper-2 hover:border-accent/45'
               }`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <p className={`text-sm font-bold ${active ? 'text-accent-soft-ink' : 'text-ink'}`}>
+                <p className={`text-xs sm:text-sm font-bold leading-snug ${active ? 'text-accent-soft-ink' : 'text-ink'}`}>
                   {tab.title}
                 </p>
-                <span className="font-mono text-[11px] text-muted tabular-nums">
+                <span className="font-mono text-[11px] text-muted tabular-nums shrink-0">
                   {stat.done}/{stat.total}
                 </span>
               </div>
-              <p className="text-xs text-muted mt-1">{tab.desc}</p>
+              <p className="text-[11px] sm:text-xs text-muted mt-1">{tab.desc}</p>
             </button>
           );
         })}

@@ -11,12 +11,12 @@ IWLE spans **CEFR A1 through C2** across Beginner, Intermediate, and Advanced tr
 | Module | Included Content |
 | :--- | :--- |
 | **Vocabulary Bank** | **1,769** curated words (644 Beginner · 569 Intermediate · 556 Advanced) with IPA transcriptions, parts of speech, example sentences, custom word creation, spaced-repetition scheduling, and 4 quiz modes (Definition, Cloze, Listening, Spelling) |
-| **Grammar Curriculum** | **48** structured A1–C2 units with core formulas, common-mistake ledgers, personal unit notes, timed mixed exams, missed-question review, and **1,008** graded test questions (21 per unit) |
+| **Grammar Curriculum** | **48** structured A1–C2 units with core formulas, common-mistake ledgers, personal unit notes, timed mixed exams, missed-question review, and **1,248** graded test questions (26 per unit) |
 | **Shadowing Studio** | **21** curated talks across A1–C2 with timestamped transcripts, pronunciation/intonation focus cues, offline speech synthesis, variable playback speed, microphone self-recording, and custom YouTube session import |
-| **Interactive Practice Lab** | **228** drills — 66 Sentence Builders, 66 Error Spotting challenges, 30 Contextual Cloze Passages (120 blanks), and 66 Audio Dictation sentences |
-| **Graded Reading Lab** | **18** leveled articles with reading-speed (WPM) timer, adjustable text size, **90** clickable in-text glossary entries (save directly to your vocabulary deck), and **72** comprehension questions |
+| **Interactive Practice Lab** | **288** drills — 84 Sentence Builders, 84 Error Spotting challenges, 36 Contextual Cloze Passages (144 blanks), and 84 Audio Dictation sentences |
+| **Graded Reading Lab** | **24** leveled articles with reading-speed (WPM) timer, adjustable text size, **120** clickable in-text glossary entries (save directly to your vocabulary deck), and **96** comprehension questions |
 | **Guided Writing Studio** | **24** structured writing prompts (A1–C2) with live word count, lexical variety metrics, target vocabulary checklists, model responses, and `.txt` export |
-| **Real-Life Dialogue Roleplays** | **18** multi-turn interactive scenarios (72 turns) with pragmatic coaching feedback (`optimal`, `acceptable`, `awkward`) and savable key expressions |
+| **Real-Life Dialogue Roleplays** | **24** multi-turn interactive scenarios (96 turns) with pragmatic coaching feedback (`optimal`, `acceptable`, `awkward`) and savable key expressions |
 | **Pronunciation & Reference Desk** | **36** minimal pairs (Vowels, Consonants, Word Stress), **35** silent-letter & stress traps, **113** irregular verbs, **80** phrasal verbs, **70** idioms & collocations, and **60** word families with interactive Word Formation quizzes |
 
 ---

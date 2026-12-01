@@ -2,8 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Check,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
+  Dumbbell,
+  Gift,
+  Headphones,
+  List,
+  Map,
   PenLine,
   RotateCcw,
   Search,
@@ -24,6 +32,7 @@ import { IRREGULAR_VERBS, PHRASAL_VERBS, IDIOMS_AND_COLLOCATIONS } from '../data
 import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
 import { ReferenceDeskPanel } from './ReferenceDeskPanel';
+import { MeadowCloudsSvg, MeadowHillsSvg } from './IwleIllustrations';
 import { speakText } from '../utils/speech';
 
 interface GrammarViewProps {
@@ -55,6 +64,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
   } = store;
 
   const [sectionTab, setSectionTab] = useState<'curriculum' | 'reference'>(initialSection);
+  const [curriculumLayout, setCurriculumLayout] = useState<'path' | 'list'>('path');
   const [levelFilter, setLevelFilter] = useState<Level | 'all'>(initialLevel);
   const [onlyWithNotes, setOnlyWithNotes] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -519,42 +529,47 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
         </header>
 
         {lessonTab === 'guide' ? (
-          <div className="space-y-10">
-            {/* Core Structure Formula */}
-            <section className="rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-2">
-              <p className="text-xs font-semibold text-muted">Core Pattern & Structure</p>
-              <p className="font-mono text-sm sm:text-base text-accent font-medium leading-relaxed">
+          <div className="space-y-8">
+            {/* Core Structure Formula — Deep Forest Focal Strip */}
+            <section className="forest-card rounded-[24px] p-5 sm:p-6 space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-lime-200">
+                Core Pattern & Structure
+              </p>
+              <p className="font-mono text-sm sm:text-base text-white font-semibold leading-relaxed">
                 {selectedLesson.formula}
               </p>
             </section>
 
-            {/* Key Rules — Hallmark Ink Ruled Reference Section */}
+            {/* Key Rules — Clean Botanical Reference Cards */}
             <section className="space-y-4">
-              <h2 className="text-xl font-bold text-ink">Key Rules & Natural Examples</h2>
-              <div className="border-t border-ink divide-y divide-rule">
+              <h2 className="font-display text-xl font-bold text-ink">Key Rules & Natural Examples</h2>
+              <div className="space-y-3.5">
                 {selectedLesson.rules.map((rule, idx) => (
-                  <div key={rule.title} className="py-6 space-y-3.5">
-                    <div className="flex items-baseline gap-3">
-                      <span className="font-mono text-xs text-muted tabular-nums">
+                  <div
+                    key={rule.title}
+                    className="rounded-[22px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-3.5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="w-7 h-7 rounded-full bg-accent-soft text-accent-soft-ink font-mono text-xs font-bold flex items-center justify-center tabular-nums shrink-0">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <h3 className="text-lg font-bold text-ink">{rule.title}</h3>
+                      <h3 className="text-base sm:text-lg font-bold text-ink">{rule.title}</h3>
                     </div>
                     <p className="text-sm sm:text-[15px] text-ink-2 leading-relaxed max-w-[68ch]">
                       {rule.explanation}
                     </p>
-                    <ul className="pt-2 space-y-2 border-t border-rule-2">
+                    <ul className="pt-3 space-y-2.5 border-t border-rule-2">
                       {rule.examples.map((ex) => (
                         <li
                           key={ex}
-                          className="flex items-start justify-between gap-3 text-sm sm:text-[15px] text-ink"
+                          className="flex items-center justify-between gap-3 rounded-2xl bg-paper px-3.5 py-2.5 text-sm sm:text-[15px] text-ink"
                         >
                           <span className="leading-relaxed">{ex}</span>
                           <button
                             type="button"
                             onClick={() => speakText(ex, { rate: 0.92 })}
                             aria-label="Hear example sentence"
-                            className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 shrink-0 transition-colors"
+                            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border border-rule bg-paper-2 text-muted hover:text-accent hover:border-accent shrink-0 transition-colors"
                           >
                             <Volume2 className="w-4 h-4" />
                           </button>
@@ -568,12 +583,12 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
 
             {/* Common Mistakes Ledger */}
             <section className="space-y-4">
-              <h2 className="text-xl font-bold text-ink">Common Mistakes to Avoid</h2>
+              <h2 className="font-display text-xl font-bold text-ink">Common Mistakes to Avoid</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {selectedLesson.mistakes.map((m) => (
                   <div
                     key={m.wrong}
-                    className="rounded-xl border border-rule bg-paper-2 p-5 space-y-2.5"
+                    className="rounded-[22px] border border-rule bg-paper-2 surface-card p-5 space-y-2.5"
                   >
                     <div className="flex items-start gap-2 text-sm text-err">
                       <XCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
@@ -796,7 +811,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                     <button
                       type="button"
                       onClick={handleLessonNext}
-                      className="w-full rounded-[10px] border border-ink bg-ink py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                      className="btn-meadow w-full rounded-full py-3 text-sm font-bold min-h-[46px]"
                     >
                       {testIndex + 1 >= selectedLesson.questions.length ? 'Finish Test' : 'Next Question'}
                     </button>
@@ -818,40 +833,103 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
     MINIMAL_PAIRS.length +
     PRONUNCIATION_TRAPS.length;
 
-  // CURRICULUM DIRECTORY + REFERENCE DESK VIEW
+  const activePathLesson =
+    filteredLessons.find((l) => !data.grammarProgress[l.id]?.completed) ??
+    filteredLessons[0] ??
+    ALL_GRAMMAR_LESSONS[0];
+
+  const completedInFilter = filteredLessons.filter(
+    (l) => data.grammarProgress[l.id]?.completed
+  ).length;
+
+  const showPathMap =
+    curriculumLayout === 'path' && !searchQuery.trim() && !onlyWithNotes;
+
+  const pathOffsets = [0, -34, -52, -24, 0, 34, 52, 24];
+
+  const activeLevelHeadline =
+    levelFilter === 'beginner'
+      ? 'A1–A2 Beginner'
+      : levelFilter === 'intermediate'
+        ? 'B1–B2 Intermediate'
+        : levelFilter === 'advanced'
+          ? 'C1–C2 Advanced'
+          : 'A1–C2 Complete Path';
+
+  // CURRICULUM DIRECTORY + WINDING LEARNING PATH + REFERENCE DESK VIEW
   return (
-    <div className="space-y-6 md:space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 editorial-double-rule">
-        <div className="space-y-1.5">
-          <p className="font-mono text-xs text-muted tabular-nums">
-            {ALL_GRAMMAR_LESSONS.length} comprehensive units · {TOTAL_GRAMMAR_QUESTIONS} graded questions · {totalReferenceItems} reference entries
+    <div className="space-y-5 md:space-y-7">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
+        <div className="space-y-1">
+          <p className="font-mono text-[11px] sm:text-xs text-muted tabular-nums">
+            {ALL_GRAMMAR_LESSONS.length} guided units · {TOTAL_GRAMMAR_QUESTIONS} graded questions · {totalReferenceItems} reference entries
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
-            Grammar Curriculum & Reference
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
+            Learning Path
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="inline-flex items-center p-1 rounded-[10px] border border-rule bg-paper-2">
+          <div className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 surface-card">
             <button
               type="button"
               onClick={() => setSectionTab('curriculum')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-[7px] transition-colors min-h-[34px] ${
-                sectionTab === 'curriculum' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+                sectionTab === 'curriculum'
+                  ? 'bg-accent text-accent-ink shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              Curriculum ({ALL_GRAMMAR_LESSONS.length})
+              Path ({ALL_GRAMMAR_LESSONS.length})
             </button>
             <button
               type="button"
               onClick={() => setSectionTab('reference')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-[7px] transition-colors min-h-[34px] ${
-                sectionTab === 'reference' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+                sectionTab === 'reference'
+                  ? 'bg-accent text-accent-ink shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              Reference Desk ({totalReferenceItems})
+              Reference ({totalReferenceItems})
             </button>
           </div>
+
+          {sectionTab === 'curriculum' && (
+            <div
+              role="group"
+              aria-label="Curriculum layout"
+              className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 surface-card"
+            >
+              <button
+                type="button"
+                onClick={() => setCurriculumLayout('path')}
+                aria-pressed={curriculumLayout === 'path'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+                  curriculumLayout === 'path'
+                    ? 'bg-ink text-paper'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <Map className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Map</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurriculumLayout('list')}
+                aria-pressed={curriculumLayout === 'list'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+                  curriculumLayout === 'list'
+                    ? 'bg-ink text-paper'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <List className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>List</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -859,95 +937,80 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
         <ReferenceDeskPanel store={store} />
       ) : (
         <>
-          {/* Exam & Mistake Review Action Strip */}
-          <div className="rounded-xl border border-rule bg-paper-2 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <p className="text-sm font-bold text-ink">Comprehensive Grammar Assessment</p>
-              <p className="text-xs text-muted">
-                Draw a fresh randomized exam from the selected level, or clear your missed questions. Keyboard shortcuts: 1–4 and Enter.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {data.missedGrammarIds.length > 0 && (
-                <button
-                  type="button"
-                  onClick={startMistakeReview}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-accent bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent-soft-ink hover:opacity-90 transition-opacity whitespace-nowrap min-h-[42px]"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Review Mistakes ({data.missedGrammarIds.length})</span>
-                </button>
-              )}
-
-              <div
-                role="group"
-                aria-label="Mixed exam length"
-                className="inline-flex items-center p-1 rounded-[10px] border border-rule bg-paper"
-              >
-                {([15, 25, 40] as const).map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => setMixedExamSize(size)}
-                    className={`px-2.5 py-1.5 text-xs font-mono font-medium tabular-nums rounded-[7px] transition-colors min-h-[32px] ${
-                      mixedExamSize === size
-                        ? 'bg-ink text-paper'
-                        : 'text-muted hover:text-ink'
-                    }`}
+          {/* Dark-Forest Active Unit Banner (Screen 3 centerpiece) */}
+          <section className="forest-card rounded-[24px] p-4 sm:p-5 text-white relative overflow-hidden">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="path-level-select" className="sr-only">
+                    Select CEFR Track
+                  </label>
+                  <select
+                    id="path-level-select"
+                    value={levelFilter}
+                    onChange={(e) => setLevelFilter(e.target.value as Level | 'all')}
+                    className="bg-white/12 hover:bg-white/20 text-white font-display font-bold text-sm sm:text-base rounded-xl px-3 py-1.5 border border-white/15 outline-none cursor-pointer transition-colors"
                   >
-                    {size}Q
-                  </button>
-                ))}
+                    <option value="all" className="text-[#122814]">
+                      A1–C2 All Levels ({GRAMMAR_COUNTS.all})
+                    </option>
+                    <option value="beginner" className="text-[#122814]">
+                      A1–A2 Beginner ({GRAMMAR_COUNTS.beginner})
+                    </option>
+                    <option value="intermediate" className="text-[#122814]">
+                      B1–B2 Intermediate ({GRAMMAR_COUNTS.intermediate})
+                    </option>
+                    <option value="advanced" className="text-[#122814]">
+                      C1–C2 Advanced ({GRAMMAR_COUNTS.advanced})
+                    </option>
+                  </select>
+                  <span className="font-mono text-[11px] text-[#c3f5b2] tabular-nums">
+                    {completedInFilter}/{filteredLessons.length} done
+                  </span>
+                </div>
+
+                {activePathLesson && (
+                  <p className="text-xs sm:text-sm text-white/90 font-medium truncate">
+                    Unit {activePathLesson.order} · {activePathLesson.title}
+                  </p>
+                )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setMixedTimed((v) => !v)}
-                aria-pressed={mixedTimed}
-                className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[42px] ${
-                  mixedTimed
-                    ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                    : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
-                }`}
-              >
-                <Timer className="w-3.5 h-3.5" />
-                <span>
-                  {mixedTimed
-                    ? `Timed · ${Math.round(getTimedExamSeconds(mixedExamSize) / 60)}m`
-                    : 'Untimed'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => startMixedExam()}
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 min-h-[42px]"
-              >
-                <ClipboardCheck className="w-4 h-4" />
-                <span>Take {mixedExamSize}-Question Exam</span>
-              </button>
+              {activePathLesson && (
+                <div className="border-l border-dashed border-white/25 pl-3.5 sm:pl-5 shrink-0 flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openLesson(activePathLesson, false)}
+                    aria-label={`Open guide for Unit ${activePathLesson.order}: ${activePathLesson.title}`}
+                    title="Open Unit Grammar Guide"
+                    className="w-12 h-12 rounded-2xl bg-white text-[#143917] flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-transform"
+                  >
+                    <ClipboardList className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
-          </div>
+          </section>
 
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-rule">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          {/* Filters & Search Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
               {(
                 [
-                  { id: 'all', label: `All Units (${GRAMMAR_COUNTS.all})` },
-                  { id: 'beginner', label: `Beginner A1–A2 (${GRAMMAR_COUNTS.beginner})` },
-                  { id: 'intermediate', label: `Intermediate B1–B2 (${GRAMMAR_COUNTS.intermediate})` },
-                  { id: 'advanced', label: `Advanced C1–C2 (${GRAMMAR_COUNTS.advanced})` },
+                  { id: 'all', label: `All (${GRAMMAR_COUNTS.all})` },
+                  { id: 'beginner', label: `A1–A2 (${GRAMMAR_COUNTS.beginner})` },
+                  { id: 'intermediate', label: `B1–B2 (${GRAMMAR_COUNTS.intermediate})` },
+                  { id: 'advanced', label: `C1–C2 (${GRAMMAR_COUNTS.advanced})` },
                 ] as const
               ).map((lvl) => (
                 <button
                   key={lvl.id}
                   type="button"
                   onClick={() => setLevelFilter(lvl.id)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-[10px] border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
                     levelFilter === lvl.id
-                      ? 'bg-ink text-paper border-ink'
-                      : 'bg-paper-2 border-rule text-ink-2 hover:border-ink/40'
+                      ? 'bg-accent text-accent-ink border-accent shadow-xs'
+                      : 'bg-paper-2 border-rule text-ink-2 hover:border-accent/50'
                   }`}
                 >
                   {lvl.label}
@@ -961,7 +1024,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   type="button"
                   onClick={() => setOnlyWithNotes((v) => !v)}
                   aria-pressed={onlyWithNotes}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-[10px] border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
                     onlyWithNotes
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -972,116 +1035,443 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 </button>
               )}
 
-              <div className="relative flex-1 sm:w-64">
-                <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="relative flex-1 sm:w-60">
+                <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search tenses, modals, clauses..."
-                  className="w-full rounded-[10px] border border-rule bg-paper-2 pl-9 pr-3 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
+                  placeholder="Search tenses, modals..."
+                  className="w-full rounded-full border border-rule bg-paper-2 pl-9 pr-3.5 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
                 />
               </div>
             </div>
           </div>
 
-      {/* Ruled Curriculum Syllabus */}
-      {filteredLessons.length === 0 ? (
-        <div className="rounded-xl border border-rule bg-paper-2 p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-ink">No grammar units match your search.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setLevelFilter('all');
-              setOnlyWithNotes(false);
-              setSearchQuery('');
-            }}
-            className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
-          >
-            Reset search
-          </button>
-        </div>
-      ) : (
-        <div className="border-t border-ink divide-y divide-rule">
-          {filteredLessons.map((lesson) => {
-            const prog = data.grammarProgress[lesson.id];
-            const hasNote = Boolean(data.grammarNotes[lesson.id]?.trim());
-            return (
-              <article
-                key={lesson.id}
-                className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center hover:bg-paper-2/50 transition-colors px-2 -mx-2 rounded-lg"
+          {/* Main Path or List Content */}
+          {filteredLessons.length === 0 ? (
+            <div className="rounded-[24px] border border-rule bg-paper-2 p-10 text-center space-y-2 surface-card">
+              <p className="text-sm font-semibold text-ink">No grammar units match your search.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setLevelFilter('all');
+                  setOnlyWithNotes(false);
+                  setSearchQuery('');
+                }}
+                className="text-xs font-semibold text-accent underline underline-offset-4"
               >
-                {/* Unit Number + Title */}
-                <div className="lg:col-span-4 flex items-baseline gap-3.5 min-w-0">
-                  <span className="font-mono text-xs text-muted tabular-nums shrink-0">
-                    {String(lesson.order).padStart(2, '0')}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openLesson(lesson, false)}
-                        className="text-left text-base font-bold text-ink hover:text-accent transition-colors leading-snug"
-                      >
-                        {lesson.title}
-                      </button>
-                      {hasNote && (
-                        <PenLine
-                          className="w-3.5 h-3.5 text-accent shrink-0"
-                          aria-label="Has personal study notes"
-                        />
-                      )}
-                    </div>
-                    <p className="text-xs text-muted capitalize mt-0.5 tabular-nums">
-                      {lesson.level} ({lesson.cefr}) · {lesson.category} · {lesson.questions.length} Qs
+                Reset search
+              </button>
+            </div>
+          ) : showPathMap ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+              {/* Winding Meadow Stepping-Stone Map (Screen 3) */}
+              <div className="lg:col-span-7 relative rounded-[30px] border border-rule bg-paper-2 surface-card overflow-hidden pt-8 pb-28 sm:pb-36 px-4 sm:px-6">
+                {/* Soft meadow top mist & drifting sky clouds */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-accent-soft/55 via-accent-soft/20 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-6 text-accent"
+                >
+                  <MeadowCloudsSvg className="w-full h-40" />
+                </div>
+
+                <div className="relative z-10 flex flex-col items-center">
+                  <div className="text-center space-y-1 mb-6">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-paper/90 border border-rule font-mono text-[11px] font-semibold uppercase tracking-wider text-accent-soft-ink">
+                      {activeLevelHeadline}
+                    </span>
+                    <p className="text-xs text-muted">
+                      Tap any stepping stone to study the guide or take its 26-question test
                     </p>
                   </div>
+
+                  {filteredLessons.map((lesson, idx) => {
+                    const prog = data.grammarProgress[lesson.id];
+                    const isDone = Boolean(prog?.completed);
+                    const isActive = activePathLesson?.id === lesson.id;
+                    const offsetPx = pathOffsets[idx % pathOffsets.length];
+                    const nextOffsetPx =
+                      idx < filteredLessons.length - 1
+                        ? pathOffsets[(idx + 1) % pathOffsets.length]
+                        : offsetPx;
+                    const hasNote = Boolean(data.grammarNotes[lesson.id]?.trim());
+                    const showMilestoneChest =
+                      (idx + 1) % 4 === 0 && idx < filteredLessons.length - 1;
+                    const chestOffsetPx = Math.round((offsetPx + nextOffsetPx) * 0.5);
+
+                    const IconComponent = isDone
+                      ? Check
+                      : idx % 3 === 0
+                        ? BookOpen
+                        : idx % 3 === 1
+                          ? Headphones
+                          : Dumbbell;
+
+                    return (
+                      <React.Fragment key={lesson.id}>
+                        <div
+                          className="relative flex flex-col items-center"
+                          style={{ transform: `translateX(${offsetPx}px)` }}
+                        >
+                          {/* Iconic Floating Start Speech Bubble above Active Node */}
+                          {isActive && (
+                            <div className="mb-2.5 flex flex-col items-center animate-float-gentle">
+                              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-paper-2 border-2 border-accent text-accent font-display font-extrabold text-xs shadow-sm">
+                                Start
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-accent -mt-[1px]"
+                              />
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => openLesson(lesson, false)}
+                            aria-label={`Unit ${lesson.order}: ${lesson.title} (${lesson.cefr})`}
+                            className={`relative flex items-center justify-center rounded-full transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none ${
+                              isActive
+                                ? 'w-[76px] h-[76px] path-node-active'
+                                : isDone
+                                  ? 'w-[68px] h-[68px] path-node-done'
+                                  : 'w-[64px] h-[64px] path-node-upcoming'
+                            }`}
+                          >
+                            <IconComponent
+                              className={isActive ? 'w-7 h-7 stroke-[2.6]' : 'w-6 h-6 stroke-[2.4]'}
+                              aria-hidden="true"
+                            />
+                            {hasNote && (
+                              <span
+                                className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-paper-2 border border-rule flex items-center justify-center text-accent shadow-xs"
+                                title="Has personal notes"
+                              >
+                                <PenLine className="w-2.5 h-2.5" aria-hidden="true" />
+                              </span>
+                            )}
+                          </button>
+
+                          {/* Crisp Pill Label Capsule */}
+                          <button
+                            type="button"
+                            onClick={() => openLesson(lesson, false)}
+                            className="mt-2.5 max-w-[205px] sm:max-w-[240px] rounded-2xl bg-paper/90 backdrop-blur-xs border border-rule/80 px-3 py-1.5 text-center group hover:border-accent transition-colors"
+                          >
+                            <span className="block font-mono text-[10px] font-semibold uppercase tracking-wide text-muted">
+                              Unit {String(lesson.order).padStart(2, '0')} · {lesson.cefr}
+                              {prog?.bestScore ? ` · ${prog.bestScore}%` : ''}
+                            </span>
+                            <span className="block text-xs sm:text-[13px] font-bold text-ink group-hover:text-accent transition-colors leading-snug line-clamp-2">
+                              {lesson.title}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Curved Dotted Stepping-Stone Connector Trail */}
+                        {idx < filteredLessons.length - 1 && (
+                          <svg
+                            viewBox="0 0 220 34"
+                            fill="none"
+                            aria-hidden="true"
+                            className="w-[220px] h-[34px] overflow-visible pointer-events-none my-0.5"
+                          >
+                            <path
+                              d={`M ${110 + offsetPx} 2 C ${110 + offsetPx} 18, ${
+                                110 + (showMilestoneChest ? chestOffsetPx : nextOffsetPx)
+                              } 16, ${110 + (showMilestoneChest ? chestOffsetPx : nextOffsetPx)} 32`}
+                              stroke="currentColor"
+                              className={isDone ? 'text-accent/65' : 'text-rule'}
+                              strokeWidth="3.5"
+                              strokeLinecap="round"
+                              strokeDasharray="5 8"
+                            />
+                          </svg>
+                        )}
+
+                        {/* Golden Milestone Exam Chest every 4 units */}
+                        {showMilestoneChest && (
+                          <>
+                            <div
+                              className="relative flex flex-col items-center my-0.5"
+                              style={{ transform: `translateX(${chestOffsetPx}px)` }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => startMixedExam(15)}
+                                aria-label="Take 15-question milestone checkpoint exam"
+                                className="w-[68px] h-[68px] rounded-full path-node-chest flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+                              >
+                                <Gift className="w-6 h-6 stroke-[2.3]" aria-hidden="true" />
+                              </button>
+                              <span className="mt-2 px-3 py-0.5 rounded-full bg-warn-soft border border-warn/25 font-display text-xs font-bold text-warn-ink">
+                                Milestone Chest · 15Q Exam
+                              </span>
+                            </div>
+
+                            <svg
+                              viewBox="0 0 220 34"
+                              fill="none"
+                              aria-hidden="true"
+                              className="w-[220px] h-[34px] overflow-visible pointer-events-none my-0.5"
+                            >
+                              <path
+                                d={`M ${110 + chestOffsetPx} 2 C ${110 + chestOffsetPx} 18, ${
+                                  110 + nextOffsetPx
+                                } 16, ${110 + nextOffsetPx} 32`}
+                                stroke="currentColor"
+                                className="text-rule"
+                                strokeWidth="3.5"
+                                strokeLinecap="round"
+                                strokeDasharray="5 8"
+                              />
+                            </svg>
+                          </>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
                 </div>
 
-                {/* Summary & Pattern */}
-                <div className="lg:col-span-5 space-y-1 min-w-0">
-                  <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
-                    {lesson.summary}
-                  </p>
-                  <p className="font-mono text-[11px] text-muted truncate">
-                    {lesson.formula}
-                  </p>
+                {/* Meadow Hills Scene at the base of the path */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0">
+                  <MeadowHillsSvg className="w-full h-28 sm:h-36 block" />
                 </div>
+              </div>
 
-                {/* Status + Actions */}
-                <div className="lg:col-span-3 flex items-center lg:justify-end gap-3 flex-wrap">
-                  {prog?.completed ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent tabular-nums">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Done{prog.bestScore ? ` · ${prog.bestScore}%` : ''}</span>
-                    </span>
-                  ) : prog?.attempts ? (
-                    <span className="font-mono text-xs text-muted tabular-nums">
-                      Best {prog.bestScore}%
-                    </span>
-                  ) : null}
+              {/* Right Companion Sidebar (Desktop sticky, Mobile stacked below path) */}
+              <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+                {/* Active Unit Quick Launch Card */}
+                {activePathLesson && (
+                  <div className="rounded-[24px] border border-rule bg-paper-2 p-5 surface-card space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-semibold text-accent uppercase tracking-wider">
+                        Up Next · {activePathLesson.cefr}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted tabular-nums">
+                        {activePathLesson.questions.length} graded Qs
+                      </span>
+                    </div>
+                    <div>
+                      <h2 className="font-display text-xl font-bold text-ink leading-snug">
+                        Unit {activePathLesson.order}: {activePathLesson.title}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-ink-2 mt-1.5 leading-relaxed">
+                        {activePathLesson.summary}
+                      </p>
+                    </div>
+                    <p className="font-mono text-xs text-accent-soft-ink bg-accent-soft rounded-xl px-3 py-2">
+                      {activePathLesson.formula}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => openLesson(activePathLesson, false)}
+                        className="btn-meadow rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold min-h-[44px]"
+                      >
+                        Read Guide
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openLesson(activePathLesson, true)}
+                        className="rounded-full border border-rule bg-paper px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-accent/60 transition-colors min-h-[44px]"
+                      >
+                        Start 26Q Test
+                      </button>
+                    </div>
+                  </div>
+                )}
 
+                {/* Comprehensive Mixed Assessment Card */}
+                <div className="rounded-[24px] border border-rule bg-paper-2 p-5 surface-card space-y-4">
+                  <div className="space-y-1">
+                    <h2 className="font-display text-lg font-bold text-ink">
+                      Mixed Level Exam
+                    </h2>
+                    <p className="text-xs text-muted leading-relaxed">
+                      Draw a fresh randomized exam from {activeLevelHeadline}, or clear your missed questions.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div
+                      role="group"
+                      aria-label="Mixed exam length"
+                      className="inline-flex items-center p-1 rounded-xl border border-rule bg-paper"
+                    >
+                      {([15, 25, 40] as const).map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setMixedExamSize(size)}
+                          className={`px-3 py-1.5 text-xs font-mono font-semibold tabular-nums rounded-lg transition-colors min-h-[34px] ${
+                            mixedExamSize === size
+                              ? 'bg-ink text-paper'
+                              : 'text-muted hover:text-ink'
+                          }`}
+                        >
+                          {size}Q
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setMixedTimed((v) => !v)}
+                      aria-pressed={mixedTimed}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
+                        mixedTimed
+                          ? 'border-accent bg-accent-soft text-accent-soft-ink'
+                          : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
+                      }`}
+                    >
+                      <Timer className="w-3.5 h-3.5" />
+                      <span>
+                        {mixedTimed
+                          ? `Timed · ${Math.round(getTimedExamSeconds(mixedExamSize) / 60)}m`
+                          : 'Untimed'}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startMixedExam()}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 transition-opacity min-h-[44px]"
+                    >
+                      <ClipboardCheck className="w-4 h-4" />
+                      <span>Take {mixedExamSize}-Question Exam</span>
+                    </button>
+
+                    {data.missedGrammarIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={startMistakeReview}
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-accent bg-accent-soft px-4 py-2.5 text-xs font-bold text-accent-soft-ink hover:opacity-90 transition-opacity min-h-[42px]"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Review Missed Questions ({data.missedGrammarIds.length})</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </aside>
+            </div>
+          ) : (
+            /* List / Syllabus Search View */
+            <div className="space-y-4">
+              {/* Compact Exam Strip in List mode */}
+              <div className="rounded-[20px] border border-rule bg-paper-2 p-4 flex flex-wrap items-center justify-between gap-3 surface-card">
+                <p className="text-xs font-semibold text-ink">
+                  Showing {filteredLessons.length} units
+                  {searchQuery.trim() ? ` matching “${searchQuery.trim()}”` : ''}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {data.missedGrammarIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={startMistakeReview}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent-soft px-3.5 py-1.5 text-xs font-semibold text-accent-soft-ink min-h-[38px]"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Mistakes ({data.missedGrammarIds.length})</span>
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => openLesson(lesson, false)}
-                    className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4 min-h-[36px] px-1"
+                    onClick={() => startMixedExam()}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-ink text-paper px-3.5 py-1.5 text-xs font-semibold min-h-[38px]"
                   >
-                    Read Guide
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openLesson(lesson, true)}
-                    className="rounded-[10px] border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[36px]"
-                  >
-                    Take Test
+                    <ClipboardCheck className="w-3.5 h-3.5" />
+                    <span>{mixedExamSize}Q Mixed Exam</span>
                   </button>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+              </div>
+
+              <div className="rounded-[24px] border border-rule bg-paper-2 surface-card divide-y divide-rule overflow-hidden">
+                {filteredLessons.map((lesson) => {
+                  const prog = data.grammarProgress[lesson.id];
+                  const hasNote = Boolean(data.grammarNotes[lesson.id]?.trim());
+                  return (
+                    <article
+                      key={lesson.id}
+                      className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center hover:bg-paper/60 transition-colors"
+                    >
+                      <div className="lg:col-span-4 flex items-baseline gap-3 min-w-0">
+                        <span className="font-mono text-xs text-muted tabular-nums shrink-0">
+                          {String(lesson.order).padStart(2, '0')}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openLesson(lesson, false)}
+                              className="text-left text-base font-bold text-ink hover:text-accent transition-colors leading-snug"
+                            >
+                              {lesson.title}
+                            </button>
+                            {hasNote && (
+                              <PenLine
+                                className="w-3.5 h-3.5 text-accent shrink-0"
+                                aria-label="Has personal study notes"
+                              />
+                            )}
+                          </div>
+                          <p className="text-xs text-muted capitalize mt-0.5 tabular-nums">
+                            {lesson.level} ({lesson.cefr}) · {lesson.category} · {lesson.questions.length} Qs
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="lg:col-span-5 space-y-1 min-w-0">
+                        <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
+                          {lesson.summary}
+                        </p>
+                        <p className="font-mono text-[11px] text-muted truncate">
+                          {lesson.formula}
+                        </p>
+                      </div>
+
+                      <div className="lg:col-span-3 flex items-center lg:justify-end gap-2.5 flex-wrap">
+                        {prog?.completed ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent tabular-nums">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Done{prog.bestScore ? ` · ${prog.bestScore}%` : ''}</span>
+                          </span>
+                        ) : prog?.attempts ? (
+                          <span className="font-mono text-xs text-muted tabular-nums">
+                            Best {prog.bestScore}%
+                          </span>
+                        ) : null}
+
+                        <button
+                          type="button"
+                          onClick={() => openLesson(lesson, false)}
+                          className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4 min-h-[38px] px-1"
+                        >
+                          Read Guide
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => openLesson(lesson, true)}
+                          className="rounded-full border border-rule bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-accent/60 transition-colors min-h-[38px]"
+                        >
+                          Take Test
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

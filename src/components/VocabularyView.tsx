@@ -414,44 +414,46 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
   return (
     <div className="space-y-6 md:space-y-8">
       {/* Header & Mode Switcher */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 editorial-double-rule">
-        <div className="space-y-1.5">
-          <p className="font-mono text-xs text-muted tabular-nums">
-            {dynamicCounts.all.toLocaleString()} offline entries · Spaced-repetition intervals · US & UK Speech
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-rule">
+        <div className="space-y-1">
+          <p className="font-mono text-[11px] sm:text-xs text-muted tabular-nums">
+            {dynamicCounts.all.toLocaleString()} offline entries · Spaced-repetition · US & UK Speech
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">Vocabulary Studio</h1>
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
+            Vocabulary Studio
+          </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowAddWord((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 transition-colors whitespace-nowrap min-h-[40px]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink hover:border-accent/60 transition-colors whitespace-nowrap min-h-[40px] surface-card"
           >
             <Plus className="w-3.5 h-3.5 text-accent" />
             <span>Add Word</span>
           </button>
 
           {/* Accent Switch */}
-          <div className="inline-flex items-center p-1 rounded-[10px] border border-rule bg-paper-2">
+          <div className="inline-flex items-center p-1 rounded-full border border-rule bg-paper-2 surface-card">
             {(['en-US', 'en-GB'] as const).map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setAccent(code)}
-                className={`px-2.5 py-1.5 text-xs font-semibold rounded-[7px] transition-colors whitespace-nowrap min-h-[34px] ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap min-h-[34px] ${
                   accent === code
                     ? 'bg-ink text-paper'
                     : 'text-muted hover:text-ink'
                 }`}
               >
-                {code === 'en-US' ? 'US Voice' : 'UK Voice'}
+                {code === 'en-US' ? 'US' : 'UK'}
               </button>
             ))}
           </div>
 
           {/* Sub-view Switcher */}
-          <div className="inline-flex items-center p-1 rounded-[10px] border border-rule bg-paper-2 overflow-x-auto max-w-full">
+          <div className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 overflow-x-auto no-scrollbar max-w-full surface-card">
             {(
               [
                 { id: 'bank', label: 'Word Bank' },
@@ -470,9 +472,9 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                     startMatchRound();
                   }
                 }}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-[7px] transition-colors whitespace-nowrap min-h-[34px] ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[36px] ${
                   subView === tab.id
-                    ? 'bg-ink text-paper'
+                    ? 'bg-accent text-accent-ink shadow-xs'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -717,7 +719,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               </button>
             </div>
           ) : (
-            <div className="border-t border-ink divide-y divide-rule">
+            <div className="rounded-[24px] border border-rule bg-paper-2 surface-card divide-y divide-rule overflow-hidden">
               {paginatedWords.map((item) => {
                 const prog = data.vocabProgress[item.id];
                 const status: VocabStatus = prog?.status ?? 'new';
@@ -726,19 +728,21 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 return (
                   <article
                     key={item.id}
-                    className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start hover:bg-paper-2/50 transition-colors px-2 -mx-2 rounded-lg"
+                    className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start hover:bg-paper/65 transition-colors"
                   >
-                    {/* Headword + IPA + Unboxed Meta */}
+                    {/* Headword + IPA + Meta */}
                     <div className="lg:col-span-3 space-y-1">
-                      <div className="flex items-baseline gap-2.5 flex-wrap">
-                        <h3 className="font-display text-xl font-semibold text-ink leading-tight">{item.word}</h3>
-                        <span className="font-mono text-xs text-muted">{item.ipa}</span>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-display text-xl font-bold text-ink leading-tight">{item.word}</h3>
+                        <span className="font-mono text-xs text-accent-soft-ink bg-paper px-2 py-0.5 rounded-full border border-rule">
+                          {item.ipa}
+                        </span>
                       </div>
                       <p className="text-xs text-muted capitalize">
                         {item.level} · {item.category} · {item.pos}
                       </p>
                       {prog?.nextReviewDate && (
-                        <p className="font-mono text-[11px] text-accent">
+                        <p className="font-mono text-[11px] font-semibold text-accent">
                           {prog.nextReviewDate <= today ? 'Due for review today' : `Next review: ${prog.nextReviewDate}`}
                         </p>
                       )}
@@ -749,7 +753,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                       <p className="text-sm sm:text-[15px] text-ink leading-relaxed">
                         {item.definition}
                       </p>
-                      <p className="font-display text-sm text-muted italic leading-relaxed">
+                      <p className="text-sm text-muted italic leading-relaxed">
                         “{item.example}”
                       </p>
                     </div>
@@ -759,12 +763,12 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                       <button
                         type="button"
                         onClick={() => handleCycleStatus(item.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors min-h-[36px] ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors min-h-[38px] ${
                           status === 'mastered'
-                            ? 'border border-accent/30 bg-accent-soft text-accent-soft-ink'
+                            ? 'border border-accent/35 bg-accent-soft text-accent-soft-ink'
                             : status === 'learning'
                               ? 'border border-ink bg-ink text-paper'
-                              : 'border border-rule bg-paper-2 text-muted hover:text-ink hover:border-ink/40'
+                              : 'border border-rule bg-paper text-muted hover:text-ink hover:border-accent/50'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -778,7 +782,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                         onClick={() => speakText(`${item.word}. ${item.example}`, { accent, rate: 0.92 })}
                         aria-label={`Pronounce ${item.word} and example`}
                         title="Listen to word and example"
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-ink-2 hover:text-accent hover:border-ink/40 transition-colors"
+                        className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border border-rule bg-paper text-ink-2 hover:text-accent hover:border-accent transition-colors"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
@@ -787,10 +791,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                         type="button"
                         onClick={() => handleToggleBookmark(item.id)}
                         aria-label={bookmarked ? `Remove ${item.word} bookmark` : `Bookmark ${item.word}`}
-                        className={`min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[10px] border transition-colors ${
+                        className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border transition-colors ${
                           bookmarked
                             ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                            : 'border-rule bg-paper-2 text-muted hover:text-ink hover:border-ink/40'
+                            : 'border-rule bg-paper text-muted hover:text-ink hover:border-accent/50'
                         }`}
                       >
                         <Bookmark className="w-4 h-4" fill={bookmarked ? 'currentColor' : 'none'} />
@@ -801,7 +805,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                           type="button"
                           onClick={() => removeCustomVocab(item.id)}
                           aria-label={`Delete custom word ${item.word}`}
-                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-err transition-colors"
+                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border border-rule bg-paper text-muted hover:text-err transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -872,10 +876,16 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 setCardFlipped((f) => !f);
               }
             }}
-            className="no-press surface-card rounded-[14px] border border-rule border-t-2 border-t-ink bg-paper-2 p-8 sm:p-12 min-h-[340px] flex flex-col justify-between cursor-pointer hover:border-ink/45 transition-colors"
+            className="no-press relative overflow-hidden surface-float rounded-[28px] border border-rule bg-paper-2 p-7 sm:p-11 min-h-[350px] flex flex-col justify-between cursor-pointer hover:border-accent/60 transition-colors"
           >
+            {/* Top Meadow Accent Ribbon */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#43b61c] via-[#7ae64d] to-[#2e9411]"
+            />
+
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-rule-2">
-              <span className="font-mono text-xs text-muted capitalize">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-paper border border-rule font-mono text-[11px] font-semibold text-muted capitalize">
                 {activeCard.level} · {activeCard.category} · {activeCard.pos}
               </span>
               <button
@@ -888,7 +898,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                   });
                 }}
                 aria-label="Pronounce flashcard"
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[36px]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper px-3.5 py-1.5 text-xs font-bold text-ink hover:border-accent min-h-[38px]"
               >
                 <Volume2 className="w-3.5 h-3.5 text-accent" />
                 <span>Listen</span>
@@ -896,10 +906,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             </div>
 
             <div className="my-8 text-center space-y-3">
-              <h2 className="font-display text-4xl sm:text-5xl font-semibold text-ink tracking-tight">
+              <h2 className="font-display text-4xl sm:text-5xl font-extrabold text-ink tracking-tight">
                 {activeCard.word}
               </h2>
-              <p className="font-mono text-sm text-muted">
+              <p className="inline-flex items-center px-3 py-0.5 rounded-full bg-accent-soft text-accent-soft-ink font-mono text-sm">
                 {activeCard.ipa}
               </p>
 
@@ -908,13 +918,13 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                   <p className="text-base text-ink leading-relaxed">
                     {activeCard.definition}
                   </p>
-                  <p className="font-display text-[15px] text-ink-2 italic leading-relaxed pt-2 border-t border-rule-2">
+                  <p className="text-[15px] text-ink-2 italic leading-relaxed pt-2.5 border-t border-rule-2">
                     “{activeCard.example}”
                   </p>
                 </div>
               ) : (
                 <div className="pt-4 space-y-3">
-                  <div className="w-12 h-px bg-rule mx-auto" aria-hidden="true" />
+                  <div className="w-12 h-1 rounded-full bg-accent-soft mx-auto" aria-hidden="true" />
                   <p className="text-xs text-muted">
                     Tap card or press Space to reveal meaning and example
                   </p>
@@ -931,21 +941,21 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             <button
               type="button"
               onClick={() => handleRateCard('learning', false)}
-              className="rounded-[10px] border border-rule bg-paper-2 py-3 px-4 text-xs sm:text-sm font-semibold text-warn-ink hover:border-ink/40 transition-colors min-h-[48px]"
+              className="rounded-full border border-rule bg-paper-2 surface-card py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold text-warn-ink hover:border-warn/60 transition-colors min-h-[48px]"
             >
-              1 · Review Again
+              1 · Again
             </button>
             <button
               type="button"
               onClick={() => handleRateCard('learning', true)}
-              className="rounded-[10px] border border-rule bg-paper-2 py-3 px-4 text-xs sm:text-sm font-semibold text-ink hover:border-ink/40 transition-colors min-h-[48px]"
+              className="rounded-full border border-rule bg-paper-2 surface-card py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold text-ink hover:border-accent/60 transition-colors min-h-[48px]"
             >
-              2 · Still Learning
+              2 · Learning
             </button>
             <button
               type="button"
               onClick={() => handleRateCard('mastered', true)}
-              className="rounded-[10px] border border-ink bg-ink py-3 px-4 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 transition-opacity min-h-[48px]"
+              className="btn-meadow rounded-full py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold min-h-[48px]"
             >
               3 · Mastered
             </button>

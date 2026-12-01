@@ -70,7 +70,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleJumpToPractice = (mode: 'reading' | 'writing' | 'dialogue', level: Level) => {
+  const handleJumpToPractice = (mode: DrillType, level: Level) => {
     setPresetLevel(level);
     setPresetDrillType(mode);
     setActiveTab('exercises');
@@ -84,6 +84,8 @@ export default function App() {
         onSelectTab={(tab) => handleNavigate(tab)}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
+        streak={store.stats.streak}
+        totalXp={store.stats.totalXp}
         reminderBanner={store.activeReminderBanner}
         onDismissReminder={store.dismissReminderBanner}
       >

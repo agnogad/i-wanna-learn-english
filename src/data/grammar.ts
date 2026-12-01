@@ -11,6 +11,9 @@ import { BONUS_ADVANCED_QUESTIONS } from './grammarQuestionsBonusAdvanced';
 import { PLUS_BEGINNER_QUESTIONS } from './grammarQuestionsPlusBeginner';
 import { PLUS_INTERMEDIATE_QUESTIONS } from './grammarQuestionsPlusIntermediate';
 import { PLUS_ADVANCED_QUESTIONS } from './grammarQuestionsPlusAdvanced';
+import { MASTER_BEGINNER_QUESTIONS } from './grammarQuestionsMasterBeginner';
+import { MASTER_INTERMEDIATE_QUESTIONS } from './grammarQuestionsMasterIntermediate';
+import { MASTER_ADVANCED_QUESTIONS } from './grammarQuestionsMasterAdvanced';
 
 const BONUS_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
   ...BONUS_BEGINNER_QUESTIONS,
@@ -22,6 +25,12 @@ const PLUS_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
   ...PLUS_BEGINNER_QUESTIONS,
   ...PLUS_INTERMEDIATE_QUESTIONS,
   ...PLUS_ADVANCED_QUESTIONS,
+};
+
+const MASTER_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
+  ...MASTER_BEGINNER_QUESTIONS,
+  ...MASTER_INTERMEDIATE_QUESTIONS,
+  ...MASTER_ADVANCED_QUESTIONS,
 };
 
 const RAW_LESSONS: GrammarLesson[] = [
@@ -36,10 +45,11 @@ const RAW_LESSONS: GrammarLesson[] = [
 export const ALL_GRAMMAR_LESSONS: GrammarLesson[] = RAW_LESSONS.map((lesson, idx) => {
   const bonus = BONUS_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   const plus = PLUS_QUESTIONS_BY_LESSON[lesson.id] ?? [];
+  const master = MASTER_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   return {
     ...lesson,
     order: idx + 1,
-    questions: [...lesson.questions, ...bonus, ...plus],
+    questions: [...lesson.questions, ...bonus, ...plus, ...master],
   };
 });
 

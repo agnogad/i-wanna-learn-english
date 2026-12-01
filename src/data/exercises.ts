@@ -16,6 +16,12 @@ import {
   EXPANSION_ERROR_SPOT_EXERCISES,
   EXPANSION_SENTENCE_BUILDER_EXERCISES,
 } from './exercisesExpansion';
+import {
+  MASTER_CLOZE_PASSAGE_EXERCISES,
+  MASTER_DICTATION_EXERCISES,
+  MASTER_ERROR_SPOT_EXERCISES,
+  MASTER_SENTENCE_BUILDER_EXERCISES,
+} from './exercisesMaster';
 
 export const SENTENCE_BUILDER_EXERCISES: SentenceBuilderExercise[] = [
   // Beginner (6)
@@ -187,6 +193,7 @@ export const SENTENCE_BUILDER_EXERCISES: SentenceBuilderExercise[] = [
   },
   ...EXTRA_SENTENCE_BUILDER_EXERCISES,
   ...EXPANSION_SENTENCE_BUILDER_EXERCISES,
+  ...MASTER_SENTENCE_BUILDER_EXERCISES,
 ];
 
 export const ERROR_SPOT_EXERCISES: ErrorSpotExercise[] = [
@@ -359,6 +366,7 @@ export const ERROR_SPOT_EXERCISES: ErrorSpotExercise[] = [
   },
   ...EXTRA_ERROR_SPOT_EXERCISES,
   ...EXPANSION_ERROR_SPOT_EXERCISES,
+  ...MASTER_ERROR_SPOT_EXERCISES,
 ];
 
 export const CLOZE_PASSAGE_EXERCISES: ClozePassageExercise[] = [
@@ -540,6 +548,7 @@ export const CLOZE_PASSAGE_EXERCISES: ClozePassageExercise[] = [
   },
   ...EXTRA_CLOZE_PASSAGE_EXERCISES,
   ...EXPANSION_CLOZE_PASSAGE_EXERCISES,
+  ...MASTER_CLOZE_PASSAGE_EXERCISES,
 ];
 
 export const DICTATION_EXERCISES: DictationExercise[] = [
@@ -568,4 +577,5 @@ export const DICTATION_EXERCISES: DictationExercise[] = [
   { id: 'dc-a6', level: 'advanced', topic: 'Discourse', sentence: 'Progress felt gradual, albeit unmistakably steady across the season.', focusNote: 'Check spelling of "albeit" and "unmistakably".' },
   ...EXTRA_DICTATION_EXERCISES,
   ...EXPANSION_DICTATION_EXERCISES,
+  ...MASTER_DICTATION_EXERCISES,
 ];

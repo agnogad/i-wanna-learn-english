@@ -270,16 +270,17 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-scrim backdrop-blur-xs t-scrim-enter"
+      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-scrim backdrop-blur-xs t-scrim-enter"
       role="dialog"
       aria-modal="true"
       aria-label="Preferences"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <aside className="relative z-10 w-full max-w-md h-full overflow-y-auto bg-paper border-l border-rule surface-float flex flex-col t-drawer-enter">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-rule bg-paper/95 backdrop-blur-md">
+      <aside className="relative z-10 w-full sm:max-w-md max-h-[88vh] sm:max-h-full sm:h-full overflow-y-auto bg-paper rounded-t-[28px] sm:rounded-none border-t sm:border-t-0 sm:border-l border-rule surface-float flex flex-col t-sheet-enter sm:t-drawer-enter pb-safe">
+        <div className="sm:hidden w-10 h-1.5 rounded-full bg-rule mx-auto mt-2.5 shrink-0" aria-hidden="true" />
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-rule bg-paper/95 backdrop-blur-md">
           <div>
-            <h2 className="font-display text-xl font-semibold text-ink">Preferences</h2>
+            <h2 className="font-display text-xl font-bold text-ink">Preferences</h2>
             <p className="text-xs text-muted mt-0.5">
               Stored privately on this device
             </p>
@@ -288,7 +289,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
             type="button"
             onClick={onClose}
             aria-label="Close preferences"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[10px] text-muted hover:bg-paper-2 hover:text-ink transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-muted hover:bg-paper-2 hover:text-ink transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#131B1C"/>
-  <path d="M112 132C112 112.118 128.118 96 148 96H246V416H148C128.118 416 112 399.882 112 380V132Z" stroke="#FDFDFC" stroke-width="26" stroke-linejoin="round"/>
-  <path d="M400 132C400 112.118 383.882 96 364 96H266V416H364C383.882 416 400 399.882 400 380V132Z" stroke="#FDFDFC" stroke-width="26" stroke-linejoin="round"/>
-  <path d="M308 96V242L338 218L368 242V96" stroke="#18A394" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="iwleBg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4CC622" />
+      <stop offset="100%" stop-color="#194B1A" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="url(#iwleBg)" />
+  <circle cx="44" cy="40" r="13" fill="#63DE37" />
+  <circle cx="84" cy="40" r="13" fill="#63DE37" />
+  <circle cx="44" cy="40" r="6" fill="#153B16" />
+  <circle cx="84" cy="40" r="6" fill="#153B16" />
+  <rect x="28" y="42" width="72" height="54" rx="27" fill="#FFFFFF" />
+  <circle cx="49" cy="67" r="5" fill="#153B16" />
+  <circle cx="79" cy="67" r="5" fill="#153B16" />
+  <circle cx="38" cy="74" r="5" fill="#FCA5A5" opacity="0.7" />
+  <circle cx="90" cy="74" r="5" fill="#FCA5A5" opacity="0.7" />
+  <path d="M56 76C58.5 81 69.5 81 72 76" stroke="#153B16" stroke-width="4" stroke-linecap="round" />
+  <path d="M64 26C64 20 69 16 74 17C73 23 69 27 64 26Z" fill="#D9F99D" />
 </svg>

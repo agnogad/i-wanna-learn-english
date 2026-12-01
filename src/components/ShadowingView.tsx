@@ -487,21 +487,23 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
   return (
     <div className="space-y-6 md:space-y-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 editorial-double-rule">
-        <div className="space-y-1.5">
-          <p className="font-mono text-xs text-muted">
-            Verified YouTube talks · 100% offline voice synthesis · Local self-recording
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 pb-4 border-b border-rule">
+        <div className="space-y-1">
+          <p className="font-mono text-[11px] sm:text-xs text-muted">
+            Curated YouTube talks · 100% offline voice synthesis · Local self-recording
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">Shadowing Studio</h1>
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
+            Shadowing Studio
+          </h1>
         </div>
 
         <button
           type="button"
           onClick={() => setShowAddForm((v) => !v)}
-          className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-rule bg-paper-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-ink/40 transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+          className="inline-flex items-center justify-center gap-2 rounded-full border border-rule bg-paper-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-accent/60 transition-colors whitespace-nowrap shrink-0 min-h-[44px] surface-card"
         >
           <Plus className="w-4 h-4 text-accent" />
-          <span>Add Custom YouTube Video</span>
+          <span>Add Custom Video</span>
         </button>
       </div>
 
