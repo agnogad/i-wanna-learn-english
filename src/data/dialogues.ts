@@ -1,6 +1,7 @@
 import type { DialogueScenario } from '../types';
 import { EXTRA_DIALOGUE_SCENARIOS } from './dialoguesExtra';
 import { MASTER_DIALOGUE_SCENARIOS } from './dialoguesMaster';
+import { SUPREME_DIALOGUE_SCENARIOS } from './dialoguesSupreme';
 
 export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   // ================= BEGINNER (A1–A2) =================
@@ -1402,4 +1403,5 @@ export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   },
   ...EXTRA_DIALOGUE_SCENARIOS,
   ...MASTER_DIALOGUE_SCENARIOS,
+  ...SUPREME_DIALOGUE_SCENARIOS,
 ];

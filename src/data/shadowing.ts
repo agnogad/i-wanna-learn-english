@@ -1,5 +1,6 @@
 import type { ShadowingLesson } from '../types';
 import { EXTRA_SHADOWING } from './shadowingExtra';
+import { SUPREME_SHADOWING } from './shadowingSupreme';
 
 export const CURATED_SHADOWING: ShadowingLesson[] = [
   // BEGINNER (A1-A2)
@@ -371,6 +372,7 @@ export const CURATED_SHADOWING: ShadowingLesson[] = [
     ],
   },
   ...EXTRA_SHADOWING,
+  ...SUPREME_SHADOWING,
 ];
 
 /** Extracts an 11-char YouTube video ID from standard URLs, shorts, embeds, or raw IDs */

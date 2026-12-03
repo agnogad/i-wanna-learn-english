@@ -1,5 +1,6 @@
 import type { WritingPrompt } from '../types';
 import { EXTRA_WRITING_PROMPTS } from './writingPromptsExtra';
+import { SUPREME_WRITING_PROMPTS } from './writingPromptsSupreme';
 
 export const WRITING_PROMPTS: WritingPrompt[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -488,4 +489,5 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
       'Real-time news alerts excel at signaling sudden disruption, yet they routinely mistake velocity for understanding. Consumed in fragmented bursts throughout the day, breaking headlines leave readers emotionally heightened while starving them of historical context and proportional judgment. By contrast, patient long-form journalism slows the frame down long enough to trace institutional incentives, verify primary documents, and hear voices rarely captured in thirty-second clips. Equally valuable is the discipline of sustained narrative structure: when a reporter spends months following a single municipal water crisis or supply-chain reform, nuance replaces caricature and accountability becomes concrete rather than theatrical. Ultimately, an informed public depends not on absorbing more updates per hour, but on preserving space for careful, verified inquiry whose insights still endure six months later.',
   },
   ...EXTRA_WRITING_PROMPTS,
+  ...SUPREME_WRITING_PROMPTS,
 ];

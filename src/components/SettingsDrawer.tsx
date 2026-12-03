@@ -1,4 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useDragControls, useMotionValue, useTransform } from 'motion/react';
+import {
+  SHEET_SPRING,
+  useIsMobile,
+  useScrollLock,
+} from './MotionPrimitives';
 import {
   Bell,
   BookText,
@@ -41,8 +47,8 @@ import {
 } from '../utils/neuralTts';
 import { getNeuralVoiceModel, NEURAL_VOICE_MODELS } from '../data/ttsModels';
 import { PWAInstallButton } from './PWAInstallButton';
-import { COLOR_PALETTES } from '../data/palettes';
-import { IwleMascot } from './IwleIllustrations';
+import { COLOR_PALETTES, UI_STYLES } from '../data/palettes';
+import { IwleMascot, UiStylePreview } from './IwleIllustrations';
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -75,6 +81,36 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
     getAvailableEnglishVoices()
   );
 
+  const isMobile = useIsMobile();
+  const dragControls = useDragControls();
+  const sheetDragY = useMotionValue<number | string>(0);
+  const scrimDragOpacity = useTransform(sheetDragY, (latest) => {
+    if (typeof latest !== 'number' || !Number.isFinite(latest)) return 1;
+    const clamped = Math.max(0, Math.min(320, latest));
+    return 1 - (clamped / 320) * 0.85;
+  });
+  const [deferredReady, setDeferredReady] = useState(false);
+  useScrollLock(open);
+
+  useEffect(() => {
+    if (!open) {
+      setDeferredReady(false);
+      sheetDragY.set(0);
+      return;
+    }
+    sheetDragY.set(0);
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setDeferredReady(true);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [open, sheetDragY]);
+
   const neuralSupported = isNeuralTtsSupported();
 
   useEffect(() => {
@@ -90,24 +126,29 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
 
   useEffect(() => {
     if (!open) return;
-    setBrowserVoices(getAvailableEnglishVoices());
+    let active = true;
     const unsub = subscribeVoicesChanged(() => {
-      setBrowserVoices(getAvailableEnglishVoices());
+      if (active) setBrowserVoices(getAvailableEnglishVoices());
     });
 
-    let active = true;
-    if (neuralSupported) {
-      setLoadingStored(true);
-      void getStoredNeuralVoices().then((ids) => {
-        if (active) {
-          setStoredNeuralIds(ids);
-          setLoadingStored(false);
-        }
-      });
-    }
+    // Defer heavier browser voice / IndexedDB checks until after the opening slide finishes (keeps 60fps)
+    const timer = window.setTimeout(() => {
+      if (!active) return;
+      setBrowserVoices(getAvailableEnglishVoices());
+      if (neuralSupported) {
+        setLoadingStored(true);
+        void getStoredNeuralVoices().then((ids) => {
+          if (active) {
+            setStoredNeuralIds(ids);
+            setLoadingStored(false);
+          }
+        });
+      }
+    }, 220);
 
     return () => {
       active = false;
+      window.clearTimeout(timer);
       unsub();
     };
   }, [open, neuralSupported]);
@@ -119,12 +160,11 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
     }
   }, [open]);
 
-  if (!open) return null;
-
   const {
     data,
     setTheme,
     setPalette,
+    setUiStyle,
     updateAudioPrefs,
     updateReminder,
     exportBackupJson,
@@ -334,33 +374,77 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-scrim backdrop-blur-xs t-scrim-enter"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Preferences"
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <aside className="relative z-10 w-full sm:max-w-md max-h-[88vh] sm:max-h-full sm:h-full overflow-y-auto bg-paper rounded-t-[28px] sm:rounded-none border-t sm:border-t-0 sm:border-l border-rule surface-float flex flex-col t-sheet-enter sm:t-drawer-enter pb-safe">
-        <div className="sm:hidden w-10 h-1.5 rounded-full bg-rule mx-auto mt-2.5 shrink-0" aria-hidden="true" />
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5 sm:py-4 border-b border-rule bg-paper/95 backdrop-blur-md">
-          <div>
-            <h2 className="font-display text-xl font-bold text-ink">{t('settings.title')}</h2>
-            <p className="text-xs text-muted mt-0.5">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="settings-drawer-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          className="fixed inset-0 z-50 overflow-hidden flex items-end sm:items-stretch sm:justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Preferences"
+        >
+          <motion.div
+            className="fixed inset-0 bg-scrim"
+            style={isMobile ? { opacity: scrimDragOpacity } : undefined}
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <motion.aside
+            key={isMobile ? 'settings-sheet-mobile' : 'settings-drawer-desktop'}
+            initial={isMobile ? { y: '100%' } : { x: '100%' }}
+            animate={isMobile ? { y: 0 } : { x: 0 }}
+            exit={isMobile ? { y: '100%' } : { x: '100%' }}
+            transition={SHEET_SPRING}
+            drag={isMobile ? 'y' : false}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.04, bottom: 0.45 }}
+            onDragEnd={(_, info) => {
+              if (isMobile && (info.offset.y > 90 || info.velocity.y > 380)) {
+                onClose();
+              }
+            }}
+            style={isMobile ? { y: sheetDragY, willChange: 'transform' } : { willChange: 'transform' }}
+            className="relative z-10 w-full max-w-full sm:max-w-md max-h-[88vh] sm:max-h-full sm:h-full overflow-y-auto overflow-x-hidden overscroll-contain bg-paper rounded-t-[28px] sm:rounded-none border-t sm:border-t-0 sm:border-l border-rule surface-float flex flex-col pb-safe"
+          >
+        <div
+          onPointerDown={(e) => {
+            if (isMobile) dragControls.start(e);
+          }}
+          className="sm:hidden pt-3 pb-1.5 flex justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none"
+          aria-hidden="true"
+        >
+          <span className="w-10 h-1.5 rounded-full bg-rule" />
+        </div>
+        <div
+          onPointerDown={(e) => {
+            if (isMobile) dragControls.start(e);
+          }}
+          className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-rule bg-paper touch-none sm:touch-auto"
+        >
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-bold text-ink truncate">{t('settings.title')}</h2>
+            <p className="text-xs text-muted mt-0.5 truncate">
               {t('settings.subtitle')}
             </p>
           </div>
           <button
             type="button"
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={onClose}
             aria-label={t('settings.closeAria')}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-muted hover:bg-paper-2 hover:text-ink transition-colors"
+            className="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center rounded-full text-muted hover:bg-paper-2 hover:text-ink transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-8 flex-1">
+        <div className="p-4 sm:p-6 space-y-8 flex-1 min-w-0">
           {/* Interface Language (Auto browser detection + TR / EN / RU) */}
           <section className="space-y-3">
             <div className="flex items-start justify-between gap-2">
@@ -458,6 +542,56 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
 
             <div className="space-y-2.5 pt-1">
               <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-semibold text-ink">{t('settings.uiStyle')}</span>
+                <span className="text-[11px] text-muted">{t('settings.uiStyleHint')}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {UI_STYLES.map((st) => {
+                  const active = (data.uiStyle ?? 'default') === st.id;
+                  const isDefault = st.id === 'default';
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setUiStyle(st.id)}
+                      aria-pressed={active}
+                      className={`w-full rounded-2xl border p-2.5 text-left transition-colors ${
+                        isDefault
+                          ? 'col-span-2 flex items-center gap-3 min-h-[68px]'
+                          : 'flex flex-col items-start gap-1.5 min-h-[92px]'
+                      } ${
+                        active
+                          ? 'border-accent bg-accent-soft/75 ring-1 ring-accent'
+                          : 'border-rule bg-paper-2 hover:border-accent/55'
+                      }`}
+                    >
+                      <UiStylePreview
+                        styleId={st.id}
+                        className={isDefault ? 'w-20 h-11 shrink-0' : 'w-full h-10'}
+                      />
+                      <div className={isDefault ? 'min-w-0 flex-1' : 'w-full space-y-1'}>
+                        <div className="w-full flex items-center justify-between gap-1.5 px-0.5">
+                          <span className="text-xs font-bold text-ink truncate">{st.name}</span>
+                          {active ? (
+                            <span className="w-4 h-4 rounded-full bg-accent text-accent-ink flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 stroke-[3]" aria-hidden="true" />
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-mono text-muted truncate">{st.tagline}</span>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-muted leading-snug px-0.5 line-clamp-2">
+                          {st.description}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-semibold text-ink">{t('settings.colorTheme')}</span>
                 <span className="text-[11px] text-muted">{t('settings.colorThemeHint')}</span>
               </div>
@@ -470,7 +604,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                       type="button"
                       onClick={() => setPalette(pal.id)}
                       aria-pressed={active}
-                      className={`w-full rounded-2xl border p-2.5 pr-3.5 flex items-center gap-3 text-left transition-all min-h-[60px] ${
+                      className={`w-full rounded-2xl border p-2.5 pr-3.5 flex items-center gap-3 text-left transition-colors min-h-[60px] ${
                         active
                           ? 'border-accent bg-accent-soft/75 ring-1 ring-accent'
                           : 'border-rule bg-paper-2 hover:border-accent/55'
@@ -485,7 +619,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-ink/20"
                             style={{ backgroundColor: pal.swatch }}
                             aria-hidden="true"
                           />
@@ -514,6 +648,8 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
 
           <hr className="border-rule" />
 
+          {deferredReady && (
+          <>
           {/* Voice & Natural TTS Studio */}
           {(() => {
             const activeEngine = data.audioPrefs.engine ?? 'browser';
@@ -883,7 +1019,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                                 </button>
                               </div>
                             ) : isDownloaded ? (
-                              <div className="mt-2.5 flex items-center gap-2">
+                              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -1154,7 +1290,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                 <span className="block text-xs font-semibold text-ink mb-1.5">
                   {t('settings.activeDays')}
                 </span>
-                <div className="grid grid-cols-7 gap-1.5">
+                <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                   {WEEKDAY_IDS.map((dayId) => {
                     const active = data.reminder.days.includes(dayId);
                     return (
@@ -1162,7 +1298,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                         key={dayId}
                         type="button"
                         onClick={() => handleToggleDay(dayId)}
-                        className={`rounded-[10px] py-2 text-xs font-semibold border transition-colors min-h-[40px] ${
+                        className={`min-w-0 rounded-[10px] py-2 px-0.5 text-[11px] sm:text-xs font-semibold border transition-colors min-h-[40px] truncate ${
                           active
                             ? 'bg-ink text-paper border-ink'
                             : 'bg-paper-2 text-muted border-rule hover:text-ink'
@@ -1179,7 +1315,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                 <span className="block text-xs font-semibold text-ink mb-1.5">
                   {t('settings.dailyXpTarget')}
                 </span>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                   {DAILY_GOALS.map((xp) => {
                     const active = data.reminder.dailyGoalXp === xp;
                     return (
@@ -1187,7 +1323,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                         key={xp}
                         type="button"
                         onClick={() => updateReminder({ dailyGoalXp: xp })}
-                        className={`rounded-[10px] border py-2 text-xs font-semibold font-mono tabular-nums transition-colors min-h-[40px] ${
+                        className={`min-w-0 rounded-[10px] border py-2 px-1 text-[11px] sm:text-xs font-semibold font-mono tabular-nums transition-colors min-h-[40px] ${
                           active
                             ? 'border-accent bg-accent-soft text-accent-soft-ink'
                             : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -1337,8 +1473,12 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
               )}
             </div>
           </section>
+          </>
+          )}
         </div>
-      </aside>
-    </div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

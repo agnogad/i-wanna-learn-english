@@ -1,10 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
-  Square,
   Timer,
   Volume2,
   XCircle,
@@ -14,6 +17,21 @@ import type { Level, ReadingGlossaryTerm, ReadingPassage } from '../types';
 import { READING_PASSAGES } from '../data/readingPassages';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
+import { motion } from 'motion/react';
+import {
+  AudioWaveBars,
+  CelebrationBurst,
+  EASE_OUT_EXPO,
+  NATIVE_SHEET_EASE,
+  SNAPPY_SPRING,
+} from './MotionPrimitives';
+import { InteractiveText } from './InteractiveText';
+import { WordLookupModal, type ActiveWordLookup } from './WordLookupModal';
+
+function splitIntoSentences(paragraph: string): string[] {
+  const matches = paragraph.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
+  return (matches ?? [paragraph]).map((s) => s.trim()).filter(Boolean);
+}
 
 interface ReadingLabPanelProps {
   store: AppStore;
@@ -34,13 +52,23 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
+  const [activeSentenceIdx, setActiveSentenceIdx] = useState<number | null>(null);
+  const [karaokeSpeed, setKaraokeSpeed] = useState<number>(0.95);
+  const [lookupWord, setLookupWord] = useState<ActiveWordLookup | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const karaokePlayingRef = useRef<boolean>(false);
 
   // Reading Speed (WPM) Timer & Typography Size Controls
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
   const [elapsedSec, setElapsedSec] = useState<number>(0);
   const [measuredWpm, setMeasuredWpm] = useState<number | null>(null);
+
+  const stopKaraoke = () => {
+    karaokePlayingRef.current = false;
+    stopSpeaking();
+    setIsSpeaking(false);
+  };
 
   useEffect(() => {
     if (passages.length > 0 && !passages.some((p) => p.id === selectedId)) {
@@ -51,8 +79,8 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
       setTimerRunning(false);
       setElapsedSec(0);
       setMeasuredWpm(null);
-      stopSpeaking();
-      setIsSpeaking(false);
+      stopKaraoke();
+      setActiveSentenceIdx(null);
     }
   }, [passages, selectedId]);
 
@@ -65,11 +93,28 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   }, [timerRunning]);
 
   useEffect(() => {
-    return () => stopSpeaking();
+    return () => {
+      karaokePlayingRef.current = false;
+      stopSpeaking();
+    };
   }, []);
 
   const activePassage: ReadingPassage | undefined =
     passages.find((p) => p.id === selectedId) ?? passages[0];
+
+  // Flatten paragraphs into indexed sentences for Karaoke read-along highlight
+  const paragraphSentences = useMemo(() => {
+    if (!activePassage) return { paragraphs: [] as { idx: number; text: string }[][], flat: [] as string[] };
+    const flat: string[] = [];
+    const paragraphs = activePassage.paragraphs.map((para) =>
+      splitIntoSentences(para).map((text) => {
+        const idx = flat.length;
+        flat.push(text);
+        return { idx, text };
+      })
+    );
+    return { paragraphs, flat };
+  }, [activePassage]);
 
   const wordCount = useMemo(() => {
     if (!activePassage) return 0;
@@ -114,8 +159,8 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   };
 
   const handleSelectPassage = (id: string) => {
-    stopSpeaking();
-    setIsSpeaking(false);
+    stopKaraoke();
+    setActiveSentenceIdx(null);
     setSelectedId(id);
     setSelectedTerm(null);
     setAnswers({});
@@ -125,18 +170,43 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
     setMeasuredWpm(null);
   };
 
-  const handleToggleReadAloud = () => {
-    if (isSpeaking) {
-      stopSpeaking();
-      setIsSpeaking(false);
+  const playSentenceAt = (idx: number, rateOverride?: number) => {
+    const sentence = paragraphSentences.flat[idx];
+    if (!sentence) {
+      stopKaraoke();
+      setActiveSentenceIdx(null);
       return;
     }
-    const fullText = `${activePassage.title}. ${activePassage.paragraphs.join(' ')}`;
-    speakText(fullText, {
-      onStart: () => setIsSpeaking(true),
-      onEnd: () => setIsSpeaking(false),
-      onError: () => setIsSpeaking(false),
+    karaokePlayingRef.current = true;
+    setIsSpeaking(true);
+    setActiveSentenceIdx(idx);
+    speakText(sentence, {
+      rate: rateOverride ?? karaokeSpeed,
+      onEnd: () => {
+        if (!karaokePlayingRef.current) return;
+        const nextIdx = idx + 1;
+        if (nextIdx < paragraphSentences.flat.length) {
+          playSentenceAt(nextIdx, rateOverride);
+        } else {
+          karaokePlayingRef.current = false;
+          setIsSpeaking(false);
+          setActiveSentenceIdx(null);
+        }
+      },
+      onError: () => {
+        karaokePlayingRef.current = false;
+        setIsSpeaking(false);
+      },
     });
+  };
+
+  const handleToggleReadAloud = () => {
+    if (isSpeaking) {
+      stopKaraoke();
+      return;
+    }
+    const startFrom = activeSentenceIdx !== null ? activeSentenceIdx : 0;
+    playSentenceAt(startFrom);
   };
 
   const handleSaveTermToVocab = (term: ReadingGlossaryTerm) => {
@@ -168,28 +238,54 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
     recordReadingComplete(activePassage.id, correctCount, activePassage.questions.length);
   };
 
-  // Highlight glossary terms inline inside each paragraph
-  const renderHighlightedParagraph = (paragraph: string, pIdx: number) => {
+  // Render a single sentence with clickable glossary highlights AND tap-any-word offline dictionary
+  const renderInteractiveSentence = (sentence: string, sentenceIdx: number) => {
     const terms = activePassage.glossary;
-    if (terms.length === 0) return paragraph;
+    const handleWordTap = (word: string, contextSentence: string) => {
+      setLookupWord({
+        word,
+        contextSentence,
+        level: activePassage.level,
+      });
+    };
+
+    if (terms.length === 0) {
+      return (
+        <InteractiveText
+          text={sentence}
+          customVocab={data.customVocab}
+          onSelectWord={handleWordTap}
+        />
+      );
+    }
 
     const escaped = terms
-      .map((t) => t.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .map((term) => term.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
       .sort((a, b) => b.length - a.length);
     const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
-    const parts = paragraph.split(regex);
+    const parts = sentence.split(regex);
 
     return parts.map((segment, sIdx) => {
-      const match = terms.find((t) => t.term.toLowerCase() === segment.toLowerCase());
+      const match = terms.find((term) => term.term.toLowerCase() === segment.toLowerCase());
       if (!match) {
-        return <React.Fragment key={`p${pIdx}-s${sIdx}`}>{segment}</React.Fragment>;
+        return (
+          <InteractiveText
+            key={`s${sentenceIdx}-t${sIdx}`}
+            text={segment}
+            customVocab={data.customVocab}
+            onSelectWord={(word) => handleWordTap(word, sentence)}
+          />
+        );
       }
       const active = selectedTerm?.term === match.term;
       return (
         <button
-          key={`p${pIdx}-s${sIdx}`}
+          key={`s${sentenceIdx}-g${sIdx}`}
           type="button"
-          onClick={() => setSelectedTerm(match)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedTerm(match);
+          }}
           className={`inline font-semibold underline decoration-2 underline-offset-4 rounded px-0.5 transition-colors ${
             active
               ? 'bg-accent-soft text-accent-soft-ink decoration-accent'
@@ -210,14 +306,17 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
           const active = p.id === activePassage.id;
           const done = data.completedReadings.includes(p.id);
           return (
-            <button
+            <motion.button
               key={p.id}
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={SNAPPY_SPRING}
               onClick={() => handleSelectPassage(p.id)}
-              className={`rounded-xl border p-4 text-left transition-colors ${
+              className={`no-press rounded-2xl border p-4 text-left transition-colors surface-card ${
                 active
-                  ? 'border-accent bg-accent-soft/60'
-                  : 'border-rule bg-paper-2 hover:border-ink/40'
+                  ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                  : 'border-rule bg-paper-2 hover:border-accent/45'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
@@ -230,15 +329,21 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                 {p.title}
               </p>
               <p className="mt-1 text-xs text-muted">{p.topic}</p>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       {/* Main Editorial Reading Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <motion.div
+        key={activePassage.id}
+        initial={{ opacity: 0.01, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: NATIVE_SHEET_EASE }}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      >
         {/* Left: Graded Article + Clickable Glossary */}
-        <article className="lg:col-span-7 rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
+        <article className="lg:col-span-7 rounded-[24px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 pb-5 editorial-double-rule">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted tabular-nums">
@@ -262,18 +367,82 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={handleToggleReadAloud}
-              className={`inline-flex items-center gap-2 rounded-[10px] border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
-                isSpeaking
-                  ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                  : 'border-ink bg-ink text-paper hover:opacity-90'
-              }`}
-            >
-              {isSpeaking ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
-              <span>{isSpeaking ? t('reading.stopReading') : t('reading.readAloud')}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleToggleReadAloud}
+                className={`inline-flex items-center gap-2 rounded-[10px] border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
+                  isSpeaking
+                    ? 'border-accent bg-accent-soft text-accent-soft-ink'
+                    : 'border-ink bg-ink text-paper hover:opacity-90'
+                }`}
+              >
+                {isSpeaking ? (
+                  <>
+                    <AudioWaveBars active className="text-accent" />
+                    <Pause className="w-3.5 h-3.5" />
+                    <span>{t('reading.karaokePause')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5" />
+                    <span>{t('reading.karaokePlay')}</span>
+                  </>
+                )}
+              </button>
+
+              {activeSentenceIdx !== null && (
+                <div className="inline-flex items-center gap-1 rounded-[10px] border border-rule bg-paper px-1.5 py-1">
+                  <button
+                    type="button"
+                    disabled={activeSentenceIdx <= 0}
+                    onClick={() => playSentenceAt(Math.max(0, activeSentenceIdx - 1))}
+                    aria-label="Previous sentence"
+                    className="p-1 text-ink disabled:opacity-35 hover:text-accent"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="font-mono text-[11px] text-muted tabular-nums px-1">
+                    {activeSentenceIdx + 1}/{paragraphSentences.flat.length}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={activeSentenceIdx >= paragraphSentences.flat.length - 1}
+                    onClick={() =>
+                      playSentenceAt(
+                        Math.min(paragraphSentences.flat.length - 1, activeSentenceIdx + 1)
+                      )
+                    }
+                    aria-label="Next sentence"
+                    className="p-1 text-ink disabled:opacity-35 hover:text-accent"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              <div className="inline-flex items-center gap-0.5 rounded-[10px] border border-rule bg-paper p-0.5">
+                {[0.8, 0.95, 1.1].map((spd) => (
+                  <button
+                    key={spd}
+                    type="button"
+                    onClick={() => {
+                      setKaraokeSpeed(spd);
+                      if (isSpeaking && activeSentenceIdx !== null) {
+                        playSentenceAt(activeSentenceIdx, spd);
+                      }
+                    }}
+                    className={`rounded-md px-2 py-1 text-[11px] font-mono font-semibold tabular-nums transition-colors ${
+                      karaokeSpeed === spd
+                        ? 'bg-accent text-accent-ink'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {spd}×
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Reading Speed (WPM) & Typography Comfort Bar */}
@@ -345,10 +514,10 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
 
           <p className="text-xs text-muted flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5 text-accent shrink-0" />
-            <span>{t('reading.tapGlossaryHint')}</span>
+            <span>{t('reading.tapAnyWordHint')}</span>
           </p>
 
-          {/* Article Body — Literary Journal Reading Measure & Drop Cap */}
+          {/* Article Body — Literary Journal Reading Measure + Karaoke Sentence Sync */}
           <div
             className={`space-y-5 text-ink-2 leading-[1.85] max-w-prose ${
               fontSize === 'sm'
@@ -358,16 +527,31 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                   : 'text-[15px] sm:text-base'
             }`}
           >
-            {activePassage.paragraphs.map((para, idx) => (
+            {paragraphSentences.paragraphs.map((sentences, pIdx) => (
               <p
-                key={idx}
+                key={pIdx}
                 className={
-                  idx === 0
+                  pIdx === 0
                     ? 'first-letter:font-display first-letter:text-5xl first-letter:font-semibold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-[0.82] first-letter:text-ink'
                     : undefined
                 }
               >
-                {renderHighlightedParagraph(para, idx)}
+                {sentences.map((s) => {
+                  const isCurrent = activeSentenceIdx === s.idx;
+                  return (
+                    <span
+                      key={s.idx}
+                      onDoubleClick={() => playSentenceAt(s.idx)}
+                      className={`transition-colors duration-200 rounded-md ${
+                        isCurrent
+                          ? 'bg-accent-soft/85 text-ink ring-1 ring-accent/35 px-1 py-0.5'
+                          : ''
+                      }`}
+                    >
+                      {renderInteractiveSentence(s.text, s.idx)}{' '}
+                    </span>
+                  );
+                })}
               </p>
             ))}
           </div>
@@ -441,7 +625,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
         </article>
 
         {/* Right: Comprehension & Inference Questions */}
-        <section className="lg:col-span-5 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
+        <section className="lg:col-span-5 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
           <div className="pb-3 border-b border-ink flex items-baseline justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-ink">{t('reading.comprehension')}</h3>
@@ -473,9 +657,9 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                       let style = 'border-rule bg-paper text-ink-2 hover:border-ink/40';
                       if (submitted) {
                         if (oIdx === q.answerIndex) {
-                          style = 'border-ok bg-ok-soft text-ok-ink font-semibold';
+                          style = 'border-ok bg-ok-soft text-ok-ink font-semibold animate-pop-success';
                         } else if (isChosen) {
-                          style = 'border-err bg-err-soft text-err-ink';
+                          style = 'border-err bg-err-soft text-err-ink animate-shake-gentle';
                         } else {
                           style = 'border-rule bg-paper opacity-55 text-muted';
                         }
@@ -522,18 +706,24 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               {t('reading.submitAnswers')}
             </button>
           ) : (
-            <div className="rounded-[10px] border border-rule bg-paper p-4 space-y-3">
-              <p className="text-sm font-bold text-ink">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+              className="relative overflow-hidden rounded-2xl border border-rule bg-paper p-4 space-y-3"
+            >
+              <CelebrationBurst active={correctCount >= Math.ceil(activePassage.questions.length * 0.7)} />
+              <p className="relative z-10 text-sm font-bold text-ink">
                 {t('common.score')}: {correctCount} / {activePassage.questions.length} (+{Math.max(12, correctCount * 6)} XP)
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="relative z-10 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     setAnswers({});
                     setSubmitted(false);
                   }}
-                  className="rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink min-h-[40px]"
+                  className="rounded-full border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink min-h-[40px]"
                 >
                   {t('reading.retryQuestions')}
                 </button>
@@ -545,16 +735,22 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                       const next = passages[(curIdx + 1) % passages.length];
                       handleSelectPassage(next.id);
                     }}
-                    className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
+                    className="btn-meadow rounded-full px-4 py-2 text-xs font-bold min-h-[40px]"
                   >
                     {t('reading.nextArticle')}
                   </button>
                 )}
               </div>
-            </div>
+            </motion.div>
           )}
         </section>
-      </div>
+      </motion.div>
+
+      <WordLookupModal
+        active={lookupWord}
+        onClose={() => setLookupWord(null)}
+        store={store}
+      />
     </div>
   );
 };

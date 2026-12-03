@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  Layers,
   Plus,
   RotateCcw,
   Search,
@@ -27,10 +28,23 @@ import {
 } from '../data/vocabulary';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
+import { motion } from 'motion/react';
+import {
+  AudioWaveBars,
+  CelebrationBurst,
+  CollapsePanel,
+  EASE_OUT_EXPO,
+  SNAPPY_SPRING,
+  TAB_SPRING,
+} from './MotionPrimitives';
+import { SwipeableFlashcard } from './SwipeableFlashcard';
+import { DeckManagerModal } from './DeckManagerModal';
 
 interface VocabularyViewProps {
   store: AppStore;
   initialLevel?: Level | 'all';
+  isActive?: boolean;
+  modalOpen?: boolean;
 }
 
 type VocabSubView = 'bank' | 'flashcards' | 'quiz' | 'match';
@@ -47,7 +61,12 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
-export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLevel = 'all' }) => {
+export const VocabularyView: React.FC<VocabularyViewProps> = ({
+  store,
+  initialLevel = 'all',
+  isActive = true,
+  modalOpen = false,
+}) => {
   const { data, stats, updateVocabProgress, addCustomVocab, removeCustomVocab } = store;
   const { t, levelLabel } = useI18n();
   const today = getTodayKey();
@@ -57,22 +76,32 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [accent, setAccent] = useState<'en-US' | 'en-GB'>(() => data.audioPrefs.accent || 'en-US');
   const [page, setPage] = useState<number>(1);
 
-  // Add custom word form
+  useEffect(() => {
+    setLevelFilter(initialLevel);
+    setPage(1);
+  }, [initialLevel]);
+
+  // Add custom word form & deck manager
   const [showAddWord, setShowAddWord] = useState<boolean>(false);
+  const [deckManagerOpen, setDeckManagerOpen] = useState<boolean>(false);
   const [newWord, setNewWord] = useState<string>('');
   const [newPos, setNewPos] = useState<VocabItem['pos']>('noun');
   const [newLevel, setNewLevel] = useState<Level>('intermediate');
+  const [newDeck, setNewDeck] = useState<string>(data.customDecks[0] ?? 'Personal Deck');
   const [newIpa, setNewIpa] = useState<string>('');
   const [newDef, setNewDef] = useState<string>('');
   const [newExample, setNewExample] = useState<string>('');
   const [addError, setAddError] = useState<string | null>(null);
 
-  // Flashcard state
+  // Flashcard & audio playback state
   const [cardIndex, setCardIndex] = useState<number>(0);
   const [cardFlipped, setCardFlipped] = useState<boolean>(false);
+  const [flashcardSlow, setFlashcardSlow] = useState<boolean>(false);
+  const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
 
   // Quiz state
   const [quizMode, setQuizMode] = useState<VocabQuizMode | 'mixed' | 'typing'>('mixed');
@@ -115,24 +144,25 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
   );
 
   const filteredWords = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return combinedVocab.filter((item) => {
       if (levelFilter !== 'all' && item.level !== levelFilter) return false;
       if (categoryFilter !== 'All' && item.category !== categoryFilter) return false;
 
-      const prog = data.vocabProgress[item.id];
-      const status: VocabStatus = prog?.status ?? 'new';
-      if (statusFilter === 'bookmarked' && !prog?.bookmarked) return false;
-      if (statusFilter === 'due' && !(prog?.nextReviewDate && prog.nextReviewDate <= today)) {
-        return false;
-      }
-      if (
-        statusFilter !== 'all' &&
-        statusFilter !== 'bookmarked' &&
-        statusFilter !== 'due' &&
-        status !== statusFilter
-      ) {
-        return false;
+      if (statusFilter !== 'all') {
+        const prog = data.vocabProgress[item.id];
+        const status: VocabStatus = prog?.status ?? 'new';
+        if (statusFilter === 'bookmarked' && !prog?.bookmarked) return false;
+        if (statusFilter === 'due' && !(prog?.nextReviewDate && prog.nextReviewDate <= today)) {
+          return false;
+        }
+        if (
+          statusFilter !== 'bookmarked' &&
+          statusFilter !== 'due' &&
+          status !== statusFilter
+        ) {
+          return false;
+        }
       }
 
       if (q) {
@@ -144,7 +174,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
       }
       return true;
     });
-  }, [combinedVocab, levelFilter, categoryFilter, statusFilter, searchQuery, data.vocabProgress, today]);
+  }, [combinedVocab, levelFilter, categoryFilter, statusFilter, deferredSearchQuery, data.vocabProgress, today]);
 
   const totalPages = Math.max(1, Math.ceil(filteredWords.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -154,6 +184,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
   }, [filteredWords, safePage]);
 
   const flashcardDeck = useMemo(() => {
+    if (subView !== 'flashcards') return [];
     const source = filteredWords.length > 0 ? filteredWords : combinedVocab;
     return [...source].sort((a, b) => {
       const rank = (id: string) => {
@@ -164,9 +195,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
       };
       return rank(a.id) - rank(b.id);
     });
-  }, [filteredWords, combinedVocab, data.vocabProgress, today]);
+  }, [subView, filteredWords, combinedVocab, data.vocabProgress, today]);
 
-  const activeCard: VocabItem | undefined = flashcardDeck[cardIndex % Math.max(1, flashcardDeck.length)];
+  const activeCard: VocabItem | undefined =
+    flashcardDeck.length > 0 ? flashcardDeck[cardIndex % flashcardDeck.length] : undefined;
 
   const handleCycleStatus = (wordId: string) => {
     const current = data.vocabProgress[wordId]?.status ?? 'new';
@@ -202,7 +234,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
       definition: newDef.trim(),
       example: newExample.trim() || `I practiced using "${newWord.trim()}" in a sentence today.`,
       level: newLevel,
-      category: 'Personal Deck',
+      category: newDeck || 'Personal Deck',
     };
     addCustomVocab(item);
     setNewWord('');
@@ -321,12 +353,12 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
   }, [subView, matchPairs.length]);
 
   useEffect(() => {
-    if (subView !== 'match' || matchPairs.length === 0 || matchCompleted) return;
+    if (!isActive || subView !== 'match' || matchPairs.length === 0 || matchCompleted) return;
     const id = window.setInterval(() => {
       setMatchSeconds((s) => s + 1);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [subView, matchPairs.length, matchCompleted]);
+  }, [isActive, subView, matchPairs.length, matchCompleted]);
 
   const handleSelectMatchDef = (defItem: VocabItem) => {
     if (!matchSelectedWordId || matchMatchedIds.includes(defItem.id)) return;
@@ -351,60 +383,67 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
   };
 
   // Keyboard shortcuts in Flashcards (Space, 1/2/3, A) and Vocab Quiz (1-4, Enter)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+  // Strictly active only when Vocabulary tab is visible and no modal/drawer is open
+  const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyHandlerRef.current = (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
 
-      if (subView === 'flashcards' && activeCard) {
-        if (e.key === ' ') {
-          e.preventDefault();
-          setCardFlipped((f) => !f);
-        } else if (e.key.toLowerCase() === 'a') {
-          e.preventDefault();
-          speakText(cardFlipped ? `${activeCard.word}. ${activeCard.example}` : activeCard.word, {
-            accent,
-            rate: 0.9,
-          });
-        } else if (e.key === '1') {
-          e.preventDefault();
-          handleRateCard('learning', false);
-        } else if (e.key === '2') {
-          e.preventDefault();
-          handleRateCard('learning', true);
-        } else if (e.key === '3') {
-          e.preventDefault();
-          handleRateCard('mastered', true);
-        }
-        return;
+    if (subView === 'flashcards' && activeCard) {
+      if (e.key === ' ') {
+        e.preventDefault();
+        setCardFlipped((f) => !f);
+      } else if (e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        speakText(cardFlipped ? `${activeCard.word}. ${activeCard.example}` : activeCard.word, {
+          accent,
+          rate: flashcardSlow ? 0.75 : 0.92,
+        });
+      } else if (e.key === '1') {
+        e.preventDefault();
+        handleRateCard('learning', false);
+      } else if (e.key === '2') {
+        e.preventDefault();
+        handleRateCard('learning', true);
+      } else if (e.key === '3') {
+        e.preventDefault();
+        handleRateCard('mastered', true);
       }
+      return;
+    }
 
-      if (subView === 'quiz' && quizQuestions && !quizFinished) {
-        const q = quizQuestions[quizIdx];
-        if (!q) return;
-        if (quizMode === 'typing') {
-          if (typedChecked && e.key === 'Enter') {
-            e.preventDefault();
-            handleNextQuizQuestion();
-          }
-          return;
-        }
-        if (selectedOption === null && ['1', '2', '3', '4'].includes(e.key)) {
-          const idx = Number(e.key) - 1;
-          if (idx < q.options.length) {
-            e.preventDefault();
-            handleAnswerQuiz(idx);
-          }
-        } else if (selectedOption !== null && e.key === 'Enter') {
+    if (subView === 'quiz' && quizQuestions && !quizFinished) {
+      const q = quizQuestions[quizIdx];
+      if (!q) return;
+      if (quizMode === 'typing') {
+        if (typedChecked && e.key === 'Enter') {
           e.preventDefault();
           handleNextQuizQuestion();
         }
+        return;
       }
-    };
+      if (selectedOption === null && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < q.options.length) {
+          e.preventDefault();
+          handleAnswerQuiz(idx);
+        }
+      } else if (selectedOption !== null && e.key === 'Enter') {
+        e.preventDefault();
+        handleNextQuizQuestion();
+      }
+    }
+  };
 
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  const shortcutsEnabled =
+    isActive && !modalOpen && !deckManagerOpen && (subView === 'flashcards' || subView === 'quiz');
+
+  useEffect(() => {
+    if (!shortcutsEnabled) return;
+    const listener = (e: KeyboardEvent) => keyHandlerRef.current(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, [shortcutsEnabled]);
 
   const levelCountsLabel = (lvl: Level | 'all') => {
     if (lvl === 'all') return `${t('common.all')} (${dynamicCounts.all})`;
@@ -436,6 +475,15 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             <span>{t('vocab.addWord')}</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setDeckManagerOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink hover:border-accent/60 transition-colors whitespace-nowrap min-h-[40px] surface-card"
+          >
+            <Layers className="w-3.5 h-3.5 text-accent" />
+            <span>{t('decks.openBtn')}</span>
+          </button>
+
           {/* Accent Switch */}
           <div className="inline-flex items-center p-1 rounded-full border border-rule bg-paper-2 surface-card">
             {(['en-US', 'en-GB'] as const).map((code) => (
@@ -454,7 +502,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             ))}
           </div>
 
-          {/* Sub-view Switcher */}
+          {/* Sub-view Switcher with animated shared layoutId pill */}
           <div className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 overflow-x-auto no-scrollbar max-w-full surface-card">
             {(
               [
@@ -463,35 +511,43 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 { id: 'quiz', label: t('vocab.subQuiz') },
                 { id: 'match', label: t('vocab.subMatch') },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setSubView(tab.id);
-                  setCardFlipped(false);
-                  if (tab.id === 'match') {
-                    startMatchRound();
-                  }
-                }}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[36px] ${
-                  subView === tab.id
-                    ? 'bg-accent text-accent-ink shadow-xs'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const active = subView === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setSubView(tab.id);
+                    setCardFlipped(false);
+                    if (tab.id === 'match') {
+                      startMatchRound();
+                    }
+                  }}
+                  className={`no-press relative px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[36px] ${
+                    active ? 'text-accent-ink font-bold' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="vocab-subview-pill"
+                      transition={TAB_SPRING}
+                      className="absolute inset-0 rounded-xl bg-accent shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Add Custom Word Local Form */}
-      {showAddWord && (
+      <CollapsePanel open={showAddWord}>
         <form
           onSubmit={handleAddCustomWord}
-          className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-6 space-y-4"
+          className="rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-base font-bold text-ink">{t('vocab.addPersonalTitle')}</h2>
@@ -551,13 +607,27 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               className="rounded-[10px] border border-rule bg-paper px-3 py-2 text-sm font-mono text-ink placeholder:text-muted min-h-[42px]"
             />
           </div>
-          <input
-            type="text"
-            value={newExample}
-            onChange={(e) => setNewExample(e.target.value)}
-            placeholder="Natural example sentence (optional)"
-            className="w-full rounded-[10px] border border-rule bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted min-h-[42px]"
-          />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="text"
+              value={newExample}
+              onChange={(e) => setNewExample(e.target.value)}
+              placeholder="Natural example sentence (optional)"
+              className="sm:col-span-2 rounded-[10px] border border-rule bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted min-h-[42px]"
+            />
+            <select
+              aria-label={t('decks.chooseDeck')}
+              value={newDeck}
+              onChange={(e) => setNewDeck(e.target.value)}
+              className="rounded-[10px] border border-rule bg-paper px-3 py-2 text-sm text-ink min-h-[42px]"
+            >
+              {data.customDecks.map((deck) => (
+                <option key={deck} value={deck}>
+                  {deck}
+                </option>
+              ))}
+            </select>
+          </div>
           {addError && <p className="text-xs font-semibold text-err">{addError}</p>}
           <div className="flex justify-end gap-2">
             <button
@@ -569,13 +639,13 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             </button>
             <button
               type="submit"
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
+              className="btn-meadow rounded-full px-5 py-2 text-xs font-bold min-h-[40px]"
             >
               {t('vocab.saveToBank')}
             </button>
           </div>
         </form>
-      )}
+      </CollapsePanel>
 
       {/* SRS Due Review Strip */}
       {stats.dueVocabCount > 0 && (
@@ -645,7 +715,16 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             className="rounded-[10px] border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink min-h-[40px]"
           >
             <option value="All">{t('vocab.allTopics')}</option>
-            {data.customVocab.length > 0 && <option value="Personal Deck">Personal Deck ({data.customVocab.length})</option>}
+            {data.customDecks.map((deck) => {
+              const count = data.customVocab.filter((w) => w.category === deck).length;
+              if (count === 0 && deck !== 'Personal Deck') return null;
+              if (count === 0 && data.customVocab.length === 0) return null;
+              return (
+                <option key={`deck-${deck}`} value={deck}>
+                  ★ {deck} ({count})
+                </option>
+              );
+            })}
             {VOCAB_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
@@ -698,6 +777,21 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               {filteredWords.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
               {Math.min(safePage * PAGE_SIZE, filteredWords.length)} / {filteredWords.length.toLocaleString()} {t('common.words')}
             </span>
+            {(levelFilter !== 'all' || categoryFilter !== 'All' || statusFilter !== 'all' || searchQuery.trim() !== '') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLevelFilter('all');
+                  setCategoryFilter('All');
+                  setStatusFilter('all');
+                  setSearchQuery('');
+                  setPage(1);
+                }}
+                className="font-semibold text-accent hover:underline underline-offset-4"
+              >
+                {t('vocab.resetFilters')}
+              </button>
+            )}
           </div>
 
           {paginatedWords.length === 0 ? (
@@ -728,13 +822,13 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 return (
                   <article
                     key={item.id}
-                    className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start hover:bg-paper/65 transition-colors"
+                    className="vocab-row p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start hover:bg-paper/65 transition-colors"
                   >
                     {/* Headword + IPA + Meta */}
                     <div className="lg:col-span-3 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-baseline gap-2.5 flex-wrap">
                         <h3 className="font-display text-xl font-bold text-ink leading-tight">{item.word}</h3>
-                        <span className="font-mono text-xs text-accent-soft-ink bg-paper px-2 py-0.5 rounded-full border border-rule">
+                        <span className="font-mono text-xs text-muted">
                           {item.ipa}
                         </span>
                       </div>
@@ -783,19 +877,35 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
 
                       <button
                         type="button"
-                        onClick={() => speakText(`${item.word}. ${item.example}`, { accent, rate: 0.92 })}
+                        onClick={() => {
+                          setSpeakingWordId(item.id);
+                          speakText(`${item.word}. ${item.example}`, {
+                            accent,
+                            rate: 0.92,
+                            onEnd: () => setSpeakingWordId((cur) => (cur === item.id ? null : cur)),
+                            onError: () => setSpeakingWordId((cur) => (cur === item.id ? null : cur)),
+                          });
+                        }}
                         aria-label={`Pronounce ${item.word} and example`}
                         title="Listen to word and example"
-                        className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border border-rule bg-paper text-ink-2 hover:text-accent hover:border-accent transition-colors"
+                        className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full border transition-colors ${
+                          speakingWordId === item.id
+                            ? 'border-accent bg-accent-soft text-accent'
+                            : 'border-rule bg-paper text-ink-2 hover:text-accent hover:border-accent'
+                        }`}
                       >
-                        <Volume2 className="w-4 h-4" />
+                        {speakingWordId === item.id ? (
+                          <AudioWaveBars active className="text-accent" />
+                        ) : (
+                          <Volume2 className="w-4 h-4" />
+                        )}
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleToggleBookmark(item.id)}
                         aria-label={bookmarked ? `Remove ${item.word} bookmark` : `Bookmark ${item.word}`}
-                        className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border transition-colors ${
+                        className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full border transition-colors ${
                           bookmarked
                             ? 'border-accent bg-accent-soft text-accent-soft-ink'
                             : 'border-rule bg-paper text-muted hover:text-ink hover:border-accent/50'
@@ -809,7 +919,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                           type="button"
                           onClick={() => removeCustomVocab(item.id)}
                           aria-label={`Delete custom word ${item.word}`}
-                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border border-rule bg-paper text-muted hover:text-err transition-colors"
+                          className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full border border-rule bg-paper text-muted hover:text-err transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -827,8 +937,11 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               <button
                 type="button"
                 disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink disabled:opacity-45 hover:border-ink/40 min-h-[40px]"
+                onClick={() => {
+                  setPage((p) => Math.max(1, p - 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink disabled:opacity-45 hover:border-accent/60 min-h-[42px] surface-card transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>{t('common.previous')}</span>
@@ -839,8 +952,11 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               <button
                 type="button"
                 disabled={safePage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink disabled:opacity-45 hover:border-ink/40 min-h-[40px]"
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages, p + 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink disabled:opacity-45 hover:border-accent/60 min-h-[42px] surface-card transition-colors"
               >
                 <span>{t('common.next')}</span>
                 <ChevronRight className="w-4 h-4" />
@@ -852,94 +968,62 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
 
       {/* MODE 2: FLASHCARDS */}
       {subView === 'flashcards' && activeCard && (
-        <div className="max-w-2xl mx-auto space-y-6">
-          <div className="flex items-center justify-between text-xs text-muted tabular-nums">
-            <span>
-              {(cardIndex % flashcardDeck.length) + 1} / {flashcardDeck.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setCardIndex(0);
-                setCardFlipped(false);
-              }}
-              className="inline-flex items-center gap-1 font-semibold text-ink hover:text-accent transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t('vocab.restartDeck')}</span>
-            </button>
-          </div>
-
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setCardFlipped((f) => !f)}
-            onKeyDown={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                setCardFlipped((f) => !f);
-              }
-            }}
-            className="no-press relative overflow-hidden surface-float rounded-[28px] border border-rule bg-paper-2 p-7 sm:p-11 min-h-[350px] flex flex-col justify-between cursor-pointer hover:border-accent/60 transition-colors"
-          >
-            {/* Top Theme Accent Ribbon */}
-            <div
-              aria-hidden="true"
-              className="theme-ribbon absolute inset-x-0 top-0 h-1.5"
-            />
-
-            <div className="flex items-center justify-between gap-4 pb-4 border-b border-rule-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-paper border border-rule font-mono text-[11px] font-semibold text-muted">
-                {levelLabel(activeCard.level)} · {activeCard.category} · {activeCard.pos}
+        <div className="max-w-2xl mx-auto space-y-5">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted tabular-nums">
+              <span className="font-mono font-semibold text-ink">
+                {(cardIndex % flashcardDeck.length) + 1} / {flashcardDeck.length}
               </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  speakText(cardFlipped ? `${activeCard.word}. ${activeCard.example}` : activeCard.word, {
-                    accent,
-                    rate: 0.9,
-                  });
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFlashcardSlow((v) => !v)}
+                  aria-pressed={flashcardSlow}
+                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-mono font-semibold transition-colors min-h-[32px] ${
+                    flashcardSlow
+                      ? 'border-accent bg-accent-soft text-accent-soft-ink'
+                      : 'border-rule bg-paper-2 text-muted hover:text-ink'
+                  }`}
+                >
+                  {flashcardSlow ? t('vocab.slowAudio') : t('vocab.normalAudio')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCardIndex(0);
+                    setCardFlipped(false);
+                  }}
+                  className="inline-flex items-center gap-1 font-semibold text-ink hover:text-accent transition-colors min-h-[32px] px-1"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{t('vocab.restartDeck')}</span>
+                </button>
+              </div>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
+              <div
+                style={{
+                  width: `${Math.min(100, Math.max(2, Math.round((((cardIndex % flashcardDeck.length) + 1) / Math.max(1, flashcardDeck.length)) * 100)))}%`,
                 }}
-                aria-label="Pronounce flashcard"
-                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper px-3.5 py-1.5 text-xs font-bold text-ink hover:border-accent min-h-[38px]"
-              >
-                <Volume2 className="w-3.5 h-3.5 text-accent" />
-                <span>{t('common.listen')}</span>
-              </button>
-            </div>
-
-            <div className="my-8 text-center space-y-3">
-              <h2 className="font-display text-4xl sm:text-5xl font-extrabold text-ink tracking-tight">
-                {activeCard.word}
-              </h2>
-              <p className="inline-flex items-center px-3 py-0.5 rounded-full bg-accent-soft text-accent-soft-ink font-mono text-sm">
-                {activeCard.ipa}
-              </p>
-
-              {cardFlipped ? (
-                <div className="pt-6 mt-6 border-t border-rule space-y-3 text-left max-w-lg mx-auto t-reveal">
-                  <p className="text-base text-ink leading-relaxed">
-                    {activeCard.definition}
-                  </p>
-                  <p className="text-[15px] text-ink-2 italic leading-relaxed pt-2.5 border-t border-rule-2">
-                    “{activeCard.example}”
-                  </p>
-                </div>
-              ) : (
-                <div className="pt-4 space-y-3">
-                  <div className="w-12 h-1 rounded-full bg-accent-soft mx-auto" aria-hidden="true" />
-                  <p className="text-xs text-muted">
-                    {t('vocab.tapToFlip')}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="text-center font-mono text-[11px] text-muted pt-3 border-t border-rule-2">
-              {t('vocab.flipCard')} (Space)
+                className="h-full rounded-full bg-accent transition-all duration-300"
+              />
             </div>
           </div>
+
+          <SwipeableFlashcard
+            card={activeCard}
+            nextCard={
+              flashcardDeck.length > 1
+                ? flashcardDeck[(cardIndex + 1) % flashcardDeck.length]
+                : undefined
+            }
+            flipped={cardFlipped}
+            onToggleFlip={() => setCardFlipped((f) => !f)}
+            onSwipeRight={() => handleRateCard('mastered', true)}
+            onSwipeLeft={() => handleRateCard('learning', false)}
+            accent={accent}
+            speechRate={flashcardSlow ? 0.75 : 0.92}
+          />
 
           <div className="grid grid-cols-3 gap-2.5">
             <button
@@ -964,6 +1048,10 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               {t('vocab.rateMastered')}
             </button>
           </div>
+
+          <p className="hidden md:block text-center font-mono text-[11px] text-muted">
+            {t('vocab.shortcutsHint')}
+          </p>
         </div>
       )}
 
@@ -971,7 +1059,8 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
       {subView === 'quiz' && (
         <div className="max-w-2xl mx-auto">
           {!quizQuestions ? (
-            <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
+            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
+              <div aria-hidden="true" className="theme-ribbon absolute inset-x-0 top-0 h-[3px]" />
               <div className="space-y-1.5">
                 <h2 className="text-xl font-bold text-ink">{t('vocab.quizConfigTitle')}</h2>
                 <p className="text-sm text-ink-2 leading-relaxed">
@@ -1048,15 +1137,21 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
               <button
                 type="button"
                 onClick={() => handleStartQuiz(false)}
-                className="w-full rounded-[10px] border border-ink bg-ink py-3 px-6 text-sm font-semibold text-paper hover:opacity-90 transition-opacity min-h-[48px]"
+                className="btn-meadow w-full rounded-full py-3 px-6 text-sm font-bold min-h-[48px]"
               >
                 {t('vocab.startNQuiz', { count: quizCount })}
               </button>
             </div>
           ) : quizFinished ? (
-            <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-8 text-center space-y-5">
-              <p className="text-xs font-semibold text-muted">{t('vocab.quizComplete')}</p>
-              <h2 className="font-display text-5xl font-bold text-ink tabular-nums">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+              className="relative overflow-hidden rounded-[26px] border border-rule bg-paper-2 surface-card p-8 text-center space-y-5"
+            >
+              <CelebrationBurst active />
+              <p className="relative z-10 text-xs font-semibold text-muted">{t('vocab.quizComplete')}</p>
+              <h2 className="relative z-10 font-display text-5xl font-bold text-ink tabular-nums">
                 {Math.round((quizScore / quizQuestions.length) * 100)}%
               </h2>
               <p className="text-sm text-ink-2 tabular-nums max-w-md mx-auto">
@@ -1078,7 +1173,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                   {t('vocab.changeSettings')}
                 </button>
               </div>
-            </div>
+            </motion.div>
           ) : (
             (() => {
               const q = quizQuestions[quizIdx];
@@ -1091,7 +1186,8 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                 .join(' ');
 
               return (
-                <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
+                <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
+                  <div aria-hidden="true" className="theme-ribbon absolute inset-x-0 top-0 h-[3px]" />
                   <div className="flex items-center justify-between gap-4 text-xs text-muted tabular-nums">
                     <span>
                       {t('placement.questionOf', { cur: quizIdx + 1, total: quizQuestions.length })} · {levelLabel(q.wordItem.level)}
@@ -1288,7 +1384,7 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                       <button
                         type="button"
                         onClick={handleNextQuizQuestion}
-                        className="w-full rounded-[10px] border border-ink bg-ink py-2.5 text-sm font-semibold text-paper hover:opacity-90 transition-opacity min-h-[44px]"
+                        className="btn-meadow w-full rounded-full py-3 text-sm font-bold min-h-[46px]"
                       >
                         {quizIdx + 1 >= quizQuestions.length ? 'See Results' : 'Next Question'}
                       </button>
@@ -1303,7 +1399,8 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
       {/* MODE 4: MATCH SPRINT (6-PAIR FAST ACTIVE RECALL) */}
       {subView === 'match' && (
         <div className="max-w-4xl mx-auto space-y-5">
-          <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-7 space-y-6">
+          <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-7 space-y-6">
+            <div aria-hidden="true" className="theme-ribbon absolute inset-x-0 top-0 h-[3px]" />
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rule">
               <div>
                 <p className="font-mono text-xs text-muted tabular-nums">
@@ -1332,25 +1429,31 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
             </div>
 
             {matchCompleted ? (
-              <div className="rounded-xl border border-rule bg-paper p-7 text-center space-y-4">
-                <p className="font-mono text-xs uppercase tracking-wider text-accent">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={SNAPPY_SPRING}
+                className="relative overflow-hidden rounded-2xl border border-rule bg-paper p-7 text-center space-y-4"
+              >
+                <CelebrationBurst active />
+                <p className="relative z-10 font-mono text-xs uppercase tracking-wider text-accent">
                   {t('vocab.sprintCleared')}
                 </p>
-                <p className="font-display text-5xl font-semibold text-ink tabular-nums">
+                <p className="relative z-10 font-display text-5xl font-semibold text-ink tabular-nums">
                   {String(Math.floor(matchSeconds / 60)).padStart(2, '0')}:
                   {String(matchSeconds % 60).padStart(2, '0')}
                 </p>
-                <p className="text-sm text-ink-2 tabular-nums">
+                <p className="relative z-10 text-sm text-ink-2 tabular-nums">
                   +{matchPairs.length * 5} XP
                 </p>
                 <button
                   type="button"
                   onClick={startMatchRound}
-                  className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                  className="relative z-10 btn-meadow rounded-full px-6 py-2.5 text-sm font-bold min-h-[44px]"
                 >
                   {t('vocab.nextMatchRound')}
                 </button>
-              </div>
+              </motion.div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Left Column: Headwords */}
@@ -1365,14 +1468,14 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                     return (
                       <div
                         key={`mw-${item.id}`}
-                        className={`flex items-center justify-between gap-2 rounded-[10px] border px-3.5 py-2.5 transition-colors min-h-[56px] ${
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition-all min-h-[56px] ${
                           matched
-                            ? 'border-accent/30 bg-accent-soft/45 opacity-55'
+                            ? 'border-accent/30 bg-accent-soft/45 opacity-55 scale-[0.98]'
                             : wrong
-                              ? 'border-err bg-err-soft text-err-ink'
+                              ? 'border-err bg-err-soft text-err-ink animate-shake-gentle'
                               : selected
-                                ? 'border-ink bg-ink text-paper'
-                                : 'border-rule bg-paper text-ink hover:border-ink/50'
+                                ? 'border-accent bg-accent text-accent-ink shadow-sm scale-[1.01]'
+                                : 'border-rule bg-paper text-ink hover:border-accent/60'
                         }`}
                       >
                         <button
@@ -1426,11 +1529,11 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
                         type="button"
                         disabled={matched || !matchSelectedWordId}
                         onClick={() => handleSelectMatchDef(item)}
-                        className={`w-full rounded-[10px] border px-4 py-3 text-left text-xs sm:text-sm leading-relaxed transition-colors min-h-[56px] flex items-center justify-between gap-2 ${
+                        className={`w-full rounded-xl border px-4 py-3 text-left text-xs sm:text-sm leading-relaxed transition-all min-h-[56px] flex items-center justify-between gap-2 ${
                           matched
-                            ? 'border-accent/30 bg-accent-soft/45 text-muted opacity-55'
+                            ? 'border-accent/30 bg-accent-soft/45 text-muted opacity-55 scale-[0.98]'
                             : wrong
-                              ? 'border-err bg-err-soft text-err-ink'
+                              ? 'border-err bg-err-soft text-err-ink animate-shake-gentle'
                               : matchSelectedWordId
                                 ? 'border-rule bg-paper text-ink hover:border-accent hover:bg-accent-soft/25 cursor-pointer'
                                 : 'border-rule bg-paper text-ink-2 opacity-80'
@@ -1447,6 +1550,20 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({ store, initialLe
           </div>
         </div>
       )}
+
+      <DeckManagerModal
+        open={deckManagerOpen}
+        onClose={() => setDeckManagerOpen(false)}
+        store={store}
+        onSelectDeckToStudy={(deckName) => {
+          setCategoryFilter(deckName);
+          setLevelFilter('all');
+          setStatusFilter('all');
+          setPage(1);
+          setCardIndex(0);
+          setCardFlipped(false);
+        }}
+      />
     </div>
   );
 };

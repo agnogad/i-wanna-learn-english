@@ -25,6 +25,17 @@ import { CURATED_SHADOWING, extractYouTubeId } from '../data/shadowing';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  AudioWaveBars,
+  CollapsePanel,
+  EASE_OUT_EXPO,
+  SNAPPY_SPRING,
+  TAB_SPRING,
+} from './MotionPrimitives';
+import { InteractiveText } from './InteractiveText';
+import { WordLookupModal, type ActiveWordLookup } from './WordLookupModal';
+import { evaluatePronunciation } from '../utils/pronunciationCoach';
 
 interface BrowserSpeechRecognitionEvent {
   results: ArrayLike<{
@@ -42,10 +53,6 @@ interface BrowserSpeechRecognition {
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
-}
-
-function normalizeSpokenToken(word: string): string {
-  return word.toLowerCase().replace(/[^a-z0-9']/g, '');
 }
 
 interface ShadowingViewProps {
@@ -99,14 +106,18 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
   const [peekedLines, setPeekedLines] = useState<Record<string, boolean>>({});
   const [activeLineIdx, setActiveLineIdx] = useState<number>(0);
   const [isPlayingAll, setIsPlayingAll] = useState<boolean>(false);
+  const [speakingLineId, setSpeakingLineId] = useState<string | null>(null);
   const [practicedLines, setPracticedLines] = useState<Record<string, boolean>>({});
   const [sessionToast, setSessionToast] = useState<string | null>(null);
+  const [lookupWord, setLookupWord] = useState<ActiveWordLookup | null>(null);
 
-  // Live Speech-to-Text Pronunciation Check state
+  // Live Speech-to-Text Pronunciation & Fluency Coach state
   const [isListeningCheck, setIsListeningCheck] = useState<boolean>(false);
   const [spokenTranscript, setSpokenTranscript] = useState<string>('');
+  const [speechElapsedMs, setSpeechElapsedMs] = useState<number | undefined>(undefined);
   const [speechCheckError, setSpeechCheckError] = useState<string | null>(null);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const speechStartTimeRef = useRef<number | null>(null);
 
   // Local browser voice recorder state
   const [isRecording, setIsRecording] = useState<boolean>(false);
@@ -166,9 +177,13 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
     );
   }, [allSessions, filteredSessions, selectedId]);
 
+  const loopActiveLineRef = useRef<boolean>(loopActiveLine);
+  loopActiveLineRef.current = loopActiveLine;
+
   const stopAutoPlay = () => {
     playSequenceRef.current = false;
     setIsPlayingAll(false);
+    setSpeakingLineId(null);
     if (gapTimerRef.current !== null) {
       window.clearTimeout(gapTimerRef.current);
       gapTimerRef.current = null;
@@ -176,14 +191,35 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
     stopSpeaking();
   };
 
+  // Revoke previous blob URL only when recordedUrl changes or unmounts
   useEffect(() => {
     return () => {
-      stopAutoPlay();
       if (recordedUrl) {
         URL.revokeObjectURL(recordedUrl);
       }
     };
   }, [recordedUrl]);
+
+  // Clean up speech, recognition, timers, and open microphone tracks on unmount
+  useEffect(() => {
+    return () => {
+      stopAutoPlay();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      const recorder = mediaRecorderRef.current;
+      if (recorder && recorder.state !== 'inactive') {
+        try {
+          recorder.stop();
+        } catch {
+          // ignore
+        }
+      }
+      recorder?.stream?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOnline) {
@@ -199,22 +235,24 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
     }
 
     setActiveLineIdx(idx);
+    setSpeakingLineId(line.id);
     setPracticedLines((prev) => ({ ...prev, [line.id]: true }));
 
     speakText(line.text, {
       rate: speed,
       accent,
       onEnd: () => {
+        setSpeakingLineId((cur) => (cur === line.id ? null : cur));
         if (!playSequenceRef.current && !autoContinue) {
-          if (loopActiveLine) {
+          if (loopActiveLineRef.current) {
             gapTimerRef.current = window.setTimeout(() => {
-              if (loopActiveLine) speakSingleLine(idx, false);
+              if (loopActiveLineRef.current) speakSingleLine(idx, false);
             }, pauseGapSec * 1000);
           }
           return;
         }
         if (playSequenceRef.current) {
-          const nextIdx = loopActiveLine ? idx : idx + 1;
+          const nextIdx = loopActiveLineRef.current ? idx : idx + 1;
           if (nextIdx >= activeSession.transcript.length) {
             stopAutoPlay();
             return;
@@ -299,6 +337,8 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
 
     stopAutoPlay();
     setSpokenTranscript('');
+    setSpeechElapsedMs(undefined);
+    speechStartTimeRef.current = null;
 
     try {
       const rec = new RecognitionCtor();
@@ -308,6 +348,9 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
 
       let latestText = '';
       rec.onresult = (event) => {
+        if (speechStartTimeRef.current === null) {
+          speechStartTimeRef.current = Date.now();
+        }
         const parts: string[] = [];
         for (let i = 0; i < event.results.length; i++) {
           parts.push(event.results[i][0].transcript);
@@ -327,15 +370,15 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
 
       rec.onend = () => {
         setIsListeningCheck(false);
+        const elapsed =
+          speechStartTimeRef.current !== null ? Date.now() - speechStartTimeRef.current : undefined;
+        setSpeechElapsedMs(elapsed);
         const line = activeSession.transcript[activeLineIdx];
         if (line && latestText) {
-          const expectedTokens = line.text.split(/\s+/).map(normalizeSpokenToken).filter(Boolean);
-          const spokenSet = new Set(latestText.split(/\s+/).map(normalizeSpokenToken).filter(Boolean));
-          const hits = expectedTokens.filter((t) => spokenSet.has(t)).length;
-          const pct = expectedTokens.length > 0 ? Math.round((hits / expectedTokens.length) * 100) : 0;
-          if (pct >= 75) {
+          const report = evaluatePronunciation(line.text, latestText, elapsed);
+          if (report.score >= 75) {
             setPracticedLines((prev) => ({ ...prev, [line.id]: true }));
-            logActivity({ xp: 6, minutes: 0.4, shadowingLines: 1 });
+            logActivity({ xp: 8, minutes: 0.5, shadowingLines: 1 });
           }
         }
       };
@@ -352,32 +395,37 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
   // Clear spoken check when changing line or session
   useEffect(() => {
     setSpokenTranscript('');
+    setSpeechElapsedMs(undefined);
     setSpeechCheckError(null);
   }, [activeLineIdx, selectedId]);
 
   // Keyboard shortcuts: R = replay active line, ArrowUp / ArrowDown = step transcript
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+  const shadowKeyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  shadowKeyHandlerRef.current = (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
 
-      if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey) {
-        e.preventDefault();
-        stopAutoPlay();
-        speakSingleLine(activeLineIdx, false);
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        stopAutoPlay();
-        setActiveLineIdx((i) => Math.min(activeSession.transcript.length - 1, i + 1));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        stopAutoPlay();
-        setActiveLineIdx((i) => Math.max(0, i - 1));
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
+    if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      stopAutoPlay();
+      speakSingleLine(activeLineIdx, false);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      stopAutoPlay();
+      setActiveLineIdx((i) => Math.min(activeSession.transcript.length - 1, i + 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      stopAutoPlay();
+      setActiveLineIdx((i) => Math.max(0, i - 1));
+    }
+  };
+
+  useEffect(() => {
+    if (lookupWord) return;
+    const listener = (e: KeyboardEvent) => shadowKeyHandlerRef.current(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, [lookupWord]);
 
   const handleCompleteSession = () => {
     const practicedCount = Math.max(
@@ -444,26 +492,20 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
 
   const isCompleted = data.completedShadowing.includes(activeSession.id);
   const currentLine = activeSession.transcript[activeLineIdx];
+  const practicedInSessionCount = activeSession.transcript.filter(
+    (line) => practicedLines[line.id]
+  ).length;
+  const practicedSessionPct =
+    activeSession.transcript.length > 0
+      ? Math.round((practicedInSessionCount / activeSession.transcript.length) * 100)
+      : 0;
   const currentLineHidden =
     hideTranscript && currentLine && !peekedLines[currentLine.id];
 
-  const spokenLineDiff = useMemo(() => {
+  const pronunciationReport = useMemo(() => {
     if (!spokenTranscript.trim() || !currentLine) return null;
-    const expectedWords = currentLine.text.split(/\s+/);
-    const spokenSet = new Set(
-      spokenTranscript
-        .split(/\s+/)
-        .map(normalizeSpokenToken)
-        .filter(Boolean)
-    );
-    const items = expectedWords.map((word) => ({
-      word,
-      matched: spokenSet.has(normalizeSpokenToken(word)),
-    }));
-    const matchedCount = items.filter((item) => item.matched).length;
-    const accuracy = Math.round((matchedCount / Math.max(1, items.length)) * 100);
-    return { items, accuracy };
-  }, [spokenTranscript, currentLine]);
+    return evaluatePronunciation(currentLine.text, spokenTranscript, speechElapsedMs);
+  }, [spokenTranscript, currentLine, speechElapsedMs]);
 
   const savedPhraseSet = useMemo(
     () => new Set(data.customVocab.map((w) => w.word.toLowerCase())),
@@ -510,10 +552,10 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
       </div>
 
       {/* Add Custom YouTube Video Form */}
-      {showAddForm && (
+      <CollapsePanel open={showAddForm}>
         <form
           onSubmit={handleAddCustomVideo}
-          className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 space-y-4"
+          className="rounded-[22px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-6 space-y-4"
         >
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-base font-bold text-ink">
@@ -607,7 +649,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
             </button>
           </div>
         </form>
-      )}
+      </CollapsePanel>
 
       {/* Level Filter Strip + Search + Talk Catalogue */}
       <div className="space-y-4">
@@ -656,8 +698,11 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
               const active = session.id === activeSession.id;
               const done = data.completedShadowing.includes(session.id);
               return (
-                <div
+                <motion.div
                   key={session.id}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={SNAPPY_SPRING}
                   onClick={() => {
                     stopAutoPlay();
                     setSelectedId(session.id);
@@ -675,10 +720,10 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                       setPeekedLines({});
                     }
                   }}
-                  className={`rounded-xl border p-4 text-left cursor-pointer transition-colors ${
+                  className={`rounded-2xl border p-4 text-left cursor-pointer transition-colors surface-card ${
                     active
-                      ? 'border-accent bg-accent-soft/60'
-                      : 'border-rule bg-paper-2 hover:border-ink/40'
+                      ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                      : 'border-rule bg-paper-2 hover:border-accent/45'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs text-muted">
@@ -708,7 +753,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   <p className="mt-0.5 text-xs text-muted truncate">
                     {session.speaker} · {session.topic}
                   </p>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -719,27 +764,41 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Stage: YouTube Player / Offline Audio Player + Voice Recorder */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="rounded-xl border border-rule bg-paper-2 overflow-hidden">
+          <div className="rounded-[22px] border border-rule bg-paper-2 surface-card overflow-hidden">
             {/* Player Mode Header */}
             <div className="px-4 sm:px-5 py-3.5 border-b border-rule flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center p-1 rounded-[10px] border border-rule bg-paper">
+              <div className="inline-flex items-center p-1 rounded-xl border border-rule bg-paper">
                 <button
                   type="button"
                   onClick={() => setPlayerMode('youtube')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-[7px] transition-colors ${
-                    playerMode === 'youtube' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+                  className={`no-press relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+                    playerMode === 'youtube' ? 'text-paper font-bold' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  {t('shadow.modeYoutube')}
+                  {playerMode === 'youtube' && (
+                    <motion.span
+                      layoutId="shadow-mode-pill"
+                      transition={TAB_SPRING}
+                      className="absolute inset-0 rounded-lg bg-ink shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{t('shadow.modeYoutube')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPlayerMode('offline')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-[7px] transition-colors ${
-                    playerMode === 'offline' ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
+                  className={`no-press relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+                    playerMode === 'offline' ? 'text-paper font-bold' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  {t('shadow.modeOffline')}
+                  {playerMode === 'offline' && (
+                    <motion.span
+                      layoutId="shadow-mode-pill"
+                      transition={TAB_SPRING}
+                      className="absolute inset-0 rounded-lg bg-ink shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{t('shadow.modeOffline')}</span>
                 </button>
               </div>
 
@@ -755,8 +814,16 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
             </div>
 
             {/* Stage Body */}
+            <AnimatePresence mode="wait" initial={false}>
             {playerMode === 'youtube' ? (
-              isOnline ? (
+              <motion.div
+                key="stage-youtube"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+              {isOnline ? (
                 <div className="aspect-video w-full bg-ink">
                   <iframe
                     key={activeSession.youtubeId}
@@ -781,32 +848,70 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     Switch to Offline Voice Studio
                   </button>
                 </div>
-              )
+              )}
+              </motion.div>
             ) : (
-              <div className="p-6 space-y-5 bg-paper">
+              <motion.div
+                key="stage-offline"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="p-6 space-y-5 bg-paper"
+              >
                 <div className="space-y-1.5">
-                  <p className="font-mono text-xs font-medium text-accent tabular-nums">
-                    Offline Voice Synthesis · Line {activeLineIdx + 1} of {activeSession.transcript.length}
-                  </p>
-                  <p
-                    className={`font-display text-xl sm:text-2xl font-medium text-ink leading-relaxed transition-all ${
-                      currentLineHidden ? 'blur-sm select-none opacity-65' : ''
-                    }`}
-                  >
-                    “{currentLine?.text}”
-                  </p>
-                  {currentLine?.focus && !currentLineHidden && (
-                    <p className="text-xs text-muted pt-1">
-                      Focus: {currentLine.focus}
+                  <div className="flex items-center gap-2">
+                    <p className="font-mono text-xs font-medium text-accent tabular-nums">
+                      Offline Voice Synthesis · Line {activeLineIdx + 1} of {activeSession.transcript.length}
                     </p>
-                  )}
+                    {isPlayingAll && <AudioWaveBars active className="text-accent" />}
+                  </div>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={currentLine?.id ?? activeLineIdx}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                    >
+                      <p
+                        className={`font-display text-xl sm:text-2xl font-medium text-ink leading-relaxed transition-all ${
+                          currentLineHidden ? 'blur-sm select-none opacity-65' : ''
+                        }`}
+                      >
+                        “
+                        {currentLine?.text && !currentLineHidden ? (
+                          <InteractiveText
+                            text={currentLine.text}
+                            customVocab={data.customVocab}
+                            onSelectWord={(word, contextSentence) =>
+                              setLookupWord({
+                                word,
+                                contextSentence,
+                                level: activeSession.level,
+                                accent,
+                              })
+                            }
+                          />
+                        ) : (
+                          currentLine?.text
+                        )}
+                        ”
+                      </p>
+                      {currentLine?.focus && !currentLineHidden && (
+                        <p className="text-xs text-muted pt-1">
+                          Focus: {currentLine.focus}
+                        </p>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleTogglePlayAll}
-                    className="inline-flex items-center gap-2 rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                    className="btn-meadow inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold min-h-[44px]"
                   >
                     {isPlayingAll ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                     <span>{isPlayingAll ? t('shadow.stopAll') : t('shadow.playAll')}</span>
@@ -834,8 +939,9 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     <span>{loopActiveLine ? t('shadow.loopingLine') : t('shadow.loopLine')}</span>
                   </button>
                 </div>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
 
             {/* Speech Speed, Accent & Gap Controls */}
             <div className="p-5 border-t border-rule space-y-4">
@@ -904,7 +1010,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
           </div>
 
           {/* Local Self-Recorder Comparison Card */}
-          <div className="rounded-xl border border-rule bg-paper-2 p-5 space-y-3.5">
+          <div className="rounded-[22px] border border-rule bg-paper-2 surface-card p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-ink">{t('shadow.compareVoiceTitle')}</h2>
@@ -928,6 +1034,7 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   onClick={handleStopRecording}
                   className="inline-flex items-center gap-2 rounded-[10px] border border-err bg-err px-3.5 py-2 text-xs font-semibold text-accent-ink hover:opacity-90 shrink-0 min-h-[42px] tabular-nums"
                 >
+                  <AudioWaveBars active className="text-accent-ink" />
                   <Square className="w-3.5 h-3.5 fill-current" />
                   <span>{t('common.stop')} ({formatTimer(recordingSec)})</span>
                 </button>
@@ -967,7 +1074,11 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                       : 'border-rule bg-paper text-ink hover:border-ink/40'
                   }`}
                 >
-                  <Mic className="w-3.5 h-3.5" />
+                  {isListeningCheck ? (
+                    <AudioWaveBars active className="text-accent" />
+                  ) : (
+                    <Mic className="w-3.5 h-3.5" />
+                  )}
                   <span>{isListeningCheck ? t('shadow.listeningStop') : t('shadow.speakAndCheck')}</span>
                 </button>
               </div>
@@ -976,35 +1087,101 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                 <p className="text-xs text-err leading-relaxed">{speechCheckError}</p>
               )}
 
-              {spokenLineDiff && (
-                <div className="rounded-[10px] border border-rule bg-paper p-3.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span
-                      className={`font-semibold tabular-nums ${
-                        spokenLineDiff.accuracy >= 75 ? 'text-ok' : 'text-warn'
-                      }`}
-                    >
-                      Word Match: {spokenLineDiff.accuracy}%
-                      {spokenLineDiff.accuracy >= 75 ? ' (+6 XP)' : ''}
-                    </span>
-                    <span className="text-[11px] text-muted truncate max-w-[220px]">
-                      Heard: “{spokenTranscript}”
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed flex flex-wrap gap-1">
-                    {spokenLineDiff.items.map((item, idx) => (
+              {pronunciationReport && (
+                <div className="rounded-2xl border border-rule bg-paper p-4 space-y-3">
+                  {/* Scorecard Header: Overall Score + WPM Fluency Pace */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <span
-                        key={`sp-${idx}`}
-                        className={
-                          item.matched
-                            ? 'text-ok font-semibold'
-                            : 'text-err underline decoration-dotted underline-offset-4'
-                        }
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold tabular-nums ${
+                          pronunciationReport.score >= 75
+                            ? 'bg-ok-soft text-ok-ink'
+                            : pronunciationReport.score >= 50
+                              ? 'bg-warn-soft text-warn'
+                              : 'bg-err-soft text-err-ink'
+                        }`}
                       >
-                        {item.word}
+                        {t('coach.score')}: {pronunciationReport.score}%
+                        {pronunciationReport.score >= 75 ? ' (+8 XP)' : ''}
                       </span>
-                    ))}
-                  </p>
+
+                      {pronunciationReport.wpm !== null && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rule bg-paper-2 px-2.5 py-1 text-[11px] font-mono font-semibold text-ink tabular-nums">
+                          {pronunciationReport.wpm} WPM ·{' '}
+                          {pronunciationReport.paceTier === 'slow'
+                            ? t('coach.paceSlow')
+                            : pronunciationReport.paceTier === 'fast'
+                              ? t('coach.paceFast')
+                              : t('coach.paceNatural')}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums">
+                      <span className="text-ok font-semibold">
+                        {t('coach.exact')}: {pronunciationReport.exactCount}
+                      </span>
+                      {pronunciationReport.closeCount > 0 && (
+                        <span className="text-warn font-semibold">
+                          {t('coach.close')}: {pronunciationReport.closeCount}
+                        </span>
+                      )}
+                      {pronunciationReport.missedCount > 0 && (
+                        <span className="text-err font-semibold">
+                          {t('coach.missed')}: {pronunciationReport.missedCount}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Interactive Word-by-Word Pronunciation Chips */}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {pronunciationReport.words.map((item, idx) => {
+                      const chipCls =
+                        item.grade === 'exact'
+                          ? 'bg-ok-soft/80 text-ok-ink border-ok/30'
+                          : item.grade === 'close'
+                            ? 'bg-warn-soft text-warn border-warn/40'
+                            : 'bg-err-soft text-err-ink border-err/40';
+                      return (
+                        <button
+                          key={`sp-${idx}`}
+                          type="button"
+                          onClick={() => speakText(item.original, { accent, rate: 0.76 })}
+                          title={
+                            item.heardAs && item.grade === 'close'
+                              ? `Heard: ${item.heardAs}`
+                              : t('coach.tapWordTip')
+                          }
+                          className={`rounded-lg border px-2 py-0.5 text-sm font-semibold transition-transform active:scale-95 ${chipCls}`}
+                        >
+                          {item.original}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Heard transcript + Slow Drill Missed Words CTA */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-rule-2">
+                    <p className="text-[11px] text-muted truncate max-w-[260px]">
+                      {t('coach.tapWordTip')}
+                    </p>
+                    {pronunciationReport.missedWords.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          speakText(pronunciationReport.missedWords.join('. '), {
+                            accent,
+                            rate: 0.72,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-accent-soft text-accent-soft-ink px-3 py-1.5 text-xs font-bold hover:opacity-90 min-h-[34px]"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>{t('coach.drillMissed')}</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -1013,12 +1190,12 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
 
         {/* Right Deck: Ruled Interactive Transcript & Key Phrases */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-ink">
-              <div>
-                <h2 className="text-lg font-bold text-ink">{activeSession.title}</h2>
+          <div className="rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-rule">
+              <div className="min-w-0">
+                <h2 className="font-display text-lg font-bold text-ink">{activeSession.title}</h2>
                 <p className="text-xs text-muted mt-1">
-                  {t('shadow.tapLineHint')}
+                  {t('shadow.tapLineHint')} · <span className="text-accent font-semibold">{t('dict.tapAnyWord')}</span>
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1029,10 +1206,10 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     setPeekedLines({});
                   }}
                   aria-pressed={hideTranscript}
-                  className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 min-h-[40px] transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 min-h-[40px] transition-colors ${
                     hideTranscript
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                      : 'border-rule bg-paper text-ink hover:border-ink/40'
+                      : 'border-rule bg-paper text-ink hover:border-accent/60'
                   }`}
                 >
                   {hideTranscript ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -1041,10 +1218,10 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                 <button
                   type="button"
                   onClick={handleCompleteSession}
-                  className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 min-h-[40px] transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 min-h-[40px] transition-colors ${
                     isCompleted
-                      ? 'bg-accent-soft text-accent-soft-ink'
-                      : 'border border-ink bg-ink text-paper hover:opacity-90'
+                      ? 'bg-accent-soft text-accent-soft-ink border border-accent/30'
+                      : 'btn-meadow'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
@@ -1053,11 +1230,38 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
               </div>
             </div>
 
-            {sessionToast && (
-              <p className="text-xs font-semibold text-accent-soft-ink bg-accent-soft rounded-[10px] px-3 py-2">
-                {sessionToast}
-              </p>
-            )}
+            {/* Session Practice Progress Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-mono text-muted tabular-nums">
+                <span>
+                  {t('shadow.linesPracticed', {
+                    done: practicedInSessionCount,
+                    total: activeSession.transcript.length,
+                  })}
+                </span>
+                <span className="font-semibold text-accent">{practicedSessionPct}%</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
+                <div
+                  style={{ width: `${practicedSessionPct}%` }}
+                  className="h-full rounded-full bg-accent transition-all duration-300"
+                />
+              </div>
+            </div>
+
+            <AnimatePresence>
+              {sessionToast && (
+                <motion.p
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                  className="text-xs font-semibold text-accent-soft-ink bg-accent-soft rounded-xl px-3.5 py-2.5"
+                >
+                  {sessionToast}
+                </motion.p>
+              )}
+            </AnimatePresence>
 
             <div className="divide-y divide-rule">
               {activeSession.transcript.map((line, idx) => {
@@ -1072,13 +1276,21 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <button
-                        type="button"
+                      <div
+                        role="button"
+                        tabIndex={0}
                         onClick={() => {
                           stopAutoPlay();
                           speakSingleLine(idx, false);
                         }}
-                        className="flex-1 text-left space-y-1 min-w-0"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            stopAutoPlay();
+                            speakSingleLine(idx, false);
+                          }
+                        }}
+                        className="flex-1 text-left space-y-1 min-w-0 cursor-pointer"
                       >
                         <div className="flex items-center gap-2 text-[11px] font-mono text-muted tabular-nums">
                           <span>{String(idx + 1).padStart(2, '0')}</span>
@@ -1095,16 +1307,31 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                             masked ? 'blur-[5px] select-none opacity-65' : ''
                           }`}
                         >
-                          {line.text}
+                          {masked ? (
+                            line.text
+                          ) : (
+                            <InteractiveText
+                              text={line.text}
+                              customVocab={data.customVocab}
+                              onSelectWord={(word, contextSentence) =>
+                                setLookupWord({
+                                  word,
+                                  contextSentence,
+                                  level: activeSession.level,
+                                  accent,
+                                })
+                              }
+                            />
+                          )}
                         </p>
                         {line.focus && !masked && (
                           <p className="text-xs text-muted">
                             Pronunciation focus: {line.focus}
                           </p>
                         )}
-                      </button>
+                      </div>
 
-                      <div className="flex items-center gap-1 shrink-0 mt-1">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {hideTranscript && (
                           <button
                             type="button"
@@ -1115,9 +1342,9 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                               }))
                             }
                             aria-label={masked ? 'Peek line text' : 'Hide line text'}
-                            className="p-1.5 rounded-md text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full border border-rule bg-paper text-muted hover:text-ink hover:border-accent/50 transition-colors"
                           >
-                            {masked ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                            {masked ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                           </button>
                         )}
                         <button
@@ -1127,9 +1354,19 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                             speakSingleLine(idx, false);
                           }}
                           aria-label={`Speak line ${idx + 1}`}
-                          className="p-1.5 rounded-md hover:bg-paper-2 transition-colors"
+                          className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full border transition-colors ${
+                            speakingLineId === line.id
+                              ? 'border-accent bg-accent-soft text-accent'
+                              : isSelected
+                                ? 'border-accent/50 bg-paper text-accent'
+                                : 'border-rule bg-paper text-muted hover:text-accent hover:border-accent/50'
+                          }`}
                         >
-                          <Volume2 className={`w-4 h-4 ${isSelected ? 'text-accent' : 'text-muted'}`} />
+                          {speakingLineId === line.id ? (
+                            <AudioWaveBars active className="text-accent" />
+                          ) : (
+                            <Volume2 className="w-4 h-4" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -1194,6 +1431,12 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
           )}
         </div>
       </div>
+
+      <WordLookupModal
+        active={lookupWord}
+        onClose={() => setLookupWord(null)}
+        store={store}
+      />
     </div>
   );
 };

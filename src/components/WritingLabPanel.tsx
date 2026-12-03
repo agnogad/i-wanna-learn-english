@@ -13,6 +13,15 @@ import type { Level } from '../types';
 import { WRITING_PROMPTS } from '../data/writingPrompts';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  AnimatedNumber,
+  AnimatedProgressFill,
+  CollapsePanel,
+  EASE_OUT_EXPO,
+  NATIVE_SHEET_EASE,
+  SNAPPY_SPRING,
+} from './MotionPrimitives';
 
 interface WritingLabPanelProps {
   store: AppStore;
@@ -199,18 +208,21 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
           const active = prompt.id === activePrompt.id;
           const draft = data.writingDrafts[prompt.id];
           return (
-            <button
+            <motion.button
               key={prompt.id}
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={SNAPPY_SPRING}
               onClick={() => {
                 setSelectedId(prompt.id);
                 setShowModel(false);
                 setSavedNotice(null);
               }}
-              className={`rounded-xl border p-3.5 text-left transition-colors ${
+              className={`no-press rounded-2xl border p-3.5 text-left transition-colors surface-card ${
                 active
-                  ? 'border-accent bg-accent-soft/65'
-                  : 'border-rule bg-paper-2 hover:border-ink/40'
+                  ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                  : 'border-rule bg-paper-2 hover:border-accent/45'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
@@ -230,15 +242,21 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
               >
                 {prompt.title}
               </p>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       {/* Main Writing Studio Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <motion.div
+        key={activePrompt.id}
+        initial={{ opacity: 0.01, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: NATIVE_SHEET_EASE }}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      >
         {/* Left: Writing Desk */}
-        <div className="lg:col-span-8 rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-7 space-y-5">
+        <div className="lg:col-span-8 rounded-[24px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-5 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-rule">
             <div className="space-y-1">
               <p className="font-mono text-xs text-muted">
@@ -327,11 +345,19 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
             </div>
           </div>
 
-          {savedNotice && (
-            <div className="rounded-[10px] border border-accent bg-accent-soft/65 px-4 py-3 text-xs sm:text-sm font-semibold text-accent-soft-ink">
-              {savedNotice}
-            </div>
-          )}
+          <AnimatePresence>
+            {savedNotice && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="rounded-xl border border-accent bg-accent-soft/65 px-4 py-3 text-xs sm:text-sm font-semibold text-accent-soft-ink"
+              >
+                {savedNotice}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Action Footer */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-rule">
@@ -371,7 +397,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
               type="button"
               onClick={handleCompleteDraft}
               disabled={analysis.wordCount < minNeededToComplete}
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[42px]"
+              className="btn-meadow rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold disabled:opacity-45 min-h-[42px]"
             >
               {t('writing.completeDraft')} (+20 XP)
             </button>
@@ -384,8 +410,8 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
           )}
 
           {/* Collapsible Model Response */}
-          {showModel && (
-            <div className="rounded-[10px] border border-rule bg-paper p-5 space-y-3">
+          <CollapsePanel open={showModel}>
+            <div className="rounded-2xl border border-rule bg-paper p-5 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-semibold text-accent uppercase tracking-wider font-mono">
                   {activePrompt.cefr}
@@ -403,11 +429,11 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                 {activePrompt.modelResponse}
               </p>
             </div>
-          )}
+          </CollapsePanel>
         </div>
 
         {/* Right: Real-Time Offline Writing Analyzer */}
-        <aside className="lg:col-span-4 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
+        <aside className="lg:col-span-4 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
           <div>
             <h3 className="text-base font-bold text-ink">{t('writing.analyzerTitle')}</h3>
             <p className="text-xs text-muted mt-0.5">
@@ -424,13 +450,17 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
               </span>
             </div>
             <p className="font-display text-3xl font-bold text-ink tabular-nums">
-              {analysis.wordCount}
+              <AnimatedNumber value={analysis.wordCount} />
               <span className="text-sm font-normal text-muted ml-1.5">{t('common.words')}</span>
             </p>
-            <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
-              <div
-                style={{ width: `${progressPct}%` }}
-                className={`h-full rounded-full transition-all duration-200 ${
+            <div className="h-2 w-full rounded-full bg-paper-3 overflow-hidden">
+              <AnimatedProgressFill
+                percent={progressPct}
+                sheen={
+                  analysis.wordCount >= activePrompt.minWords &&
+                  analysis.wordCount <= activePrompt.maxWords
+                }
+                className={`h-full rounded-full ${
                   analysis.wordCount >= activePrompt.minWords &&
                   analysis.wordCount <= activePrompt.maxWords
                     ? 'bg-accent'
@@ -507,7 +537,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
             )}
           </div>
         </aside>
-      </div>
+      </motion.div>
     </div>
   );
 };

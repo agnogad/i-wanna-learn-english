@@ -1,9 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useDragControls } from 'motion/react';
 import { ArrowRight, CheckCircle2, RotateCcw, Volume2, X, XCircle } from 'lucide-react';
 import type { AppStore } from '../hooks/useAppStore';
 import { getTodayKey } from '../hooks/useAppStore';
 import type { Level, NavTab, PlacementResult } from '../types';
 import { speakText } from '../utils/speech';
+import {
+  AnimatedProgressFill,
+  CelebrationBurst,
+  EASE_OUT_EXPO,
+  SHEET_SPRING,
+  useIsMobile,
+  useScrollLock,
+} from './MotionPrimitives';
 import { useI18n } from '../i18n';
 
 interface PlacementTestModalProps {
@@ -283,6 +292,9 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
   onNavigate,
 }) => {
   const { t, levelLabel } = useI18n();
+  const isMobile = useIsMobile();
+  const dragControls = useDragControls();
+  useScrollLock(open);
   const [step, setStep] = useState<'intro' | 'quiz' | 'result'>('intro');
   const [idx, setIdx] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -355,18 +367,49 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
     return 'Sharpen C1–C2 inversion, subjunctive nuance, academic collocations, and Blind Listening shadowing at natural native cadence.';
   }, [result]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim backdrop-blur-xs t-scrim-enter"
-      role="dialog"
-      aria-modal="true"
-      aria-label="CEFR Placement Diagnostic"
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-rule bg-paper surface-float p-5 sm:p-8 space-y-6 t-sheet-enter sm:t-modal-enter pb-safe">
-        <div className="sm:hidden w-10 h-1.5 rounded-full bg-rule mx-auto -mt-1.5" aria-hidden="true" />
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="placement-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
+          className="fixed inset-0 z-50 overflow-hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim"
+          role="dialog"
+          aria-modal="true"
+          aria-label="CEFR Placement Diagnostic"
+        >
+          <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+          <motion.div
+            key={isMobile ? 'placement-sheet-mobile' : 'placement-modal-desktop'}
+            initial={isMobile ? { y: '100%' } : { opacity: 0, y: 16, scale: 0.965 }}
+            animate={isMobile ? { y: 0 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={isMobile ? { y: '100%' } : { opacity: 0, y: 10, scale: 0.97 }}
+            transition={SHEET_SPRING}
+            drag={isMobile ? 'y' : false}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.04, bottom: 0.4 }}
+            onDragEnd={(_, info) => {
+              if (isMobile && (info.offset.y > 90 || info.velocity.y > 380)) {
+                onClose();
+              }
+            }}
+            style={{ willChange: 'transform' }}
+            className="relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-rule bg-paper surface-float p-5 sm:p-8 space-y-6 pb-safe"
+          >
+        <div
+          onPointerDown={(e) => {
+            if (isMobile) dragControls.start(e);
+          }}
+          className="sm:hidden flex justify-center -mt-2 pb-1 cursor-grab active:cursor-grabbing touch-none"
+          aria-hidden="true"
+        >
+          <span className="w-10 h-1.5 rounded-full bg-rule" />
+        </div>
         {/* Top bar */}
         <div className="flex items-start justify-between gap-4 border-b border-rule pb-4">
           <div>
@@ -442,95 +485,123 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                 </span>
                 <span>{currentItem.cefrTag}</span>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
-                <div
-                  style={{ width: `${((idx + 1) / DIAGNOSTIC_ITEMS.length) * 100}%` }}
-                  className="h-full rounded-full bg-accent transition-all duration-200"
+              <div className="h-2 w-full rounded-full bg-paper-3 overflow-hidden">
+                <AnimatedProgressFill
+                  percent={((idx + 1) / DIAGNOSTIC_ITEMS.length) * 100}
+                  className="bg-accent"
                 />
               </div>
             </div>
 
-            <div className="flex items-start justify-between gap-3">
-              <p className="font-display text-xl sm:text-2xl font-semibold text-ink leading-snug">
-                {currentItem.prompt}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  const spoken =
-                    pickedNow !== null
-                      ? currentItem.prompt.replace(
-                          '___',
-                          currentItem.options[currentItem.answerIndex]
-                        )
-                      : currentItem.prompt.replace('___', 'blank');
-                  speakText(spoken, { rate: 0.92 });
-                }}
-                aria-label="Hear sentence read aloud"
-                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors shrink-0"
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentItem.id}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="space-y-5"
               >
-                <Volume2 className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              {currentItem.options.map((opt, optIdx) => {
-                const answered = pickedNow !== null;
-                let style = 'border-rule bg-paper-2 text-ink hover:border-ink/50';
-                if (answered) {
-                  if (optIdx === currentItem.answerIndex) {
-                    style = 'border-ok bg-ok-soft text-ok-ink font-semibold';
-                  } else if (optIdx === pickedNow) {
-                    style = 'border-err bg-err-soft text-err-ink';
-                  } else {
-                    style = 'border-rule bg-paper-2 opacity-55 text-muted';
-                  }
-                }
-                return (
+                <div className="flex items-start justify-between gap-3">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-ink leading-snug">
+                    {currentItem.prompt}
+                  </p>
                   <button
-                    key={optIdx}
                     type="button"
-                    disabled={answered}
-                    onClick={() => handleChoose(optIdx)}
-                    className={`w-full rounded-[10px] border px-4 py-3 text-left text-sm sm:text-base transition-colors flex items-center justify-between gap-3 min-h-[48px] ${style}`}
+                    onClick={() => {
+                      const spoken =
+                        pickedNow !== null
+                          ? currentItem.prompt.replace(
+                              '___',
+                              currentItem.options[currentItem.answerIndex]
+                            )
+                          : currentItem.prompt.replace('___', 'blank');
+                      speakText(spoken, { rate: 0.92 });
+                    }}
+                    aria-label="Hear sentence read aloud"
+                    className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors shrink-0"
                   >
-                    <span>
-                      <span className="font-mono text-xs text-muted mr-2.5">{optIdx + 1}.</span>
-                      {opt}
-                    </span>
-                    {answered && optIdx === currentItem.answerIndex && (
-                      <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />
-                    )}
-                    {answered && optIdx === pickedNow && optIdx !== currentItem.answerIndex && (
-                      <XCircle className="w-4 h-4 text-err shrink-0" />
-                    )}
+                    <Volume2 className="w-4 h-4" />
                   </button>
-                );
-              })}
-            </div>
+                </div>
 
-            {pickedNow !== null && (
-              <div className="rounded-[10px] border border-rule bg-paper-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 t-reveal">
-                <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
-                  {currentItem.explanation}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 whitespace-nowrap shrink-0 min-h-[42px]"
-                >
-                  {idx + 1 >= DIAGNOSTIC_ITEMS.length ? t('placement.seeResult') : t('common.next')} ↵
-                </button>
-              </div>
-            )}
+                <div className="space-y-2">
+                  {currentItem.options.map((opt, optIdx) => {
+                    const answered = pickedNow !== null;
+                    let style = 'border-rule bg-paper-2 text-ink hover:border-accent/60';
+                    let anim = '';
+                    if (answered) {
+                      if (optIdx === currentItem.answerIndex) {
+                        style = 'border-ok bg-ok-soft text-ok-ink font-semibold';
+                        anim = 'animate-pop-success';
+                      } else if (optIdx === pickedNow) {
+                        style = 'border-err bg-err-soft text-err-ink';
+                        anim = 'animate-shake-gentle';
+                      } else {
+                        style = 'border-rule bg-paper-2 opacity-55 text-muted';
+                      }
+                    }
+                    return (
+                      <button
+                        key={optIdx}
+                        type="button"
+                        disabled={answered}
+                        onClick={() => handleChoose(optIdx)}
+                        className={`w-full rounded-xl border px-4 py-3 text-left text-sm sm:text-base transition-colors flex items-center justify-between gap-3 min-h-[48px] ${style} ${anim}`}
+                      >
+                        <span>
+                          <span className="font-mono text-xs text-muted mr-2.5">{optIdx + 1}.</span>
+                          {opt}
+                        </span>
+                        {answered && optIdx === currentItem.answerIndex && (
+                          <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />
+                        )}
+                        {answered && optIdx === pickedNow && optIdx !== currentItem.answerIndex && (
+                          <XCircle className="w-4 h-4 text-err shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <AnimatePresence>
+                  {pickedNow !== null && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                      className="rounded-xl border border-rule bg-paper-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
+                        {currentItem.explanation}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        className="btn-meadow rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 min-h-[42px]"
+                      >
+                        {idx + 1 >= DIAGNOSTIC_ITEMS.length ? t('placement.seeResult') : t('common.next')} ↵
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
 
         {/* RESULT */}
         {step === 'result' && result && (
-          <div className="space-y-6">
-            <div className="rounded-xl border border-rule bg-paper-2 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+            className="space-y-6"
+          >
+            <div className="relative rounded-2xl border border-rule bg-paper-2 surface-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden">
+              <CelebrationBurst active />
+              <div className="relative z-10">
                 <p className="text-xs font-mono text-muted uppercase tracking-wider">
                   {t('placement.yourResult')} · {result.takenAt}
                 </p>
@@ -541,13 +612,13 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                   {t('placement.recommendedTrack')}: <strong className="text-ink">{levelLabel(result.recommendedLevel)}</strong> · {t('common.score')} {result.score}/{result.total}
                 </p>
               </div>
-              <p className="text-sm text-ink-2 leading-relaxed max-w-sm">
+              <p className="relative z-10 text-sm text-ink-2 leading-relaxed max-w-sm">
                 {recommendationCopy}
               </p>
             </div>
 
             {/* Band Breakdown */}
-            <div className="space-y-3 border-t border-ink pt-4">
+            <div className="space-y-3 border-t border-rule pt-4">
               <p className="text-xs font-semibold text-ink">{t('placement.accuracyByTier')}</p>
               {(
                 [
@@ -566,11 +637,8 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                         {stat.correct}/{stat.total} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
-                      <div
-                        style={{ width: `${pct}%` }}
-                        className="h-full rounded-full bg-accent"
-                      />
+                    <div className="h-2 w-full rounded-full bg-paper-3 overflow-hidden">
+                      <AnimatedProgressFill percent={pct} className="bg-accent" />
                     </div>
                   </div>
                 );
@@ -617,9 +685,11 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

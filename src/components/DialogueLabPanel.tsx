@@ -12,6 +12,8 @@ import type { DialogueOption, DialogueScenario, Level } from '../types';
 import { DIALOGUE_SCENARIOS } from '../data/dialogues';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
+import { AnimatePresence, motion } from 'motion/react';
+import { CelebrationBurst, EASE_OUT_EXPO, SNAPPY_SPRING } from './MotionPrimitives';
 
 interface DialogueLabPanelProps {
   store: AppStore;
@@ -179,14 +181,17 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
           const active = sc.id === activeScenario.id;
           const done = data.completedDialogues.includes(sc.id);
           return (
-            <button
+            <motion.button
               key={sc.id}
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={SNAPPY_SPRING}
               onClick={() => handleSelectScenario(sc.id)}
-              className={`rounded-xl border p-4 text-left transition-colors ${
+              className={`no-press rounded-2xl border p-4 text-left transition-colors surface-card ${
                 active
-                  ? 'border-accent bg-accent-soft/60'
-                  : 'border-rule bg-paper-2 hover:border-ink/40'
+                  ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                  : 'border-rule bg-paper-2 hover:border-accent/45'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
@@ -199,7 +204,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                 {sc.title}
               </p>
               <p className="mt-1 text-xs text-muted">{sc.setting}</p>
-            </button>
+            </motion.button>
           );
         })}
       </div>
@@ -207,7 +212,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
       {/* Main Roleplay Studio Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Live Branching Conversation Stage */}
-        <section className="lg:col-span-8 rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-7 space-y-6">
+        <section className="lg:col-span-8 rounded-[24px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-5 sm:p-7 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 pb-5 editorial-double-rule">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
@@ -263,8 +268,14 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
           {history.length > 0 && (
             <div className="space-y-3 pb-4 border-b border-rule">
               {history.map((entry, idx) => (
-                <div key={entry.turnId} className="space-y-2 text-sm">
-                  <div className="flex items-start justify-between gap-3 rounded-[10px] border border-rule bg-paper px-4 py-3">
+                <motion.div
+                  key={entry.turnId}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                  className="space-y-2 text-sm"
+                >
+                  <div className="flex items-start justify-between gap-3 rounded-2xl border border-rule bg-paper px-4 py-3">
                     <div className="min-w-0">
                       <p className="font-mono text-[11px] text-muted">
                         Turn {idx + 1} · {activeScenario.partnerRole}
@@ -281,7 +292,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     </button>
                   </div>
 
-                  <div className="ml-4 sm:ml-8 flex items-start justify-between gap-3 rounded-[10px] border border-accent/30 bg-accent-soft/40 px-4 py-3">
+                  <div className="ml-4 sm:ml-8 flex items-start justify-between gap-3 rounded-2xl border border-accent/30 bg-accent-soft/40 px-4 py-3">
                     <div className="min-w-0">
                       <p className="font-mono text-[11px] text-accent">
                         You · {entry.chosen.quality === 'optimal' ? 'Natural & Idiomatic' : entry.chosen.quality === 'acceptable' ? 'Acceptable' : 'Needs Softening'}
@@ -299,28 +310,36 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                       <Volume2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           )}
 
           {/* Active Turn OR Completion Summary */}
+          <AnimatePresence mode="wait" initial={false}>
           {finished ? (
-            <div className="rounded-xl border border-rule bg-paper p-6 sm:p-8 text-center space-y-4">
-              <p className="font-mono text-xs uppercase tracking-wider text-accent">
+            <motion.div
+              key="dialogue-finished"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+              className="relative overflow-hidden rounded-2xl border border-rule bg-paper p-6 sm:p-8 text-center space-y-4"
+            >
+              <CelebrationBurst active={fluencyScore >= 70} />
+              <p className="relative z-10 font-mono text-xs uppercase tracking-wider text-accent">
                 {t('dialogue.roleplayComplete')}
               </p>
-              <p className="font-display text-5xl font-semibold text-ink tabular-nums">
+              <p className="relative z-10 font-display text-5xl font-semibold text-ink tabular-nums">
                 {fluencyScore}%
               </p>
-              <p className="text-sm text-ink-2 max-w-md mx-auto leading-relaxed tabular-nums">
+              <p className="relative z-10 text-sm text-ink-2 max-w-md mx-auto leading-relaxed tabular-nums">
                 {optimalCount} / {activeScenario.turns.length} (+{Math.max(14, optimalCount * 6 + 4)} XP)
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <div className="relative z-10 flex flex-wrap items-center justify-center gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{t('dialogue.restartScene')}</span>
@@ -333,16 +352,23 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                       const next = scenarios[(curIdx + 1) % scenarios.length];
                       handleSelectScenario(next.id);
                     }}
-                    className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
+                    className="btn-meadow rounded-full px-5 py-2 text-xs sm:text-sm font-bold min-h-[42px]"
                   >
                     {t('dialogue.nextScene')}
                   </button>
                 )}
               </div>
-            </div>
+            </motion.div>
           ) : (
             activeTurn && (
-              <div className="space-y-5">
+              <motion.div
+                key={`${activeScenario.id}-${turnIdx}`}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                className="space-y-5"
+              >
                 {/* Turn Progress */}
                 <div className="flex items-center justify-between gap-2 text-xs text-muted tabular-nums">
                   <span className="font-mono">
@@ -393,9 +419,9 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     let style = 'border-rule bg-paper hover:border-ink/50 text-ink';
                     if (pendingChoice) {
                       if (opt.quality === 'optimal') {
-                        style = 'border-ok bg-ok-soft text-ok-ink font-semibold';
+                        style = 'border-ok bg-ok-soft text-ok-ink font-semibold animate-pop-success';
                       } else if (isPicked && opt.quality === 'awkward') {
-                        style = 'border-err bg-err-soft text-err-ink';
+                        style = 'border-err bg-err-soft text-err-ink animate-shake-gentle';
                       } else if (isPicked && opt.quality === 'acceptable') {
                         style = 'border-accent bg-accent-soft text-accent-soft-ink font-semibold';
                       } else {
@@ -404,12 +430,15 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     }
 
                     return (
-                      <button
+                      <motion.button
                         key={`${activeTurn.id}-opt-${idx}`}
                         type="button"
+                        whileHover={pendingChoice ? undefined : { y: -1.5 }}
+                        whileTap={pendingChoice ? undefined : { scale: 0.99 }}
+                        transition={SNAPPY_SPRING}
                         disabled={Boolean(pendingChoice)}
                         onClick={() => handlePickOption(opt)}
-                        className={`w-full rounded-[10px] border px-4 py-3.5 text-left text-sm transition-colors flex items-start justify-between gap-3 ${style}`}
+                        className={`no-press w-full rounded-2xl border px-4 py-3.5 text-left text-sm transition-colors flex items-start justify-between gap-3 ${style}`}
                       >
                         <span className="flex items-baseline gap-2.5">
                           <span className="font-mono text-xs text-muted shrink-0">{idx + 1}.</span>
@@ -420,14 +449,19 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                             Best
                           </span>
                         )}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
 
                 {/* Pragmatic Coaching & Partner Reaction */}
                 {pendingChoice && (
-                  <div className="rounded-xl border border-rule bg-paper p-5 space-y-4">
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                    className="rounded-2xl border border-rule bg-paper p-5 space-y-4"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`text-xs font-semibold ${
@@ -456,7 +490,7 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
 
                     <p className="text-sm text-ink-2 leading-relaxed">{pendingChoice.feedback}</p>
 
-                    <div className="rounded-[10px] border border-rule-2 bg-paper-2 p-3.5 flex items-start justify-between gap-3">
+                    <div className="rounded-xl border border-rule-2 bg-paper-2 p-3.5 flex items-start justify-between gap-3">
                       <div className="space-y-0.5">
                         <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
                           {activeScenario.partnerRole}:
@@ -478,21 +512,22 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     <button
                       type="button"
                       onClick={handleAdvanceTurn}
-                      className="w-full rounded-[10px] border border-ink bg-ink py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                      className="btn-meadow w-full rounded-full py-2.5 text-sm font-bold min-h-[44px]"
                     >
                       {turnIdx + 1 >= activeScenario.turns.length
                         ? t('dialogue.finishRoleplay')
                         : t('dialogue.continueConv')}
                     </button>
-                  </div>
+                  </motion.div>
                 )}
-              </div>
+              </motion.div>
             )
           )}
+          </AnimatePresence>
         </section>
 
         {/* Right: Scenario Brief & Saveable Key Expressions */}
-        <aside className="lg:col-span-4 rounded-xl border border-rule bg-paper-2 p-5 sm:p-6 space-y-5">
+        <aside className="lg:col-span-4 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
           <div className="space-y-1.5 pb-4 border-b border-rule">
             <h3 className="text-base font-bold text-ink">{t('dialogue.roleplayBrief')}</h3>
             <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">{activeScenario.goal}</p>

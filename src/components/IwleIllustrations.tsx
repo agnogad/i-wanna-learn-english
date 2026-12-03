@@ -1,14 +1,15 @@
 import React, { useId } from 'react';
-import type { ColorPalette } from '../types';
+import type { ColorPalette, UiStyle } from '../types';
 
 /**
  * Custom offline-first studio vector illustrations for IWLE (I Wanna Learn English)
- * 5 Distinct Color Worlds & Studio Companion Characters:
- *  - meadow : Sprout (Leafy Frog)
- *  - ocean  : Pip (Lagoon Otter)
- *  - sakura : Mochi (Blossom Bunny)
- *  - sunset : Foxy (Amber Fox)
- *  - cosmic : Luna (Starlight Cat)
+ * 6 Distinct Color Worlds & Studio Companion Characters:
+ *  - meadow     : Sprout (Leafy Frog)
+ *  - ocean      : Pip (Lagoon Otter)
+ *  - sakura     : Mochi (Blossom Bunny)
+ *  - sunset     : Foxy (Amber Fox)
+ *  - cosmic     : Luna (Starlight Cat)
+ *  - monochrome : Noir (Ink Panda)
  * Layered gradients with unique useId() keys, crisp at any DPI, zero network calls.
  */
 
@@ -21,6 +22,7 @@ const LOGO_COLORS: Record<
   sakura: { bg1: '#F472B6', bg2: '#DB2777', eye: '#4A122A', crest1: '#FCE7F3', crest2: '#FBCFE8' },
   sunset: { bg1: '#FB923C', bg2: '#EA580C', eye: '#431407', crest1: '#FEF3C7', crest2: '#FDE68A' },
   cosmic: { bg1: '#A78BFA', bg2: '#6D28D9', eye: '#1E1142', crest1: '#FEF08A', crest2: '#DDD6FE' },
+  monochrome: { bg1: '#3F3F46', bg2: '#111113', eye: '#09090B', crest1: '#F4F4F5', crest2: '#A1A1AA' },
 };
 
 export const IwleLogoMark: React.FC<{ className?: string; palette?: ColorPalette }> = ({
@@ -81,6 +83,13 @@ export const IwleLogoMark: React.FC<{ className?: string; palette?: ColorPalette
           <path d="M21.5 5.8C19.5 6.3 18.7 8.4 19.6 10.2C20.2 11.4 21.6 12 22.8 11.7C21.1 11.3 20.4 9.7 21 8C21.3 7.1 21.9 6.4 22.6 6C22.2 5.8 21.8 5.7 21.5 5.8Z" fill={c.crest1} />
         </>
       )}
+      {palette === 'monochrome' && (
+        <>
+          <circle cx="13" cy="12" r="4.5" fill="#18181B" stroke={c.crest1} strokeWidth="1.4" />
+          <circle cx="27" cy="12" r="4.5" fill="#18181B" stroke={c.crest1} strokeWidth="1.4" />
+          <path d="M20 5.5L21 8L23.5 9L21 10L20 12.5L19 10L16.5 9L19 8L20 5.5Z" fill={c.crest1} />
+        </>
+      )}
 
       {/* Rounded face badge */}
       <rect x="9" y="14" width="22" height="17" rx="8.5" fill="#FFFFFF" />
@@ -94,7 +103,7 @@ export const IwleLogoMark: React.FC<{ className?: string; palette?: ColorPalette
 };
 
 /* ============================================================================
- * 5 UNIQUE COMPANION MASCOTS (IwleMascot)
+ * 6 UNIQUE COMPANION MASCOTS (IwleMascot)
  * ============================================================================ */
 
 const SproutFrogMascot: React.FC<{ className?: string; mood: 'cheer' | 'peek' }> = ({
@@ -523,23 +532,130 @@ const LunaCatMascot: React.FC<{ className?: string; mood: 'cheer' | 'peek' }> = 
   );
 };
 
+const NoirPandaMascot: React.FC<{ className?: string; mood: 'cheer' | 'peek' }> = ({
+  className,
+  mood,
+}) => {
+  const uid = useId();
+  return (
+    <svg viewBox="0 0 120 114" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id={`${uid}-ink`} x1="60" y1="16" x2="60" y2="96" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#3F3F46" />
+          <stop offset="0.55" stopColor="#18181B" />
+          <stop offset="1" stopColor="#09090B" />
+        </linearGradient>
+        <radialGradient id={`${uid}-face`} cx="0.5" cy="0.34" r="0.74">
+          <stop stopColor="#FFFFFF" />
+          <stop offset="0.72" stopColor="#F4F4F5" />
+          <stop offset="1" stopColor="#E4E4E7" />
+        </radialGradient>
+        <linearGradient id={`${uid}-patch`} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#27272A" />
+          <stop offset="1" stopColor="#09090B" />
+        </linearGradient>
+      </defs>
+
+      {/* Minimalist Editorial Ink Sparkle Accent Above Head */}
+      <path d="M60 4L61.5 8.4L65.9 9.9L61.5 11.4L60 15.8L58.5 11.4L54.1 9.9L58.5 8.4L60 4Z" fill="#71717A" />
+      <circle cx="47" cy="12.5" r="1.7" fill="#A1A1AA" />
+      <circle cx="73" cy="13" r="1.5" fill="#52525B" />
+
+      {/* Iconic Round Ink-Black Panda Ears */}
+      <circle cx="30" cy="33" r="14.5" fill={`url(#${uid}-ink)`} />
+      <circle cx="90" cy="33" r="14.5" fill={`url(#${uid}-ink)`} />
+      <circle cx="29" cy="32" r="7" fill="#3F3F46" opacity="0.55" />
+      <circle cx="91" cy="32" r="7" fill="#3F3F46" opacity="0.55" />
+      <path d="M22 26C24.5 22.5 29.5 21 34 22" stroke="#71717A" strokeWidth="2.2" strokeLinecap="round" opacity="0.65" />
+      <path d="M98 26C95.5 22.5 90.5 21 86 22" stroke="#71717A" strokeWidth="2.2" strokeLinecap="round" opacity="0.65" />
+
+      {/* Crisp Snow-White Panda Head with Subtle Graphite Rim */}
+      <rect
+        x="20"
+        y="24"
+        width="80"
+        height="67"
+        rx="33.5"
+        fill={`url(#${uid}-face)`}
+        stroke="#27272A"
+        strokeWidth="2.4"
+      />
+      <path d="M38 31C50 26.5 70 26.5 82 31" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" opacity="0.9" />
+
+      {/* Subtle Graphite Cheek Tufts */}
+      <ellipse cx="22.5" cy="64" rx="4.2" ry="7.5" fill="#E4E4E7" stroke="#27272A" strokeWidth="1.8" />
+      <ellipse cx="97.5" cy="64" rx="4.2" ry="7.5" fill="#E4E4E7" stroke="#27272A" strokeWidth="1.8" />
+
+      {/* Iconic Tilted Charcoal Panda Eye Patches */}
+      <ellipse cx="45" cy="57.5" rx="12" ry="9.5" transform="rotate(-16 45 57.5)" fill={`url(#${uid}-patch)`} />
+      <ellipse cx="75" cy="57.5" rx="12" ry="9.5" transform="rotate(16 75 57.5)" fill={`url(#${uid}-patch)`} />
+
+      {/* Expressive Glossy Panda Eyes inside Eye Patches */}
+      <circle cx="46.5" cy="57" r="4.4" fill="#FFFFFF" />
+      <circle cx="73.5" cy="57" r="4.4" fill="#FFFFFF" />
+      <circle cx="47.2" cy="57.2" r="2.8" fill="#09090B" />
+      <circle cx="72.8" cy="57.2" r="2.8" fill="#09090B" />
+      <circle cx="48.4" cy="55.6" r="1.35" fill="#FFFFFF" />
+      <circle cx="74" cy="55.6" r="1.35" fill="#FFFFFF" />
+      <circle cx="45.6" cy="58.9" r="0.7" fill="#E4E4E7" />
+      <circle cx="71.2" cy="58.9" r="0.7" fill="#E4E4E7" />
+
+      {/* Soft Cool-Silver Cheek Shading (Zero Color) */}
+      <ellipse cx="38.5" cy="70.5" rx="5.8" ry="3.1" fill="#D4D4D8" opacity="0.85" />
+      <ellipse cx="81.5" cy="70.5" rx="5.8" ry="3.1" fill="#D4D4D8" opacity="0.85" />
+
+      {/* Cute Ink Button Nose & Panda Smile */}
+      <ellipse cx="60" cy="63.5" rx="3.9" ry="2.5" fill="#111113" />
+      <ellipse cx="59.2" cy="62.7" rx="1.2" ry="0.65" fill="#71717A" opacity="0.8" />
+      <path
+        d={
+          mood === 'cheer'
+            ? 'M52 68.5C55.2 75.2 64.8 75.2 68 68.5'
+            : 'M54 69C56.5 72.3 59.5 71.2 60 68.2C60.5 71.2 63.5 72.3 66 69'
+        }
+        stroke="#111113"
+        strokeWidth="2.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Crisp Editorial Monochrome Bow-Tie */}
+      <path d="M52 84.5L59 88L52 91.5Z" fill="#18181B" />
+      <path d="M68 84.5L61 88L68 91.5Z" fill="#18181B" />
+      <circle cx="60" cy="88" r="2.6" fill="#D4D4D8" stroke="#18181B" strokeWidth="1.4" />
+
+      {/* Peeking Obsidian Panda Paws with Silver Paw-Pad Highlights */}
+      <ellipse cx="36" cy="101" rx="11" ry="3.2" fill="#09090B" opacity="0.2" />
+      <ellipse cx="84" cy="101" rx="11" ry="3.2" fill="#09090B" opacity="0.2" />
+      <ellipse cx="36" cy="94" rx="11.5" ry="8" fill="#18181B" stroke="#52525B" strokeWidth="1.2" />
+      <ellipse cx="84" cy="94" rx="11.5" ry="8" fill="#18181B" stroke="#52525B" strokeWidth="1.2" />
+      <ellipse cx="36" cy="92.8" rx="5.5" ry="3.1" fill="#A1A1AA" opacity="0.55" />
+      <ellipse cx="84" cy="92.8" rx="5.5" ry="3.1" fill="#A1A1AA" opacity="0.55" />
+    </svg>
+  );
+};
+
 export const IwleMascot: React.FC<{
   className?: string;
   mood?: 'cheer' | 'peek';
   palette?: ColorPalette;
 }> = ({ className = 'w-16 h-16', mood = 'peek', palette = 'meadow' }) => {
+  const animClass = mood === 'cheer' ? 'animate-mascot-cheer' : 'animate-mascot-bob';
+  const merged = `${className} ${animClass}`;
   switch (palette) {
     case 'ocean':
-      return <PipOtterMascot className={className} mood={mood} />;
+      return <PipOtterMascot className={merged} mood={mood} />;
     case 'sakura':
-      return <MochiBunnyMascot className={className} mood={mood} />;
+      return <MochiBunnyMascot className={merged} mood={mood} />;
     case 'sunset':
-      return <FoxyAmberMascot className={className} mood={mood} />;
+      return <FoxyAmberMascot className={merged} mood={mood} />;
     case 'cosmic':
-      return <LunaCatMascot className={className} mood={mood} />;
+      return <LunaCatMascot className={merged} mood={mood} />;
+    case 'monochrome':
+      return <NoirPandaMascot className={merged} mood={mood} />;
     case 'meadow':
     default:
-      return <SproutFrogMascot className={className} mood={mood} />;
+      return <SproutFrogMascot className={merged} mood={mood} />;
   }
 };
 
@@ -553,6 +669,7 @@ const SCENE_ACCENTS: Record<ColorPalette, { halo: string; dot: string; box1: str
   sakura: { halo: '#F9A8D4', dot: '#DB2777', box1: '#F4509B', box2: '#BE185D', lid: '#F472B6', shine: '#FCE7F3' },
   sunset: { halo: '#FDBA74', dot: '#EA580C', box1: '#FB8229', box2: '#C2410C', lid: '#FB923C', shine: '#FED7AA' },
   cosmic: { halo: '#C4B5FD', dot: '#7C3AED', box1: '#9461FA', box2: '#5B21B6', lid: '#A78BFA', shine: '#EDE9FE' },
+  monochrome: { halo: '#D4D4D8', dot: '#71717A', box1: '#52525B', box2: '#18181B', lid: '#71717A', shine: '#F4F4F5' },
 };
 
 export const ConversationSceneSvg: React.FC<{ className?: string; palette?: ColorPalette }> = ({
@@ -561,6 +678,7 @@ export const ConversationSceneSvg: React.FC<{ className?: string; palette?: Colo
 }) => {
   const uid = useId();
   const s = SCENE_ACCENTS[palette];
+  const isMono = palette === 'monochrome';
   return (
     <svg viewBox="0 0 162 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className={className}>
       <defs>
@@ -569,47 +687,49 @@ export const ConversationSceneSvg: React.FC<{ className?: string; palette?: Colo
           <stop offset="1" stopColor={s.halo} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}-shirt1`} x1="48" y1="84" x2="48" y2="128" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#FB7185" />
-          <stop offset="1" stopColor="#E11D48" />
+          <stop stopColor={isMono ? '#71717A' : '#FB7185'} />
+          <stop offset="1" stopColor={isMono ? '#3F3F46' : '#E11D48'} />
         </linearGradient>
         <linearGradient id={`${uid}-shirt2`} x1="112" y1="84" x2="112" y2="128" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#FBBF24" />
-          <stop offset="1" stopColor="#D97706" />
+          <stop stopColor={isMono ? '#D4D4D8' : '#FBBF24'} />
+          <stop offset="1" stopColor={isMono ? '#71717A' : '#D97706'} />
         </linearGradient>
       </defs>
 
       <circle cx="82" cy="76" r="56" fill={`url(#${uid}-halo)`} />
 
-      {/* Elevated Speech Bubble */}
-      <rect x="65" y="12" width="46" height="30" rx="15" fill="#0B1310" opacity="0.28" />
-      <rect x="64" y="9" width="46" height="30" rx="15" fill="#FFFFFF" />
-      <path d="M77 37L70 46L85 39Z" fill="#FFFFFF" />
-      <circle cx="77" cy="24" r="3.2" fill="#182722" />
-      <circle cx="87" cy="24" r="3.2" fill={s.dot} />
-      <circle cx="97" cy="24" r="3.2" fill="#182722" />
+      {/* Elevated Speech Bubble with subtle animated conversation dots */}
+      <g className="animate-float-gentle">
+        <rect x="65" y="12" width="46" height="30" rx="15" fill="#0B1310" opacity="0.28" />
+        <rect x="64" y="9" width="46" height="30" rx="15" fill="#FFFFFF" />
+        <path d="M77 37L70 46L85 39Z" fill="#FFFFFF" />
+        <circle cx="77" cy="24" r="3.2" fill={isMono ? '#18181B' : '#182722'} className="bubble-dot-1" />
+        <circle cx="87" cy="24" r="3.2" fill={s.dot} className="bubble-dot-2" />
+        <circle cx="97" cy="24" r="3.2" fill={isMono ? '#18181B' : '#182722'} className="bubble-dot-3" />
+      </g>
 
       {/* Left speaker */}
       <path d="M20 116C20 94 33 84 48 84C63 84 76 94 76 116V128H20V116Z" fill={`url(#${uid}-shirt1)`} />
-      <path d="M40 84C42 91 54 91 56 84" fill="#FBC9A4" />
-      <path d="M29 58C29 41 38 33 48 33C58 33 67 41 67 58V69H29V58Z" fill="#2A1C19" />
-      <circle cx="48" cy="60" r="17.5" fill="#FBC9A4" />
-      <path d="M30.5 54C36 44.5 56 44 65.5 55C63.5 40.5 56 35.5 48 35.5C38 35.5 30.5 43.5 30.5 54Z" fill="#2A1C19" />
-      <ellipse cx="38" cy="64" rx="3" ry="1.8" fill="#F472B6" opacity="0.45" />
-      <ellipse cx="58" cy="64" rx="3" ry="1.8" fill="#F472B6" opacity="0.45" />
-      <circle cx="43" cy="60" r="2.3" fill="#1B2A1C" />
-      <circle cx="53" cy="60" r="2.3" fill="#1B2A1C" />
-      <path d="M44 67.5C46 70.5 50 70.5 52 67.5" stroke="#1B2A1C" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M40 84C42 91 54 91 56 84" fill={isMono ? '#E4E4E7' : '#FBC9A4'} />
+      <path d="M29 58C29 41 38 33 48 33C58 33 67 41 67 58V69H29V58Z" fill={isMono ? '#18181B' : '#2A1C19'} />
+      <circle cx="48" cy="60" r="17.5" fill={isMono ? '#E4E4E7' : '#FBC9A4'} />
+      <path d="M30.5 54C36 44.5 56 44 65.5 55C63.5 40.5 56 35.5 48 35.5C38 35.5 30.5 43.5 30.5 54Z" fill={isMono ? '#18181B' : '#2A1C19'} />
+      <ellipse cx="38" cy="64" rx="3" ry="1.8" fill={isMono ? '#A1A1AA' : '#F472B6'} opacity="0.45" />
+      <ellipse cx="58" cy="64" rx="3" ry="1.8" fill={isMono ? '#A1A1AA' : '#F472B6'} opacity="0.45" />
+      <circle cx="43" cy="60" r="2.3" fill={isMono ? '#09090B' : '#1B2A1C'} />
+      <circle cx="53" cy="60" r="2.3" fill={isMono ? '#09090B' : '#1B2A1C'} />
+      <path d="M44 67.5C46 70.5 50 70.5 52 67.5" stroke={isMono ? '#09090B' : '#1B2A1C'} strokeWidth="2.2" strokeLinecap="round" />
 
       {/* Right speaker */}
       <path d="M84 116C84 94 97 84 112 84C127 84 140 94 140 116V128H84V116Z" fill={`url(#${uid}-shirt2)`} />
-      <path d="M104 84C106 91 118 91 120 84" fill="#F5BA90" />
-      <circle cx="112" cy="60" r="17.5" fill="#F5BA90" />
-      <path d="M94.5 57C94.5 42.5 103.5 35 113 35C123 35 129.5 43.5 129.5 57C123 48.5 106 48.5 94.5 57Z" fill="#1E2520" />
-      <ellipse cx="102" cy="64" rx="3" ry="1.8" fill="#FB923C" opacity="0.4" />
-      <ellipse cx="122" cy="64" rx="3" ry="1.8" fill="#FB923C" opacity="0.4" />
-      <circle cx="107" cy="60" r="2.3" fill="#1B2A1C" />
-      <circle cx="117" cy="60" r="2.3" fill="#1B2A1C" />
-      <path d="M108 67.5C110 70.5 114 70.5 116 67.5" stroke="#1B2A1C" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M104 84C106 91 118 91 120 84" fill={isMono ? '#D4D4D8' : '#F5BA90'} />
+      <circle cx="112" cy="60" r="17.5" fill={isMono ? '#D4D4D8' : '#F5BA90'} />
+      <path d="M94.5 57C94.5 42.5 103.5 35 113 35C123 35 129.5 43.5 129.5 57C123 48.5 106 48.5 94.5 57Z" fill={isMono ? '#27272A' : '#1E2520'} />
+      <ellipse cx="102" cy="64" rx="3" ry="1.8" fill={isMono ? '#A1A1AA' : '#FB923C'} opacity="0.4" />
+      <ellipse cx="122" cy="64" rx="3" ry="1.8" fill={isMono ? '#A1A1AA' : '#FB923C'} opacity="0.4" />
+      <circle cx="107" cy="60" r="2.3" fill={isMono ? '#09090B' : '#1B2A1C'} />
+      <circle cx="117" cy="60" r="2.3" fill={isMono ? '#09090B' : '#1B2A1C'} />
+      <path d="M108 67.5C110 70.5 114 70.5 116 67.5" stroke={isMono ? '#09090B' : '#1B2A1C'} strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 };
@@ -621,12 +741,19 @@ export const GoalRewardBoxSvg: React.FC<{
 }> = ({ className = 'w-14 h-14', reached = false, palette = 'meadow' }) => {
   const uid = useId();
   const s = SCENE_ACCENTS[palette];
+  const isMono = palette === 'monochrome';
   return (
-    <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className={className}>
+    <svg
+      viewBox="0 0 68 68"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={`${className} ${reached ? 'animate-mascot-cheer' : 'animate-float-gentle'}`}
+    >
       <defs>
         <radialGradient id={`${uid}-glow`} cx="0.5" cy="0.5" r="0.5">
-          <stop stopColor={reached ? s.halo : '#FDE68A'} stopOpacity="0.95" />
-          <stop offset="1" stopColor={reached ? s.halo : '#FDE68A'} stopOpacity="0" />
+          <stop stopColor={reached ? s.halo : isMono ? '#E4E4E7' : '#FDE68A'} stopOpacity="0.95" />
+          <stop offset="1" stopColor={reached ? s.halo : isMono ? '#E4E4E7' : '#FDE68A'} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}-box`} x1="34" y1="28" x2="34" y2="56" gradientUnits="userSpaceOnUse">
           <stop stopColor={s.box1} />
@@ -635,16 +762,16 @@ export const GoalRewardBoxSvg: React.FC<{
       </defs>
 
       <circle cx="34" cy="34" r="30" fill={`url(#${uid}-glow)`} />
-      <path d="M15 20L16.5 16L18 20L22 21.5L18 23L16.5 27L15 23L11 21.5L15 20Z" fill="#FBBF24" />
-      <path d="M52 14L53 11L54 14L57 15L54 16L53 19L52 16L49 15L52 14Z" fill="#F59E0B" />
-      <circle cx="24" cy="17" r="4.8" fill="#FBBF24" stroke="#D97706" strokeWidth="1.5" />
-      <circle cx="36" cy="12" r="5.3" fill="#FDE047" stroke="#D97706" strokeWidth="1.5" />
-      <circle cx="46" cy="19" r="4.3" fill="#FBBF24" stroke="#D97706" strokeWidth="1.5" />
+      <path d="M15 20L16.5 16L18 20L22 21.5L18 23L16.5 27L15 23L11 21.5L15 20Z" fill={isMono ? '#A1A1AA' : '#FBBF24'} />
+      <path d="M52 14L53 11L54 14L57 15L54 16L53 19L52 16L49 15L52 14Z" fill={isMono ? '#71717A' : '#F59E0B'} />
+      <circle cx="24" cy="17" r="4.8" fill={isMono ? '#E4E4E7' : '#FBBF24'} stroke={isMono ? '#52525B' : '#D97706'} strokeWidth="1.5" />
+      <circle cx="36" cy="12" r="5.3" fill={isMono ? '#FFFFFF' : '#FDE047'} stroke={isMono ? '#52525B' : '#D97706'} strokeWidth="1.5" />
+      <circle cx="46" cy="19" r="4.3" fill={isMono ? '#D4D4D8' : '#FBBF24'} stroke={isMono ? '#52525B' : '#D97706'} strokeWidth="1.5" />
       <rect x="16" y="29" width="36" height="26" rx="7" fill={`url(#${uid}-box)`} />
       <rect x="13" y="24" width="42" height="9.5" rx="4.5" fill={s.lid} />
       <rect x="13" y="24" width="42" height="2" rx="1" fill={s.shine} opacity="0.7" />
-      <rect x="31" y="24" width="6" height="31" fill="#FBBF24" />
-      <rect x="16" y="38" width="36" height="5" fill="#FBBF24" opacity="0.92" />
+      <rect x="31" y="24" width="6" height="31" fill={isMono ? '#F4F4F5' : '#FBBF24'} />
+      <rect x="16" y="38" width="36" height="5" fill={isMono ? '#F4F4F5' : '#FBBF24'} opacity="0.92" />
     </svg>
   );
 };
@@ -655,7 +782,7 @@ export const QuickPracticeTileArt: React.FC<{
   switch (kind) {
     case 'listening':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12" aria-hidden="true">
+        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
           <rect x="9" y="10" width="46" height="34" rx="9" fill="#E11D48" />
           <rect x="9" y="10" width="46" height="34" rx="9" fill="white" fillOpacity="0.1" />
           <path d="M27 20.5L39 27L27 33.5V20.5Z" fill="#FFFFFF" />
@@ -667,7 +794,7 @@ export const QuickPracticeTileArt: React.FC<{
       );
     case 'vocab':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12" aria-hidden="true">
+        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
           <rect x="10" y="12" width="36" height="35" rx="9" fill="#DBEAFE" stroke="#60A5FA" strokeWidth="2" />
           <rect x="25" y="7" width="37" height="38" rx="10" fill="#2563EB" />
           <rect x="25" y="7" width="37" height="38" rx="10" fill="white" fillOpacity="0.12" />
@@ -678,7 +805,7 @@ export const QuickPracticeTileArt: React.FC<{
       );
     case 'shadowing':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12" aria-hidden="true">
+        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
           <path d="M18 32V26C18 16 26 9 36 9C46 9 54 16 54 26V32" stroke="#EA580C" strokeWidth="5.5" strokeLinecap="round" />
           <rect x="12" y="27" width="11" height="19" rx="5.5" fill="#FB923C" />
           <rect x="49" y="27" width="11" height="19" rx="5.5" fill="#FB923C" />
@@ -687,7 +814,7 @@ export const QuickPracticeTileArt: React.FC<{
       );
     case 'dialogue':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12" aria-hidden="true">
+        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
           <rect x="8" y="8" width="38" height="26" rx="12" fill="#7C3AED" />
           <path d="M17 34L13 42L25 34Z" fill="#7C3AED" />
           <rect x="26" y="22" width="38" height="24" rx="12" fill="#F5F3FF" stroke="#8B5CF6" strokeWidth="2" />
@@ -698,7 +825,7 @@ export const QuickPracticeTileArt: React.FC<{
       );
     case 'reading':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12" aria-hidden="true">
+        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
           <path d="M10 14C10 11 13 9 16 9H34V46H16C13 46 10 44 10 41V14Z" fill="#059669" />
           <path d="M62 14C62 11 59 9 56 9H38V46H56C59 46 62 44 62 41V14Z" fill="#34D399" />
           <path d="M17 19H28M17 26H28M17 33H25" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
@@ -707,7 +834,7 @@ export const QuickPracticeTileArt: React.FC<{
       );
     case 'builder':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12" aria-hidden="true">
+        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
           <rect x="8" y="10" width="24" height="16" rx="6" fill="var(--color-accent)" />
           <rect x="38" y="10" width="26" height="16" rx="6" fill="var(--hero-bar-to)" />
           <rect x="16" y="31" width="40" height="16" rx="6" fill="var(--color-forest)" />
@@ -716,7 +843,7 @@ export const QuickPracticeTileArt: React.FC<{
       );
     case 'writing':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12" aria-hidden="true">
+        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
           <rect x="14" y="8" width="34" height="40" rx="8" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2" />
           <path d="M22 19H40M22 27H38M22 35H32" stroke="#D97706" strokeWidth="2.5" strokeLinecap="round" />
           <path d="M44 38L57 18L63 22L50 42L43 44L44 38Z" fill="#D97706" />
@@ -807,6 +934,13 @@ const HILL_PALETTES: Record<
     tree1: '#5B21B6', tree2: '#8B5CF6', tree3: '#3B0764',
     trunk: '#2E1065', dot1: '#FEF08A', dot2: '#EDE9FE', dot3: '#C4B5FD',
   },
+  monochrome: {
+    b1: '#D4D4D8', b2: '#A1A1AA',
+    m1: '#71717A', m2: '#3F3F46',
+    f1: '#27272A', f2: '#18181B',
+    tree1: '#3F3F46', tree2: '#71717A', tree3: '#18181B',
+    trunk: '#111113', dot1: '#FFFFFF', dot2: '#E4E4E7', dot3: '#A1A1AA',
+  },
 };
 
 export const MeadowHillsSvg: React.FC<{ className?: string; palette?: ColorPalette }> = ({
@@ -867,6 +1001,18 @@ export const MeadowHillsSvg: React.FC<{ className?: string; palette?: ColorPalet
           <path d="M180 32L181.5 36L185.5 37.5L181.5 39L180 43L178.5 39L174.5 37.5L178.5 36L180 32Z" fill="#FEF08A" />
           <path d="M412 24L413.2 27.5L416.7 28.7L413.2 30L412 33.5L410.8 30L407.3 28.7L410.8 27.5L412 24Z" fill="#FEF08A" />
         </>
+      ) : palette === 'monochrome' ? (
+        <>
+          {/* Sumi-e Ink Bamboo Grove, Serene Pine & Silver Moon */}
+          <circle cx="448" cy="28" r="11" fill="#F4F4F5" opacity="0.72" />
+          <rect x="524" y="24" width="4" height="52" rx="2" fill={h.tree3} />
+          <rect x="536" y="34" width="3.5" height="44" rx="1.75" fill={h.tree1} />
+          <path d="M526 34C517 31 513 27 516 24C522 25 526 29 526 34Z" fill={h.tree1} />
+          <path d="M528 42C537 39 542 35 539 32C533 33 529 37 528 42Z" fill={h.tree2} />
+          <path d="M539 48C547 45 552 42 549 39C544 40 540 44 539 48Z" fill={h.tree1} />
+          <path d="M58 40L71 72H45L58 40Z" fill={h.tree1} />
+          <path d="M58 52L74 82H42L58 52Z" fill={h.tree3} />
+        </>
       ) : (
         <>
           {/* Stylized Meadow / Sakura / Savanna Trees */}
@@ -890,4 +1036,78 @@ export const MeadowHillsSvg: React.FC<{ className?: string; palette?: ColorPalet
       <circle cx="442" cy="93" r="2.2" fill={h.dot3} />
     </svg>
   );
+};
+
+/* ============================================================================
+ * INTERFACE STYLE MINIATURE PREVIEW (Pure SVG — immune to active [data-style])
+ * ============================================================================ */
+export const UiStylePreview: React.FC<{ styleId: UiStyle; className?: string }> = ({
+  styleId,
+  className = 'w-full h-11',
+}) => {
+  switch (styleId) {
+    case 'sharply':
+      return (
+        <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
+          {/* Architectural dot grid + crisp hard-offset card */}
+          <rect x="2" y="2" width="84" height="40" rx="1" fill="var(--color-paper)" stroke="var(--color-rule)" strokeWidth="1" />
+          <rect x="13" y="10" width="64" height="26" rx="1" fill="var(--color-ink)" opacity="0.85" />
+          <rect x="10" y="7" width="64" height="26" rx="1" fill="var(--color-paper-2)" stroke="var(--color-ink)" strokeWidth="1.4" />
+          <rect x="16" y="13" width="24" height="4" rx="0.5" fill="var(--color-ink)" />
+          <rect x="16" y="20" width="16" height="2.5" rx="0.5" fill="var(--color-muted)" opacity="0.65" />
+          <rect x="49" y="15" width="19" height="10" rx="1" fill="var(--color-accent)" stroke="var(--color-ink)" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'materialyou':
+      return (
+        <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
+          {/* Borderless tonal surface + pillowy M3 pill */}
+          <rect x="2" y="2" width="84" height="40" rx="14" fill="var(--color-accent-soft)" opacity="0.65" />
+          <rect x="8" y="8" width="72" height="28" rx="13" fill="var(--color-paper-2)" opacity="0.92" />
+          <rect x="15" y="15" width="22" height="4.5" rx="2.25" fill="var(--color-ink)" opacity="0.85" />
+          <rect x="15" y="22.5" width="14" height="3" rx="1.5" fill="var(--color-muted)" opacity="0.5" />
+          <rect x="46" y="14" width="27" height="14" rx="7" fill="var(--color-accent)" />
+        </svg>
+      );
+    case 'apple':
+      return (
+        <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
+          {/* Soft refracted backdrop glow + frosted specular glass card */}
+          <rect x="2" y="2" width="84" height="40" rx="11" fill="var(--color-paper)" />
+          <circle cx="26" cy="14" r="14" fill="var(--color-accent)" opacity="0.22" />
+          <circle cx="68" cy="30" r="13" fill="var(--color-accent)" opacity="0.16" />
+          <rect x="9" y="8" width="70" height="28" rx="9" fill="var(--color-paper-2)" fillOpacity="0.72" stroke="var(--color-rule)" strokeWidth="1" />
+          <line x1="17" y1="9" x2="71" y2="9" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="1.2" strokeLinecap="round" />
+          <rect x="16" y="15" width="22" height="4" rx="2" fill="var(--color-ink)" opacity="0.85" />
+          <rect x="16" y="22" width="15" height="2.6" rx="1.3" fill="var(--color-muted)" opacity="0.55" />
+          <rect x="48" y="15" width="24" height="12" rx="6" fill="var(--color-accent)" opacity="0.92" />
+        </svg>
+      );
+    case 'editorial':
+      return (
+        <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
+          {/* Flat archival paper + hairline rule + serif Aa */}
+          <rect x="2" y="2" width="84" height="40" rx="5" fill="var(--color-paper)" stroke="var(--color-rule)" strokeWidth="1" />
+          <rect x="9" y="7" width="70" height="30" rx="4" fill="var(--color-paper-2)" stroke="var(--color-ink)" strokeOpacity="0.22" strokeWidth="1" />
+          <text x="15" y="24" fill="var(--color-ink)" fontSize="14" fontWeight="600" fontFamily="Georgia, serif">
+            Aa
+          </text>
+          <line x1="15" y1="29" x2="43" y2="29" stroke="var(--color-ink)" strokeOpacity="0.25" strokeWidth="1" />
+          <rect x="50" y="16" width="22" height="11" rx="2.5" fill="var(--color-ink)" />
+        </svg>
+      );
+    case 'default':
+    default:
+      return (
+        <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
+          {/* Soft rounded Studio card + tactile 3D bottom-ledge button */}
+          <rect x="2" y="2" width="84" height="40" rx="12" fill="var(--color-paper)" stroke="var(--color-rule)" strokeWidth="1" />
+          <rect x="9" y="8" width="70" height="28" rx="10" fill="var(--color-paper-2)" stroke="var(--color-rule)" strokeWidth="1" />
+          <rect x="16" y="14.5" width="22" height="4.2" rx="2.1" fill="var(--color-ink)" opacity="0.85" />
+          <rect x="16" y="22" width="15" height="2.8" rx="1.4" fill="var(--color-muted)" opacity="0.55" />
+          <rect x="48" y="16.5" width="24" height="11.5" rx="5.75" fill="var(--btn-edge)" />
+          <rect x="48" y="14.5" width="24" height="11" rx="5.5" fill="var(--color-accent)" />
+        </svg>
+      );
+  }
 };

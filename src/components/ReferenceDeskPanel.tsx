@@ -11,6 +11,8 @@ import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
+import { motion } from 'motion/react';
+import { CollapsePanel, NATIVE_SHEET_EASE, TAB_SPRING } from './MotionPrimitives';
 
 interface ReferenceDeskPanelProps {
   store: AppStore;
@@ -383,24 +385,34 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 label: `${t('ref.pronunciation')} (${MINIMAL_PAIRS.length + PRONUNCIATION_TRAPS.length})`,
               },
             ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setTab(item.id);
-                setQuery('');
-                setExprPicked(null);
-              }}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-[10px] border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
-                tab === item.id
-                  ? 'bg-ink text-paper border-ink'
-                  : 'bg-paper-2 border-rule text-ink-2 hover:border-ink/40'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+          ).map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setTab(item.id);
+                  setQuery('');
+                  setExprPicked(null);
+                }}
+                className={`no-press relative px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                  active
+                    ? 'text-paper border-transparent'
+                    : 'bg-paper-2 border-rule text-ink-2 hover:border-ink/40'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="ref-tab-pill"
+                    transition={TAB_SPRING}
+                    className="absolute inset-0 rounded-xl bg-ink shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -432,6 +444,12 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
         </div>
       </div>
 
+      <motion.div
+        key={tab}
+        initial={{ opacity: 0.01, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: NATIVE_SHEET_EASE }}
+      >
       {/* TAB 1: IRREGULAR VERBS */}
       {tab === 'irregular' && (
         <div className="space-y-5">
@@ -470,10 +488,10 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
             </button>
           </div>
 
-          {drillOpen && (
+          <CollapsePanel open={drillOpen}>
             <form
               onSubmit={handleCheckDrill}
-              className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-6 space-y-4"
+              className="rounded-2xl border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-5 sm:p-6 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -558,7 +576,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 </div>
               </div>
             </form>
-          )}
+          </CollapsePanel>
 
           <div className="overflow-x-auto border-t border-ink">
             <table className="w-full text-left border-collapse">
@@ -738,7 +756,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               return (
                 <article
                   key={item.verb}
-                  className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 -mx-2 rounded-lg transition-colors"
+                  className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 rounded-lg transition-colors"
                 >
                   <div className="md:col-span-3">
                     <h3 className="font-display text-lg font-semibold text-ink">{item.verb}</h3>
@@ -915,7 +933,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               return (
                 <article
                   key={item.expression}
-                  className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 -mx-2 rounded-lg transition-colors"
+                  className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 rounded-lg transition-colors"
                 >
                   <div className="md:col-span-4">
                     <h3 className="font-display text-lg font-semibold text-ink">{item.expression}</h3>
@@ -1376,7 +1394,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 {filteredMinimalPairs.map((pair) => (
                   <article
                     key={pair.id}
-                    className="py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 -mx-2 rounded-lg transition-colors"
+                    className="py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 rounded-lg transition-colors"
                   >
                     <div className="lg:col-span-2">
                       <p className="font-mono text-xs font-semibold text-accent">{pair.contrast}</p>
@@ -1442,7 +1460,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 {filteredTraps.map((item) => (
                   <article
                     key={item.word}
-                    className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 -mx-2 rounded-lg transition-colors"
+                    className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 rounded-lg transition-colors"
                   >
                     <div className="md:col-span-3">
                       <div className="flex items-baseline gap-2 flex-wrap">
@@ -1472,6 +1490,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           )}
         </div>
       )}
+      </motion.div>
     </div>
   );
 };

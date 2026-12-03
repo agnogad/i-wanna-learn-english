@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Search, Volume2, X } from 'lucide-react';
+import { SNAPPY_SPRING, useScrollLock } from './MotionPrimitives';
 import type { Level, NavTab, VocabItem } from '../types';
 import { ALL_VOCABULARY } from '../data/vocabulary';
 import { ALL_GRAMMAR_LESSONS } from '../data/grammar';
@@ -39,13 +41,15 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
 }) => {
   const { t } = useI18n();
   const [query, setQuery] = useState<string>('');
+  const deferredQuery = useDeferredValue(query);
   const inputRef = useRef<HTMLInputElement>(null);
+  useScrollLock(open);
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      window.setTimeout(() => inputRef.current?.focus(), 20);
-    }
+    if (!open) return;
+    setQuery('');
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 20);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
   useEffect(() => {
@@ -60,12 +64,30 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
   }, [open, onClose]);
 
   const allVocab = useMemo(
-    () => [...customVocab, ...ALL_VOCABULARY],
-    [customVocab]
+    () => (open ? [...customVocab, ...ALL_VOCABULARY] : []),
+    [open, customVocab]
   );
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    if (!open) {
+      return {
+        grammar: [],
+        vocab: [],
+        irregular: [],
+        phrasal: [],
+        idioms: [],
+        families: [],
+        readings: [],
+        writing: [],
+        dialogues: [],
+        listening: [],
+        pronunciation: [],
+        traps: [],
+        shadowing: [],
+      };
+    }
+
+    const q = deferredQuery.trim().toLowerCase();
     if (!q) {
       return {
         grammar: ALL_GRAMMAR_LESSONS.slice(0, 4),
@@ -198,9 +220,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
       traps,
       shadowing,
     };
-  }, [query, allVocab]);
-
-  if (!open) return null;
+  }, [open, deferredQuery, allVocab]);
 
   const hasAny =
     results.grammar.length > 0 ||
@@ -218,14 +238,28 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
     results.shadowing.length > 0;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-scrim backdrop-blur-xs px-2.5 sm:px-4 pt-3 sm:pt-[10vh] pb-6 t-scrim-enter"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Quick offline lookup"
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-2xl rounded-[24px] border border-rule bg-paper surface-float overflow-hidden flex flex-col max-h-[82vh] sm:max-h-[78vh] t-modal-enter">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="quick-search-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
+          className="fixed inset-0 z-50 overflow-hidden flex items-start justify-center bg-scrim px-2.5 sm:px-4 pt-3 sm:pt-[10vh] pb-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick offline lookup"
+        >
+          <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+          <motion.div
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.985 }}
+            transition={SNAPPY_SPRING}
+            style={{ willChange: 'transform, opacity' }}
+            className="relative z-10 w-full max-w-2xl rounded-[24px] border border-rule bg-paper surface-float overflow-hidden flex flex-col max-h-[82vh] sm:max-h-[78vh]"
+          >
         {/* Search Bar */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-rule bg-paper">
           <Search className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
@@ -248,7 +282,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
         </div>
 
         {/* Results */}
-        <div className="overflow-y-auto p-4 sm:p-5 space-y-6">
+        <div className="overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-6">
           {!hasAny ? (
             <p className="text-sm text-muted text-center py-8">
               {t('search.noMatch', { query })}
@@ -270,7 +304,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onJumpToGrammar(g.id);
                           onClose();
                         }}
-                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                        className="w-full py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">
@@ -481,7 +515,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onJumpToPractice('reading', r.level);
                           onClose();
                         }}
-                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                        className="w-full py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">{r.title}</p>
@@ -511,7 +545,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onJumpToPractice('writing', w.level);
                           onClose();
                         }}
-                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                        className="w-full py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">{w.title}</p>
@@ -541,7 +575,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onJumpToPractice('dialogue', d.level);
                           onClose();
                         }}
-                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                        className="w-full py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">{d.title}</p>
@@ -635,7 +669,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onJumpToListening(v.id, v.level);
                           onClose();
                         }}
-                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                        className="w-full py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">{v.title}</p>
@@ -665,7 +699,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onJumpToShadowing(s.id);
                           onClose();
                         }}
-                        className="w-full py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                        className="w-full py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">{s.title}</p>
@@ -694,7 +728,9 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
             <span>{t('search.cmdToggle')}</span>
           </span>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

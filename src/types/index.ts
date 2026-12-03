@@ -308,7 +308,9 @@ export interface ListeningProgress {
   lastAttempt: string; // YYYY-MM-DD
 }
 
-export type ColorPalette = 'meadow' | 'ocean' | 'sakura' | 'sunset' | 'cosmic';
+export type ColorPalette = 'meadow' | 'ocean' | 'sakura' | 'sunset' | 'cosmic' | 'monochrome';
+
+export type UiStyle = 'default' | 'sharply' | 'materialyou' | 'apple' | 'editorial';
 
 export type UiLanguage = 'en' | 'tr' | 'ru';
 export type UiLanguagePreference = 'auto' | UiLanguage;
@@ -317,6 +319,7 @@ export interface UserStoreData {
   version: number;
   theme: 'light' | 'dark';
   palette: ColorPalette;
+  uiStyle?: UiStyle;
   uiLanguage?: UiLanguagePreference;
   audioPrefs: AudioPreferences;
   vocabProgress: Record<string, VocabProgress>;
@@ -324,6 +327,13 @@ export interface UserStoreData {
   grammarProgress: Record<string, GrammarProgress>;
   grammarNotes: Record<string, string>;
   missedGrammarIds: string[];
+  missedListeningIds: string[];
+  mistakeFixedCount?: number;
+  customDecks: string[];
+  streakFreezes: number;
+  streakFreezeEarnedTier?: number;
+  frozenDates: string[];
+  claimedQuestIds: string[];
   completedShadowing: string[];
   customShadowing: ShadowingLesson[];
   completedExercises: string[];

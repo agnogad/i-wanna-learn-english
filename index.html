@@ -38,10 +38,29 @@
             document.documentElement.classList.add('dark');
           }
           var pal = localStorage.getItem('iwle_palette');
-          if (pal === 'meadow' || pal === 'ocean' || pal === 'sakura' || pal === 'sunset' || pal === 'cosmic') {
+          if (
+            pal === 'meadow' ||
+            pal === 'ocean' ||
+            pal === 'sakura' ||
+            pal === 'sunset' ||
+            pal === 'cosmic' ||
+            pal === 'monochrome'
+          ) {
             document.documentElement.dataset.palette = pal;
           } else {
             document.documentElement.dataset.palette = 'meadow';
+          }
+          var st = localStorage.getItem('iwle_ui_style');
+          if (
+            st === 'default' ||
+            st === 'sharply' ||
+            st === 'materialyou' ||
+            st === 'apple' ||
+            st === 'editorial'
+          ) {
+            document.documentElement.dataset.style = st;
+          } else {
+            document.documentElement.dataset.style = 'default';
           }
         } catch (e) {}
       })();

@@ -23,6 +23,18 @@ import { LISTENING_VIDEOS } from '../data/listeningVideos';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
+import { motion } from 'motion/react';
+import {
+  AudioWaveBars,
+  CelebrationBurst,
+  CollapsePanel,
+  EASE_OUT_EXPO,
+  NATIVE_SHEET_EASE,
+  SNAPPY_SPRING,
+  TAB_SPRING,
+} from './MotionPrimitives';
+import { InteractiveText } from './InteractiveText';
+import { WordLookupModal, type ActiveWordLookup } from './WordLookupModal';
 
 interface ListeningLabPanelProps {
   store: AppStore;
@@ -44,7 +56,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
   hideCompleted = false,
   initialVideoId,
 }) => {
-  const { data, recordListeningResult, addCustomVocab } = store;
+  const { data, recordListeningResult, recordListeningAnswer, addCustomVocab } = store;
   const { t } = useI18n();
   const isOnline = useOnlineStatus();
   const stageTopRef = useRef<HTMLDivElement>(null);
@@ -72,6 +84,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
   const [isSpeakingSummary, setIsSpeakingSummary] = useState<boolean>(false);
   const [savedTerms, setSavedTerms] = useState<Record<string, boolean>>({});
   const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
+  const [lookupWord, setLookupWord] = useState<ActiveWordLookup | null>(null);
 
   const levelVideos = useMemo(
     () => LISTENING_VIDEOS.filter((v) => v.level === level),
@@ -192,6 +205,9 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
   const handleSubmitQuiz = () => {
     if (!allAnswered || submitted) return;
     setSubmitted(true);
+    for (const q of activeVideo.questions) {
+      recordListeningAnswer(q.id, answers[q.id] === q.answerIndex);
+    }
     recordListeningResult(activeVideo.id, correctCount, activeVideo.questions.length);
   };
 
@@ -298,11 +314,15 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
           <button
             type="button"
             onClick={handleToggleSummaryAudio}
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-1.5 font-semibold text-ink-2 hover:border-ink/40 transition-colors min-h-[36px]"
+            className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 font-semibold transition-colors min-h-[36px] ${
+              isSpeakingSummary
+                ? 'border-accent bg-accent-soft text-accent-soft-ink'
+                : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
+            }`}
           >
             {isSpeakingSummary ? (
               <>
-                <Square className="w-3 h-3 text-accent fill-current" aria-hidden="true" />
+                <AudioWaveBars active className="text-accent" />
                 <span>{t('listen.stopSummary')}</span>
               </>
             ) : (
@@ -383,13 +403,16 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
               const thumbFailed = Boolean(failedThumbs[video.id]);
 
               return (
-                <button
+                <motion.button
                   key={video.id}
                   type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={SNAPPY_SPRING}
                   onClick={() => handleSelectVideo(video.id)}
-                  className={`shrink-0 w-[256px] lg:w-full snap-start rounded-2xl border p-2.5 text-left transition-all flex gap-3 items-start ${
+                  className={`no-press group shrink-0 w-[256px] lg:w-full snap-start rounded-2xl border p-2.5 text-left transition-colors flex gap-3 items-start ${
                     isSelected
-                      ? 'border-accent bg-accent-soft/70 ring-1 ring-accent/40'
+                      ? 'border-accent bg-accent-soft/75 ring-1 ring-accent/40 shadow-xs'
                       : 'border-rule bg-paper-2 hover:border-accent/50'
                   }`}
                 >
@@ -404,7 +427,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                         onError={() =>
                           setFailedThumbs((prev) => ({ ...prev, [video.id]: true }))
                         }
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-paper-3 to-paper-2 text-muted">
@@ -439,7 +462,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                       {prog ? ` · ${t('common.best')} ${prog.bestScore}%` : ''}
                     </p>
                   </div>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -477,47 +500,98 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
               type="button"
               onClick={() => setStage('watch')}
               aria-pressed={stage === 'watch'}
-              className={`rounded-lg py-2 px-3 text-xs sm:text-sm font-bold transition-colors min-h-[42px] whitespace-nowrap ${
+              className={`no-press relative rounded-lg py-2 px-3 text-xs sm:text-sm font-bold transition-colors min-h-[42px] whitespace-nowrap ${
                 stage === 'watch'
-                  ? 'bg-accent text-accent-ink shadow-xs'
+                  ? 'text-accent-ink'
                   : 'text-muted hover:text-ink'
               }`}
             >
-              {t('listen.stepWatch')}
+              {stage === 'watch' && (
+                <motion.span
+                  layoutId="listening-stage-pill"
+                  transition={TAB_SPRING}
+                  className="absolute inset-0 rounded-lg bg-accent shadow-xs"
+                />
+              )}
+              <span className="relative z-10">{t('listen.stepWatch')}</span>
             </button>
             <button
               type="button"
               onClick={handleStartQuiz}
               aria-pressed={stage === 'quiz'}
-              className={`rounded-lg py-2 px-3 text-xs sm:text-sm font-bold transition-colors min-h-[42px] whitespace-nowrap ${
+              className={`no-press relative rounded-lg py-2 px-3 text-xs sm:text-sm font-bold transition-colors min-h-[42px] whitespace-nowrap ${
                 stage === 'quiz'
-                  ? 'bg-accent text-accent-ink shadow-xs'
+                  ? 'text-accent-ink'
                   : 'text-muted hover:text-ink'
               }`}
             >
-              {t('listen.stepQuiz', { count: activeVideo.questions.length })}
+              {stage === 'quiz' && (
+                <motion.span
+                  layoutId="listening-stage-pill"
+                  transition={TAB_SPRING}
+                  className="absolute inset-0 rounded-lg bg-accent shadow-xs"
+                />
+              )}
+              <span className="relative z-10">
+                {t('listen.stepQuiz', { count: activeVideo.questions.length })}
+              </span>
             </button>
           </div>
         </div>
 
+        <motion.div
+          key={`${activeVideo.id}-${stage}`}
+          initial={{ opacity: 0.01, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18, ease: NATIVE_SHEET_EASE }}
+        >
         {/* STAGE 1: WATCH & PREPARE */}
         {stage === 'watch' && (
           <div className="space-y-6">
             {renderVideoPlayer()}
 
             {/* Summary & Listening Tip */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              <div className="rounded-2xl border border-rule bg-paper p-4 space-y-1.5">
-                <h3 className="text-xs font-bold text-ink">{t('listen.whatCovers')}</h3>
-                <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
-                  {activeVideo.summary}
-                </p>
+            <div className="space-y-2">
+              <div className="flex items-center justify-end">
+                <span className="text-[11px] font-semibold text-accent">
+                  {t('dict.tapAnyWord')}
+                </span>
               </div>
-              <div className="rounded-2xl border border-rule bg-paper p-4 space-y-1.5">
-                <h3 className="text-xs font-bold text-accent">{t('listen.focusTip')}</h3>
-                <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
-                  {activeVideo.listeningTip}
-                </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div className="rounded-2xl border border-rule bg-paper p-4 space-y-1.5">
+                  <h3 className="text-xs font-bold text-ink">{t('listen.whatCovers')}</h3>
+                  <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
+                    <InteractiveText
+                      text={activeVideo.summary}
+                      customVocab={data.customVocab}
+                      onSelectWord={(word, contextSentence) =>
+                        setLookupWord({
+                          word,
+                          contextSentence,
+                          level: activeVideo.level,
+                          accent: activeVideo.accent === 'British (UK)' ? 'en-GB' : 'en-US',
+                        })
+                      }
+                    />
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-rule bg-paper p-4 space-y-1.5">
+                  <h3 className="text-xs font-bold text-accent">{t('listen.focusTip')}</h3>
+                  <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
+                    <InteractiveText
+                      text={activeVideo.listeningTip}
+                      customVocab={data.customVocab}
+                      onSelectWord={(word, contextSentence) =>
+                        setLookupWord({
+                          word,
+                          contextSentence,
+                          level: activeVideo.level,
+                          accent: activeVideo.accent === 'British (UK)' ? 'en-GB' : 'en-US',
+                        })
+                      }
+                    />
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -537,8 +611,34 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                       className="rounded-2xl border border-rule bg-paper p-3.5 flex flex-col justify-between gap-2.5"
                     >
                       <div className="space-y-1">
-                        <p className="text-sm font-bold text-ink">{item.term}</p>
-                        <p className="text-xs text-muted leading-relaxed">{item.meaning}</p>
+                        <p className="text-sm font-bold text-ink">
+                          <InteractiveText
+                            text={item.term}
+                            customVocab={data.customVocab}
+                            onSelectWord={(word) =>
+                              setLookupWord({
+                                word,
+                                contextSentence: item.example,
+                                level: activeVideo.level,
+                                accent: activeVideo.accent === 'British (UK)' ? 'en-GB' : 'en-US',
+                              })
+                            }
+                          />
+                        </p>
+                        <p className="text-xs text-muted leading-relaxed">
+                          <InteractiveText
+                            text={item.meaning}
+                            customVocab={data.customVocab}
+                            onSelectWord={(word) =>
+                              setLookupWord({
+                                word,
+                                contextSentence: item.example,
+                                level: activeVideo.level,
+                                accent: activeVideo.accent === 'British (UK)' ? 'en-GB' : 'en-US',
+                              })
+                            }
+                          />
+                        </p>
                       </div>
                       <div className="flex items-center justify-between gap-2 pt-1 border-t border-rule-2">
                         <button
@@ -623,7 +723,9 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                   <ChevronDown className="w-4 h-4 text-muted" aria-hidden="true" />
                 )}
               </button>
-              {showQuizPlayer && <div className="p-4 pt-1 border-t border-rule">{renderVideoPlayer()}</div>}
+              <CollapsePanel open={showQuizPlayer}>
+                <div className="p-4 pt-1 border-t border-rule">{renderVideoPlayer()}</div>
+              </CollapsePanel>
             </div>
 
             {/* Questions List */}
@@ -669,9 +771,9 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                             'border-accent bg-accent-soft text-accent-soft-ink font-semibold ring-1 ring-accent/35';
                         } else if (submitted) {
                           if (optIdx === q.answerIndex) {
-                            style = 'border-ok bg-ok-soft text-ok-ink font-semibold';
+                            style = 'border-ok bg-ok-soft text-ok-ink font-semibold animate-pop-success';
                           } else if (isSelected && optIdx !== q.answerIndex) {
-                            style = 'border-err bg-err-soft text-err-ink';
+                            style = 'border-err bg-err-soft text-err-ink animate-shake-gentle';
                           } else {
                             style = 'border-rule bg-paper-2 text-muted opacity-65';
                           }
@@ -754,8 +856,14 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="rounded-2xl border border-rule bg-paper p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.97, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                className="relative overflow-hidden rounded-2xl border border-rule bg-paper p-5 space-y-4"
+              >
+                <CelebrationBurst active={scorePct >= 75} />
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     {scorePct >= 75 ? (
                       <CheckCircle2 className="w-6 h-6 text-ok shrink-0" aria-hidden="true" />
@@ -774,7 +882,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative z-10 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleRetryQuiz}
@@ -801,11 +909,18 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                     </button>
                   )}
                 </div>
-              </div>
+              </motion.div>
             )}
           </div>
         )}
+        </motion.div>
       </div>
+
+      <WordLookupModal
+        active={lookupWord}
+        onClose={() => setLookupWord(null)}
+        store={store}
+      />
     </div>
   );
 };

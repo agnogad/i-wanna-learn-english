@@ -1,5 +1,5 @@
 /* IWLE (I Wanna Learn English) — Multi-Theme Companion Design System
- * 5 Handcrafted Color Worlds (Meadow · Ocean · Sakura · Sunset · Cosmic) × Light & Dark Modes
+ * 6 Handcrafted Color Worlds (Meadow · Ocean · Sakura · Sunset · Cosmic · Monochrome) × Light & Dark Modes
  * Outfit (Display/Numbers) + Plus Jakarta Sans (UI/Body) + IBM Plex Mono (IPA/Data)
  * Compositor-only physical motion · 44px+ touch targets · Reduced-motion safe
  */
@@ -653,6 +653,223 @@
   --color-scrim: rgba(8, 4, 18, 0.74);
 }
 
+/* ============================================================================
+ * 6. MONOCHROME PALETTE (Editorial Ink & Graphite · Companion: Noir)
+ *    100% Zero-Chroma Black, White & Neutral Gray in Light & Dark Modes
+ * ============================================================================ */
+[data-palette="monochrome"] {
+  --color-paper: #f4f4f5;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #e8e8eb;
+
+  --color-ink: #0a0a0b;
+  --color-ink-2: #27272a;
+  --color-muted: #63636b;
+
+  --color-rule: #d8d8dd;
+  --color-rule-2: #eaeaee;
+
+  --color-accent: #18181b;
+  --color-accent-hover: #2c2c31;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e6e6ea;
+  --color-accent-soft-ink: #111113;
+  --color-focus: #18181b;
+
+  --color-forest: #111113;
+  --color-forest-2: #27272a;
+  --color-forest-border: #3c3c42;
+
+  --bg-glow-1: rgba(0, 0, 0, 0.055);
+  --bg-glow-2: rgba(0, 0, 0, 0.035);
+  --bg-glow-3: rgba(0, 0, 0, 0.025);
+
+  --forest-glow-1: rgba(255, 255, 255, 0.14);
+  --forest-glow-2: rgba(255, 255, 255, 0.07);
+  --forest-ring: rgba(255, 255, 255, 0.12);
+  --forest-shadow: rgba(0, 0, 0, 0.36);
+
+  --hero-kicker: #e4e4e7;
+  --hero-bar-from: #a1a1aa;
+  --hero-bar-to: #ffffff;
+  --hero-thumb-bg: #3f3f46;
+  --hero-thumb-border: #111113;
+
+  --btn-from: #2c2c31;
+  --btn-to: #111113;
+  --btn-hover-from: #3b3b42;
+  --btn-hover-to: #1b1b1f;
+  --btn-edge: #000000;
+  --btn-shadow: rgba(0, 0, 0, 0.28);
+  --btn-ink: #ffffff;
+
+  --node-active-from: #2e2e33;
+  --node-active-to: #111113;
+  --node-active-edge: #000000;
+  --node-active-ring: rgba(24, 24, 27, 0.16);
+  --node-active-shadow: rgba(0, 0, 0, 0.34);
+  --node-active-ink: #ffffff;
+
+  --node-done-from: #52525b;
+  --node-done-to: #34343a;
+  --node-done-edge: #18181b;
+  --node-done-shadow: rgba(0, 0, 0, 0.22);
+  --node-done-ink: #ffffff;
+
+  --node-up-from: #ffffff;
+  --node-up-to: #e4e4e7;
+  --node-up-ink: #52525b;
+  --node-up-border: #d4d4d8;
+  --node-up-edge: #b4b4bc;
+
+  --chart-met-from: #18181b;
+  --chart-met-to: #52525b;
+  --chart-mid-from: #71717a;
+  --chart-mid-to: #a1a1aa;
+  --heat-1: #d4d4d8;
+  --heat-2: #71717a;
+
+  --ribbon-from: #18181b;
+  --ribbon-via: #71717a;
+  --ribbon-to: #18181b;
+
+  /* Monochrome Semantic Feedback Tokens */
+  --color-ok: #18181b;
+  --color-ok-soft: #e7e7ea;
+  --color-ok-ink: #111113;
+
+  --color-warn: #52525b;
+  --color-warn-soft: #ededf0;
+  --color-warn-ink: #27272a;
+
+  --color-err: #3f3f46;
+  --color-err-soft: #e4e4e7;
+  --color-err-ink: #0a0a0b;
+
+  --color-scrim: rgba(9, 9, 11, 0.52);
+  --shadow-card: 0 3px 12px -2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-hover: 0 12px 26px -8px rgba(0, 0, 0, 0.13), 0 2px 6px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-float: 0 18px 44px -10px rgba(0, 0, 0, 0.22), 0 2px 10px rgba(0, 0, 0, 0.08);
+
+  /* Neutralize Tailwind chromatic utility scales so every badge/icon stays 100% pure monochrome */
+  --color-red-50: #f4f4f5; --color-red-100: #e8e8eb; --color-red-200: #d4d4d8; --color-red-300: #a1a1aa; --color-red-400: #71717a; --color-red-500: #3f3f46; --color-red-600: #27272a; --color-red-700: #18181b; --color-red-800: #111113; --color-red-900: #0a0a0b; --color-red-950: #09090b;
+  --color-orange-50: #f4f4f5; --color-orange-100: #e8e8eb; --color-orange-200: #d4d4d8; --color-orange-300: #a1a1aa; --color-orange-400: #71717a; --color-orange-500: #27272a; --color-orange-600: #18181b; --color-orange-700: #111113; --color-orange-800: #0a0a0b; --color-orange-900: #09090b; --color-orange-950: #18181b;
+  --color-amber-50: #f4f4f5; --color-amber-100: #e8e8eb; --color-amber-200: #d4d4d8; --color-amber-300: #a1a1aa; --color-amber-400: #71717a; --color-amber-500: #3f3f46; --color-amber-600: #27272a; --color-amber-700: #18181b; --color-amber-800: #111113; --color-amber-900: #0a0a0b; --color-amber-950: #18181b;
+  --color-yellow-50: #f4f4f5; --color-yellow-100: #e8e8eb; --color-yellow-200: #d4d4d8; --color-yellow-300: #a1a1aa; --color-yellow-400: #71717a; --color-yellow-500: #52525b; --color-yellow-600: #3f3f46; --color-yellow-700: #27272a; --color-yellow-800: #18181b; --color-yellow-900: #111113; --color-yellow-950: #18181b;
+  --color-lime-50: #f4f4f5; --color-lime-100: #e8e8eb; --color-lime-200: #d4d4d8; --color-lime-300: #a1a1aa; --color-lime-400: #71717a; --color-lime-500: #3f3f46; --color-lime-600: #27272a; --color-lime-700: #18181b; --color-lime-800: #111113; --color-lime-900: #0a0a0b; --color-lime-950: #18181b;
+  --color-green-50: #f4f4f5; --color-green-100: #e8e8eb; --color-green-200: #d4d4d8; --color-green-300: #a1a1aa; --color-green-400: #71717a; --color-green-500: #3f3f46; --color-green-600: #27272a; --color-green-700: #18181b; --color-green-800: #111113; --color-green-900: #0a0a0b; --color-green-950: #18181b;
+  --color-emerald-50: #f4f4f5; --color-emerald-100: #e8e8eb; --color-emerald-200: #d4d4d8; --color-emerald-300: #a1a1aa; --color-emerald-400: #71717a; --color-emerald-500: #3f3f46; --color-emerald-600: #27272a; --color-emerald-700: #18181b; --color-emerald-800: #111113; --color-emerald-900: #0a0a0b; --color-emerald-950: #18181b;
+  --color-teal-50: #f4f4f5; --color-teal-100: #e8e8eb; --color-teal-200: #d4d4d8; --color-teal-300: #a1a1aa; --color-teal-400: #71717a; --color-teal-500: #3f3f46; --color-teal-600: #27272a; --color-teal-700: #18181b; --color-teal-800: #111113; --color-teal-900: #0a0a0b; --color-teal-950: #18181b;
+  --color-cyan-50: #f4f4f5; --color-cyan-100: #e8e8eb; --color-cyan-200: #d4d4d8; --color-cyan-300: #a1a1aa; --color-cyan-400: #71717a; --color-cyan-500: #3f3f46; --color-cyan-600: #27272a; --color-cyan-700: #18181b; --color-cyan-800: #111113; --color-cyan-900: #0a0a0b; --color-cyan-950: #18181b;
+  --color-sky-50: #f4f4f5; --color-sky-100: #e8e8eb; --color-sky-200: #d4d4d8; --color-sky-300: #a1a1aa; --color-sky-400: #71717a; --color-sky-500: #3f3f46; --color-sky-600: #27272a; --color-sky-700: #18181b; --color-sky-800: #111113; --color-sky-900: #0a0a0b; --color-sky-950: #18181b;
+  --color-blue-50: #f4f4f5; --color-blue-100: #e8e8eb; --color-blue-200: #d4d4d8; --color-blue-300: #a1a1aa; --color-blue-400: #71717a; --color-blue-500: #3f3f46; --color-blue-600: #27272a; --color-blue-700: #18181b; --color-blue-800: #111113; --color-blue-900: #0a0a0b; --color-blue-950: #18181b;
+  --color-indigo-50: #f4f4f5; --color-indigo-100: #e8e8eb; --color-indigo-200: #d4d4d8; --color-indigo-300: #a1a1aa; --color-indigo-400: #71717a; --color-indigo-500: #3f3f46; --color-indigo-600: #27272a; --color-indigo-700: #18181b; --color-indigo-800: #111113; --color-indigo-900: #0a0a0b; --color-indigo-950: #18181b;
+  --color-violet-50: #f4f4f5; --color-violet-100: #e8e8eb; --color-violet-200: #d4d4d8; --color-violet-300: #a1a1aa; --color-violet-400: #71717a; --color-violet-500: #3f3f46; --color-violet-600: #27272a; --color-violet-700: #18181b; --color-violet-800: #111113; --color-violet-900: #0a0a0b; --color-violet-950: #18181b;
+  --color-purple-50: #f4f4f5; --color-purple-100: #e8e8eb; --color-purple-200: #d4d4d8; --color-purple-300: #a1a1aa; --color-purple-400: #71717a; --color-purple-500: #3f3f46; --color-purple-600: #27272a; --color-purple-700: #18181b; --color-purple-800: #111113; --color-purple-900: #0a0a0b; --color-purple-950: #18181b;
+  --color-fuchsia-50: #f4f4f5; --color-fuchsia-100: #e8e8eb; --color-fuchsia-200: #d4d4d8; --color-fuchsia-300: #a1a1aa; --color-fuchsia-400: #71717a; --color-fuchsia-500: #3f3f46; --color-fuchsia-600: #27272a; --color-fuchsia-700: #18181b; --color-fuchsia-800: #111113; --color-fuchsia-900: #0a0a0b; --color-fuchsia-950: #18181b;
+  --color-pink-50: #f4f4f5; --color-pink-100: #e8e8eb; --color-pink-200: #d4d4d8; --color-pink-300: #a1a1aa; --color-pink-400: #71717a; --color-pink-500: #3f3f46; --color-pink-600: #27272a; --color-pink-700: #18181b; --color-pink-800: #111113; --color-pink-900: #0a0a0b; --color-pink-950: #18181b;
+  --color-rose-50: #f4f4f5; --color-rose-100: #e8e8eb; --color-rose-200: #d4d4d8; --color-rose-300: #a1a1aa; --color-rose-400: #71717a; --color-rose-500: #3f3f46; --color-rose-600: #27272a; --color-rose-700: #18181b; --color-rose-800: #111113; --color-rose-900: #0a0a0b; --color-rose-950: #18181b;
+}
+
+.dark[data-palette="monochrome"] {
+  --color-paper: #09090b;
+  --color-paper-2: #141417;
+  --color-paper-3: #1e1e23;
+
+  --color-ink: #fafafa;
+  --color-ink-2: #d4d4d8;
+  --color-muted: #91919b;
+
+  --color-rule: #2b2b31;
+  --color-rule-2: #202026;
+
+  --color-accent: #f4f4f5;
+  --color-accent-hover: #ffffff;
+  --color-accent-ink: #09090b;
+  --color-accent-soft: #26262c;
+  --color-accent-soft-ink: #f4f4f5;
+  --color-focus: #f4f4f5;
+
+  --color-forest: #121215;
+  --color-forest-2: #242429;
+  --color-forest-border: #3a3a42;
+
+  --bg-glow-1: rgba(255, 255, 255, 0.06);
+  --bg-glow-2: rgba(255, 255, 255, 0.035);
+  --bg-glow-3: rgba(255, 255, 255, 0.02);
+
+  --btn-from: #f4f4f5;
+  --btn-to: #d4d4d8;
+  --btn-hover-from: #ffffff;
+  --btn-hover-to: #e4e4e7;
+  --btn-edge: #71717a;
+  --btn-shadow: rgba(0, 0, 0, 0.55);
+  --btn-ink: #09090b;
+
+  --node-active-from: #f4f4f5;
+  --node-active-to: #d4d4d8;
+  --node-active-edge: #71717a;
+  --node-active-ring: rgba(244, 244, 245, 0.16);
+  --node-active-shadow: rgba(0, 0, 0, 0.55);
+  --node-active-ink: #09090b;
+
+  --node-done-from: #52525b;
+  --node-done-to: #34343a;
+  --node-done-edge: #18181b;
+  --node-done-shadow: rgba(0, 0, 0, 0.45);
+  --node-done-ink: #fafafa;
+
+  --node-up-from: #27272c;
+  --node-up-to: #18181c;
+  --node-up-ink: #c4c4cc;
+  --node-up-border: #383840;
+  --node-up-edge: #0c0c0e;
+
+  --chart-met-from: #d4d4d8;
+  --chart-met-to: #ffffff;
+  --chart-mid-from: #71717a;
+  --chart-mid-to: #a1a1aa;
+  --heat-1: #27272c;
+  --heat-2: #52525b;
+
+  --ribbon-from: #e4e4e7;
+  --ribbon-via: #71717a;
+  --ribbon-to: #e4e4e7;
+
+  --color-ok: #e4e4e7;
+  --color-ok-soft: #25252a;
+  --color-ok-ink: #f4f4f5;
+
+  --color-warn: #a1a1aa;
+  --color-warn-soft: #242429;
+  --color-warn-ink: #e4e4e7;
+
+  --color-err: #d4d4d8;
+  --color-err-soft: #2a2a30;
+  --color-err-ink: #fafafa;
+
+  --color-scrim: rgba(0, 0, 0, 0.78);
+
+  /* High-contrast silver/graphite neutral overrides for dark monochrome */
+  --color-red-400: #e4e4e7; --color-red-500: #d4d4d8; --color-red-600: #a1a1aa; --color-red-900: #27272a; --color-red-950: #1c1c20;
+  --color-orange-400: #f4f4f5; --color-orange-500: #e4e4e7; --color-orange-600: #d4d4d8; --color-orange-900: #2e2e34; --color-orange-950: #222227;
+  --color-amber-400: #f4f4f5; --color-amber-500: #e4e4e7; --color-amber-600: #d4d4d8; --color-amber-900: #2e2e34; --color-amber-950: #222227;
+  --color-yellow-400: #f4f4f5; --color-yellow-500: #e4e4e7; --color-yellow-600: #d4d4d8; --color-yellow-900: #2e2e34; --color-yellow-950: #222227;
+  --color-lime-400: #e4e4e7; --color-lime-500: #d4d4d8; --color-lime-600: #a1a1aa; --color-lime-900: #2e2e34; --color-lime-950: #222227;
+  --color-green-400: #e4e4e7; --color-green-500: #d4d4d8; --color-green-600: #a1a1aa; --color-green-900: #2e2e34; --color-green-950: #222227;
+  --color-emerald-400: #e4e4e7; --color-emerald-500: #d4d4d8; --color-emerald-600: #a1a1aa; --color-emerald-900: #2e2e34; --color-emerald-950: #222227;
+  --color-teal-400: #e4e4e7; --color-teal-500: #d4d4d8; --color-teal-600: #a1a1aa; --color-teal-900: #2e2e34; --color-teal-950: #222227;
+  --color-cyan-400: #e4e4e7; --color-cyan-500: #d4d4d8; --color-cyan-600: #a1a1aa; --color-cyan-900: #2e2e34; --color-cyan-950: #222227;
+  --color-sky-400: #e4e4e7; --color-sky-500: #d4d4d8; --color-sky-600: #a1a1aa; --color-sky-900: #2e2e34; --color-sky-950: #222227;
+  --color-blue-400: #e4e4e7; --color-blue-500: #d4d4d8; --color-blue-600: #a1a1aa; --color-blue-900: #2e2e34; --color-blue-950: #222227;
+  --color-indigo-400: #e4e4e7; --color-indigo-500: #d4d4d8; --color-indigo-600: #a1a1aa; --color-indigo-900: #2e2e34; --color-indigo-950: #222227;
+  --color-violet-400: #e4e4e7; --color-violet-500: #d4d4d8; --color-violet-600: #a1a1aa; --color-violet-900: #2e2e34; --color-violet-950: #222227;
+  --color-purple-400: #e4e4e7; --color-purple-500: #d4d4d8; --color-purple-600: #a1a1aa; --color-purple-900: #2e2e34; --color-purple-950: #222227;
+  --color-fuchsia-400: #e4e4e7; --color-fuchsia-500: #d4d4d8; --color-fuchsia-600: #a1a1aa; --color-fuchsia-900: #2e2e34; --color-fuchsia-950: #222227;
+  --color-pink-400: #e4e4e7; --color-pink-500: #d4d4d8; --color-pink-600: #a1a1aa; --color-pink-900: #2e2e34; --color-pink-950: #222227;
+  --color-rose-400: #e4e4e7; --color-rose-500: #d4d4d8; --color-rose-600: #a1a1aa; --color-rose-900: #2e2e34; --color-rose-950: #222227;
+}
+
 @theme inline {
   --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -694,6 +911,8 @@
     color: var(--color-ink);
     scroll-behavior: smooth;
     scroll-padding-top: 4.5rem;
+    overflow-x: clip;
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -711,7 +930,12 @@
     font-weight: 400;
     line-height: 1.55;
     caret-color: var(--color-accent);
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  iframe {
+    max-width: 100%;
   }
 
   .dark body {
@@ -750,14 +974,26 @@
     outline-offset: -1px;
   }
 
-  button {
-    transition-property: transform, color, background-color, border-color, opacity, box-shadow;
-    transition-duration: var(--dur-micro);
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button:not(.no-press) {
+    transition-property: transform, color, background-color, border-color, opacity;
+    transition-duration: 110ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  button.no-press {
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: 120ms;
     transition-timing-function: var(--ease-out);
   }
 
   button:not(:disabled):not(.no-press):active {
-    transform: scale(0.975);
+    transform: scale(0.97);
   }
 
   button:disabled,
@@ -805,11 +1041,16 @@
 
 .surface-card {
   box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 200ms ease;
 }
 
 .surface-interactive {
   box-shadow: var(--shadow-card);
-  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 160ms ease;
+  transition: transform 180ms var(--ease-out), border-color 180ms ease, background-color 180ms ease, box-shadow 200ms ease;
+}
+
+.goal-ring-fill {
+  transition: stroke-dashoffset 680ms var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -823,6 +1064,11 @@
   box-shadow: var(--shadow-float);
 }
 
+.vocab-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 108px;
+}
+
 /* Signature Deep Hero & Unit Header Surface (Adapts across all 5 palettes) */
 .forest-card {
   background:
@@ -832,9 +1078,23 @@
   color: #ffffff;
   border: 1px solid var(--forest-ring);
   box-shadow:
-    0 16px 36px -10px var(--forest-shadow),
-    0 4px 12px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    0 20px 44px -14px var(--forest-shadow),
+    0 4px 14px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.forest-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.06) 46%,
+    transparent 70%
+  );
+  opacity: 0.7;
 }
 
 .hero-progress-bar {
@@ -858,22 +1118,44 @@
   background: linear-gradient(90deg, var(--ribbon-from) 0%, var(--ribbon-via) 50%, var(--ribbon-to) 100%);
 }
 
-/* Tactile 3D Primary Action Button (Adapts across all 5 palettes) */
+/* Tactile 3D Primary Action Button (Adapts across all 6 palettes) */
 .btn-meadow {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(180deg, var(--btn-from) 0%, var(--btn-to) 100%);
-  color: #ffffff;
+  color: var(--btn-ink, #ffffff);
   box-shadow:
     0 3px 0 var(--btn-edge),
     0 8px 18px -4px var(--btn-shadow),
     inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
+.btn-meadow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.24) 48%,
+    transparent 72%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms var(--ease-out);
+  pointer-events: none;
+}
+
 .btn-meadow:hover {
   background: linear-gradient(180deg, var(--btn-hover-from) 0%, var(--btn-hover-to) 100%);
   box-shadow:
-    0 3px 0 var(--btn-edge),
-    0 10px 22px -4px var(--btn-shadow),
+    0 4px 0 var(--btn-edge),
+    0 12px 24px -4px var(--btn-shadow),
     inset 0 1px 0 rgba(255, 255, 255, 0.44);
+  transform: translateY(-1px);
+}
+
+.btn-meadow:hover::after {
+  transform: translateX(120%);
 }
 
 .btn-meadow:active {
@@ -884,10 +1166,24 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
+/* Monochrome Hero CTA: crisp platinum pill over dark obsidian hero card */
+[data-palette="monochrome"] .forest-card .btn-meadow {
+  background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+  color: #09090b;
+  box-shadow:
+    0 3px 0 #71717a,
+    0 8px 18px -4px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+[data-palette="monochrome"] .forest-card .btn-meadow:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+}
+
 /* Tactile 3D Stepping-Stone Nodes for Learning Path */
 .path-node-active {
   background: linear-gradient(180deg, var(--node-active-from) 0%, var(--node-active-to) 100%);
-  color: #ffffff;
+  color: var(--node-active-ink, #ffffff);
   box-shadow:
     0 6px 0 var(--node-active-edge),
     0 14px 26px -4px var(--node-active-shadow),
@@ -895,9 +1191,19 @@
     inset 0 2px 0 rgba(255, 255, 255, 0.42);
 }
 
+.path-node-active::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2.5px solid var(--color-accent);
+  pointer-events: none;
+  animation: nodeHaloPulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 .path-node-done {
   background: linear-gradient(180deg, var(--node-done-from) 0%, var(--node-done-to) 100%);
-  color: #ffffff;
+  color: var(--node-done-ink, #ffffff);
   box-shadow:
     0 5px 0 var(--node-done-edge),
     0 10px 18px -4px var(--node-done-shadow),
@@ -930,6 +1236,34 @@
     inset 0 2px 0 rgba(255, 255, 255, 0.48);
 }
 
+[data-palette="monochrome"] .path-node-chest {
+  background: linear-gradient(180deg, #e4e4e7 0%, #a1a1aa 100%);
+  color: #09090b;
+  box-shadow:
+    0 5px 0 #52525b,
+    0 12px 22px -4px rgba(0, 0, 0, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* Scoped leaf-level grayscale adapter for fixed-color decorative SVG tile art */
+[data-palette="monochrome"] .mono-adapt {
+  filter: grayscale(1) contrast(1.08);
+}
+
+/* 3D Flashcard Flip Helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
 .editorial-double-rule {
   border-bottom: 1px solid var(--color-rule);
 }
@@ -948,20 +1282,124 @@
   color: var(--color-muted);
 }
 
-/* Compositor-only physical transitions */
+/* Compositor-only physical transitions & micro-animations */
 @keyframes floatGentle {
   0%, 100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes mascotBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(0.8deg);
+  }
+}
+
+@keyframes mascotCheer {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  40% {
+    transform: translateY(-6px) scale(1.03);
+  }
+  65% {
+    transform: translateY(-2px) scale(0.99);
+  }
+}
+
+@keyframes mascotBlink {
+  0%, 46%, 50%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  48%, 98% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes bubbleDot {
+  0%, 60%, 100% {
+    transform: translateY(0px);
+    opacity: 0.65;
+  }
+  30% {
+    transform: translateY(-2.5px);
+    opacity: 1;
+  }
+}
+
+@keyframes nodeHaloPulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes progressSheen {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes eqBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes popSuccess {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shakeGentle {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  22% {
+    transform: translateX(-5px);
+  }
+  44% {
+    transform: translateX(4px);
+  }
+  66% {
+    transform: translateX(-3px);
+  }
+  84% {
+    transform: translateX(2px);
   }
 }
 
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -1010,7 +1448,7 @@
 @keyframes contentReveal {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -1019,7 +1457,67 @@
 }
 
 .animate-float-gentle {
-  animation: floatGentle 2.6s ease-in-out infinite;
+  animation: floatGentle 2.8s ease-in-out infinite;
+}
+
+.animate-mascot-bob {
+  animation: mascotBob 3.6s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-mascot-cheer {
+  animation: mascotCheer 1.9s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: mascotBlink 5.4s ease-in-out infinite;
+}
+
+.bubble-dot-1 {
+  animation: bubbleDot 1.8s ease-in-out infinite;
+}
+.bubble-dot-2 {
+  animation: bubbleDot 1.8s ease-in-out 0.22s infinite;
+}
+.bubble-dot-3 {
+  animation: bubbleDot 1.8s ease-in-out 0.44s infinite;
+}
+
+.progress-sheen {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  animation: progressSheen 2.4s ease-in-out infinite;
+}
+
+.eq-bar-1 {
+  height: 100%;
+  transform-origin: bottom;
+  animation: eqBar 0.72s ease-in-out infinite;
+}
+.eq-bar-2 {
+  height: 100%;
+  transform-origin: bottom;
+  animation: eqBar 0.58s ease-in-out 0.14s infinite;
+}
+.eq-bar-3 {
+  height: 100%;
+  transform-origin: bottom;
+  animation: eqBar 0.8s ease-in-out 0.28s infinite;
+}
+
+.animate-pop-success {
+  animation: popSuccess 320ms var(--ease-out) both;
+}
+
+.animate-shake-gentle {
+  animation: shakeGentle 340ms var(--ease-out) both;
 }
 
 .view-enter {
@@ -1043,7 +1541,553 @@
 }
 
 .t-reveal {
-  animation: contentReveal 160ms var(--ease-out) both;
+  animation: contentReveal 180ms var(--ease-out) both;
+}
+
+/* ============================================================================
+ * SWITCHABLE INTERFACE DESIGN STYLES (data-style on <html>)
+ *  - default     : Studio 3D (Default playful rounded surfaces & tactile depth)
+ *  - sharply     : Swiss Precision (Razor 0-2px corners, crisp rules & hard ink offsets)
+ *  - materialyou : Material Design 3 (Borderless tonal pastel containers & pill geometry)
+ *  - apple       : iOS / macOS Liquid Glass (Frosted translucency, specular edges & SF type)
+ *  - editorial   : Print Journal (Classic serif display, flat archival paper & fine rules)
+ * ============================================================================ */
+
+/* --- 1. SHARPLY (Swiss Precision · Razor Geometry & Hard Ink Offsets) --- */
+[data-style="sharply"] {
+  --tracking-display: -0.03em;
+  --display-weight: 800;
+  --shadow-card: none;
+  --shadow-hover: 4px 4px 0 color-mix(in srgb, var(--color-ink) 88%, transparent);
+  --shadow-float: 6px 6px 0 color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+.dark[data-style="sharply"] {
+  --shadow-hover: 4px 4px 0 color-mix(in srgb, var(--color-accent) 75%, transparent);
+  --shadow-float: 6px 6px 0 rgba(0, 0, 0, 0.72);
+}
+
+[data-style="sharply"] body {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-ink) 8%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-repeat: repeat;
+}
+
+[data-style="sharply"] .rounded-\[30px\],
+[data-style="sharply"] .rounded-\[28px\],
+[data-style="sharply"] .rounded-\[26px\],
+[data-style="sharply"] .rounded-\[24px\],
+[data-style="sharply"] .rounded-\[22px\],
+[data-style="sharply"] .rounded-\[20px\],
+[data-style="sharply"] .rounded-3xl,
+[data-style="sharply"] .rounded-2xl,
+[data-style="sharply"] .rounded-xl,
+[data-style="sharply"] .rounded-lg,
+[data-style="sharply"] .rounded-\[9px\],
+[data-style="sharply"] .rounded-t-\[28px\],
+[data-style="sharply"] .rounded-t-3xl,
+[data-style="sharply"] .rounded-t-2xl,
+[data-style="sharply"] .kbd-cap {
+  border-radius: 2px;
+}
+
+[data-style="sharply"] button.rounded-full,
+[data-style="sharply"] a.rounded-full,
+[data-style="sharply"] input.rounded-full,
+[data-style="sharply"] nav.rounded-full,
+[data-style="sharply"] div.rounded-full,
+[data-style="sharply"] span.rounded-full:not([aria-hidden="true"]) {
+  border-radius: 2px;
+}
+
+[data-style="sharply"] .surface-card,
+[data-style="sharply"] .surface-interactive,
+[data-style="sharply"] .surface-float {
+  border-color: color-mix(in srgb, var(--color-ink) 24%, var(--color-rule));
+}
+
+[data-style="sharply"] .forest-card {
+  background: var(--color-forest);
+  border: 1.5px solid var(--color-forest-border);
+  box-shadow: 5px 5px 0 var(--color-accent);
+}
+
+[data-style="sharply"] .forest-card::before {
+  display: none;
+}
+
+[data-style="sharply"] .btn-meadow {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border: 1.5px solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  border-radius: 2px;
+}
+
+[data-style="sharply"] .btn-meadow::after {
+  display: none;
+}
+
+[data-style="sharply"] .btn-meadow:hover {
+  background: var(--color-accent-hover);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transform: translate(-1px, -1px);
+}
+
+[data-style="sharply"] .btn-meadow:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
+
+[data-style="sharply"] .forest-card .btn-meadow {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+[data-style="sharply"][data-palette="monochrome"] .forest-card .btn-meadow {
+  background: #ffffff;
+  color: #09090b;
+  border-color: #ffffff;
+  box-shadow: 3px 3px 0 #71717a;
+}
+
+[data-style="sharply"] .path-node-active,
+[data-style="sharply"] .path-node-done,
+[data-style="sharply"] .path-node-upcoming,
+[data-style="sharply"] .path-node-chest {
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+
+[data-style="sharply"] .path-node-active::before {
+  border-radius: 5px;
+}
+
+[data-style="sharply"] .mobile-dock {
+  border-radius: 3px;
+  background-color: var(--color-paper-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: color-mix(in srgb, var(--color-ink) 34%, var(--color-rule));
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-ink) 88%, transparent);
+}
+
+.dark[data-style="sharply"] .mobile-dock {
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-accent) 72%, transparent);
+}
+
+/* --- 2. MATERIAL YOU (Google M3 · Tonal Surfaces & Expressive Pill Geometry) --- */
+[data-style="materialyou"] {
+  --tracking-display: -0.02em;
+  --display-weight: 700;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-hover: 0 6px 18px -6px color-mix(in srgb, var(--color-accent) 20%, rgba(0, 0, 0, 0.12));
+  --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.16);
+}
+
+[data-style="materialyou"] body {
+  background-color: color-mix(in srgb, var(--color-accent) 4%, var(--color-paper));
+  background-image: none;
+}
+
+.dark[data-style="materialyou"] body {
+  background-color: color-mix(in srgb, var(--color-accent) 4%, var(--color-paper));
+}
+
+[data-style="materialyou"] .surface-card,
+[data-style="materialyou"] .surface-interactive {
+  background-color: color-mix(in srgb, var(--color-accent) 7%, var(--color-paper-2));
+  border-color: transparent;
+}
+
+.dark[data-style="materialyou"] .surface-card,
+.dark[data-style="materialyou"] .surface-interactive {
+  background-color: color-mix(in srgb, var(--color-accent) 9%, var(--color-paper-2));
+  border-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+@media (hover: hover) {
+  [data-style="materialyou"] .surface-interactive:hover {
+    transform: translateY(-1px);
+    background-color: color-mix(in srgb, var(--color-accent) 11%, var(--color-paper-2));
+  }
+}
+
+[data-style="materialyou"] .rounded-2xl,
+[data-style="materialyou"] .rounded-\[24px\] {
+  border-radius: 26px;
+}
+
+[data-style="materialyou"] .rounded-\[28px\],
+[data-style="materialyou"] .rounded-\[30px\] {
+  border-radius: 32px;
+}
+
+[data-style="materialyou"] .forest-card {
+  background: linear-gradient(155deg, var(--color-forest) 0%, var(--color-forest-2) 100%);
+  border: none;
+  border-radius: 32px;
+  box-shadow: 0 8px 24px -10px var(--forest-shadow);
+}
+
+[data-style="materialyou"] .forest-card::before {
+  opacity: 0.25;
+}
+
+[data-style="materialyou"] .btn-meadow {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--color-accent) 38%, transparent);
+}
+
+[data-style="materialyou"] .btn-meadow::after {
+  display: none;
+}
+
+[data-style="materialyou"] .btn-meadow:hover {
+  background: var(--color-accent-hover);
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  transform: translateY(-1px);
+}
+
+[data-style="materialyou"] .btn-meadow:active {
+  transform: scale(0.975) !important;
+  box-shadow: 0 1px 4px -1px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+[data-style="materialyou"][data-palette="monochrome"] .forest-card .btn-meadow {
+  background: #ffffff;
+  color: #09090b;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+}
+
+[data-style="materialyou"] .path-node-active {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 6px 18px -4px var(--node-active-shadow), 0 0 0 6px var(--node-active-ring);
+}
+
+[data-style="materialyou"] .path-node-done {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-ink);
+  box-shadow: none;
+}
+
+[data-style="materialyou"] .path-node-upcoming {
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-paper-2));
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-style="materialyou"] .path-node-chest {
+  box-shadow: 0 6px 18px -6px rgba(217, 119, 6, 0.35);
+}
+
+[data-style="materialyou"] .mobile-dock {
+  background-color: color-mix(in srgb, var(--color-accent) 11%, var(--color-paper-2));
+  border-color: transparent;
+  border-radius: 32px;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.16);
+}
+
+.dark[data-style="materialyou"] .mobile-dock {
+  background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-paper-2));
+  border-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.48);
+}
+
+/* --- 3. APPLE (iOS / macOS Liquid Glass · Vibrancy, Specular Borders & SF Type) --- */
+[data-style="apple"] {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --tracking-display: -0.032em;
+  --display-weight: 700;
+  --shadow-card: 0 4px 20px -6px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-hover: 0 12px 30px -8px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-float: 0 24px 56px -12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.dark[data-style="apple"] {
+  --shadow-card: 0 8px 28px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-hover: 0 16px 36px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --shadow-float: 0 28px 64px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-style="apple"] body {
+  background-image:
+    radial-gradient(ellipse 90% 420px at 18% -40px, var(--bg-glow-1), transparent 68%),
+    radial-gradient(ellipse 75% 360px at 88% 10%, var(--bg-glow-2), transparent 66%),
+    radial-gradient(ellipse 70% 340px at 50% 80%, var(--bg-glow-3), transparent 72%);
+}
+
+[data-style="apple"] .surface-card,
+[data-style="apple"] .surface-interactive {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #ffffff 90%, var(--color-paper-2)) 0%,
+    color-mix(in srgb, var(--color-paper-2) 86%, var(--color-paper)) 100%
+  );
+  border-color: color-mix(in srgb, #ffffff 68%, var(--color-rule));
+}
+
+.dark[data-style="apple"] .surface-card,
+.dark[data-style="apple"] .surface-interactive {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #ffffff 6%, var(--color-paper-2)) 0%,
+    color-mix(in srgb, var(--color-paper-2) 92%, var(--color-paper)) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.13);
+}
+
+[data-style="apple"] header {
+  background-color: color-mix(in srgb, var(--color-paper) 72%, transparent);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+}
+
+[data-style="apple"] .rounded-\[28px\],
+[data-style="apple"] .rounded-\[30px\] {
+  border-radius: 22px;
+}
+
+[data-style="apple"] .rounded-\[24px\],
+[data-style="apple"] .rounded-\[26px\] {
+  border-radius: 20px;
+}
+
+[data-style="apple"] .forest-card {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 20px 48px -16px var(--forest-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+[data-style="apple"] .btn-meadow {
+  background: linear-gradient(180deg, var(--btn-from) 0%, var(--btn-to) 100%);
+  color: var(--btn-ink, #ffffff);
+  box-shadow:
+    0 4px 14px -3px var(--btn-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+[data-style="apple"] .btn-meadow:hover {
+  box-shadow:
+    0 8px 20px -4px var(--btn-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  transform: translateY(-0.5px);
+}
+
+[data-style="apple"] .btn-meadow:active {
+  transform: scale(0.975) !important;
+  box-shadow:
+    0 2px 8px -2px var(--btn-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+[data-style="apple"][data-palette="monochrome"] .forest-card .btn-meadow {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 235, 240, 0.92) 100%);
+  color: #09090b;
+  box-shadow:
+    0 6px 18px -4px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 #ffffff;
+}
+
+[data-style="apple"] .path-node-active {
+  box-shadow:
+    0 8px 22px -4px var(--node-active-shadow),
+    0 0 0 5px var(--node-active-ring),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-style="apple"] .path-node-done {
+  box-shadow:
+    0 4px 14px -4px var(--node-done-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+[data-style="apple"] .path-node-upcoming {
+  box-shadow:
+    0 3px 10px -3px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+[data-style="apple"] .mobile-dock {
+  background-color: color-mix(in srgb, var(--color-paper-2) 72%, transparent);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border-color: color-mix(in srgb, #ffffff 74%, var(--color-rule));
+  box-shadow:
+    0 18px 44px -10px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dark[data-style="apple"] .mobile-dock {
+  background-color: color-mix(in srgb, var(--color-paper-2) 64%, transparent);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 20px 48px -10px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* --- 4. EDITORIAL (Print Journal · Classic Serif Display, Flat Archival Paper & Fine Rules) --- */
+[data-style="editorial"] {
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, Cambria, serif;
+  --tracking-display: -0.02em;
+  --display-weight: 600;
+  --shadow-card: none;
+  --shadow-hover: none;
+  --shadow-float: 0 14px 36px -12px rgba(0, 0, 0, 0.16);
+}
+
+[data-style="editorial"] body {
+  background-image: none;
+}
+
+[data-style="editorial"] .rounded-\[30px\],
+[data-style="editorial"] .rounded-\[28px\],
+[data-style="editorial"] .rounded-\[26px\],
+[data-style="editorial"] .rounded-\[24px\],
+[data-style="editorial"] .rounded-3xl,
+[data-style="editorial"] .rounded-2xl {
+  border-radius: 10px;
+}
+
+[data-style="editorial"] .rounded-xl {
+  border-radius: 8px;
+}
+
+[data-style="editorial"] button.rounded-full,
+[data-style="editorial"] a.rounded-full {
+  border-radius: 6px;
+}
+
+[data-style="editorial"] .surface-card,
+[data-style="editorial"] .surface-interactive {
+  border-color: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+@media (hover: hover) {
+  [data-style="editorial"] .surface-interactive:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-ink);
+  }
+}
+
+[data-style="editorial"] .forest-card {
+  background: var(--color-forest);
+  border: 1px solid var(--color-forest-border);
+  box-shadow: none;
+}
+
+[data-style="editorial"] .forest-card::before {
+  display: none;
+}
+
+[data-style="editorial"] .btn-meadow {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border: 1px solid var(--color-ink);
+  box-shadow: none;
+  border-radius: 6px;
+}
+
+[data-style="editorial"] .btn-meadow::after {
+  display: none;
+}
+
+[data-style="editorial"] .btn-meadow:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: none;
+  transform: none;
+}
+
+[data-style="editorial"] .btn-meadow:active {
+  transform: scale(0.985) !important;
+  box-shadow: none;
+}
+
+[data-style="editorial"] .forest-card .btn-meadow {
+  background: #ffffff;
+  color: #111113;
+  border-color: #ffffff;
+}
+
+[data-style="editorial"] .forest-card .btn-meadow:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-ink);
+  border-color: var(--color-accent-soft);
+}
+
+[data-style="editorial"] .path-node-active,
+[data-style="editorial"] .path-node-done,
+[data-style="editorial"] .path-node-upcoming,
+[data-style="editorial"] .path-node-chest {
+  box-shadow: none;
+  border: 1.5px solid var(--color-ink);
+}
+
+[data-style="editorial"] .mobile-dock {
+  border-radius: 12px;
+  background-color: var(--color-paper-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: color-mix(in srgb, var(--color-ink) 22%, transparent);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.16);
+}
+
+/* ============================================================================
+ * END-USER ERGONOMICS & POLISH (Selection, Scrollbars, Inputs, Disabled States)
+ * ============================================================================ */
+::selection {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-soft-ink);
+}
+
+html {
+  scrollbar-color: color-mix(in srgb, var(--color-muted) 42%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+section,
+article,
+[id] {
+  scroll-margin-top: 84px;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="time"],
+textarea,
+select {
+  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+input[type="text"]:focus-visible,
+input[type="search"]:focus-visible,
+input[type="time"]:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.btn-meadow:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none;
+}
+
+.btn-meadow:disabled::after {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1055,7 +2099,8 @@
   }
 
   button:not(:disabled):not(.no-press):active,
-  .surface-interactive:hover {
+  .surface-interactive:hover,
+  .btn-meadow:hover {
     transform: none !important;
   }
 }

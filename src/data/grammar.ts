@@ -5,6 +5,11 @@ import { ADVANCED_GRAMMAR } from './grammarAdvanced';
 import { EXTRA_BEGINNER_GRAMMAR } from './grammarExtraBeginner';
 import { EXTRA_INTERMEDIATE_GRAMMAR } from './grammarExtraIntermediate';
 import { EXTRA_ADVANCED_GRAMMAR } from './grammarExtraAdvanced';
+import {
+  SUPREME_ADVANCED_GRAMMAR,
+  SUPREME_BEGINNER_GRAMMAR,
+  SUPREME_INTERMEDIATE_GRAMMAR,
+} from './grammarSupreme';
 import { BONUS_BEGINNER_QUESTIONS } from './grammarQuestionsBonusBeginner';
 import { BONUS_INTERMEDIATE_QUESTIONS } from './grammarQuestionsBonusIntermediate';
 import { BONUS_ADVANCED_QUESTIONS } from './grammarQuestionsBonusAdvanced';
@@ -36,10 +41,13 @@ const MASTER_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
 const RAW_LESSONS: GrammarLesson[] = [
   ...BEGINNER_GRAMMAR,
   ...EXTRA_BEGINNER_GRAMMAR,
+  ...SUPREME_BEGINNER_GRAMMAR,
   ...INTERMEDIATE_GRAMMAR,
   ...EXTRA_INTERMEDIATE_GRAMMAR,
+  ...SUPREME_INTERMEDIATE_GRAMMAR,
   ...ADVANCED_GRAMMAR,
   ...EXTRA_ADVANCED_GRAMMAR,
+  ...SUPREME_ADVANCED_GRAMMAR,
 ];
 
 export const ALL_GRAMMAR_LESSONS: GrammarLesson[] = RAW_LESSONS.map((lesson, idx) => {

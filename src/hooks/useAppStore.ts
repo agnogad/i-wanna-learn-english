@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AudioPreferences,
   ColorPalette,
@@ -7,12 +7,13 @@ import type {
   ReminderSettings,
   ShadowingLesson,
   UiLanguagePreference,
+  UiStyle,
   UserStoreData,
   VocabItem,
   VocabStatus,
 } from '../types';
 import { setDefaultSpeechPreferences } from '../utils/speech';
-import { VALID_PALETTES } from '../data/palettes';
+import { VALID_PALETTES, VALID_UI_STYLES } from '../data/palettes';
 import { getInitialLanguagePreference, isUiLanguagePreference } from '../i18n';
 
 const STORAGE_KEY = 'iwle_local_store_v1';
@@ -20,6 +21,7 @@ const LEGACY_STORAGE_KEY = 'lexicona_local_store_v1';
 const THEME_KEY = 'iwle_theme';
 const LEGACY_THEME_KEY = 'lexicona_theme';
 const PALETTE_KEY = 'iwle_palette';
+const STYLE_KEY = 'iwle_ui_style';
 
 export function getTodayKey(): string {
   const now = new Date();
@@ -70,11 +72,34 @@ function getInitialPalette(): ColorPalette {
   return 'meadow';
 }
 
+function getInitialUiStyle(): UiStyle {
+  try {
+    const saved = localStorage.getItem(STYLE_KEY) as UiStyle | null;
+    if (saved && VALID_UI_STYLES.includes(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'default';
+}
+
+const DEFAULT_CUSTOM_DECKS = ['Personal Deck', 'Work & Business', 'IELTS / Academic', 'Travel'];
+
+function getCurrentWeekKey(): string {
+  const now = new Date();
+  const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
 function createDefaultStore(): UserStoreData {
   return {
-    version: 5,
+    version: 6,
     theme: getInitialTheme(),
     palette: getInitialPalette(),
+    uiStyle: getInitialUiStyle(),
     uiLanguage: getInitialLanguagePreference(),
     audioPrefs: {
       accent: 'en-US',
@@ -88,6 +113,13 @@ function createDefaultStore(): UserStoreData {
     grammarProgress: {},
     grammarNotes: {},
     missedGrammarIds: [],
+    missedListeningIds: [],
+    mistakeFixedCount: 0,
+    customDecks: [...DEFAULT_CUSTOM_DECKS],
+    streakFreezes: 1,
+    streakFreezeEarnedTier: 0,
+    frozenDates: [],
+    claimedQuestIds: [],
     completedShadowing: [],
     customShadowing: [],
     completedExercises: [],
@@ -118,6 +150,10 @@ function loadStore(): UserStoreData {
       theme: parsed.theme === 'dark' || parsed.theme === 'light' ? parsed.theme : fallback.theme,
       palette:
         parsed.palette && VALID_PALETTES.includes(parsed.palette) ? parsed.palette : fallback.palette,
+      uiStyle:
+        parsed.uiStyle && VALID_UI_STYLES.includes(parsed.uiStyle)
+          ? parsed.uiStyle
+          : fallback.uiStyle,
       uiLanguage: isUiLanguagePreference(parsed.uiLanguage)
         ? parsed.uiLanguage
         : fallback.uiLanguage,
@@ -144,6 +180,18 @@ function loadStore(): UserStoreData {
       grammarProgress: parsed.grammarProgress ?? {},
       grammarNotes: parsed.grammarNotes ?? {},
       missedGrammarIds: Array.isArray(parsed.missedGrammarIds) ? parsed.missedGrammarIds : [],
+      missedListeningIds: Array.isArray(parsed.missedListeningIds) ? parsed.missedListeningIds : [],
+      mistakeFixedCount: typeof parsed.mistakeFixedCount === 'number' ? parsed.mistakeFixedCount : 0,
+      customDecks:
+        Array.isArray(parsed.customDecks) && parsed.customDecks.length > 0
+          ? Array.from(new Set(['Personal Deck', ...parsed.customDecks]))
+          : [...DEFAULT_CUSTOM_DECKS],
+      streakFreezes:
+        typeof parsed.streakFreezes === 'number' ? Math.max(0, Math.min(3, parsed.streakFreezes)) : 1,
+      streakFreezeEarnedTier:
+        typeof parsed.streakFreezeEarnedTier === 'number' ? parsed.streakFreezeEarnedTier : 0,
+      frozenDates: Array.isArray(parsed.frozenDates) ? parsed.frozenDates : [],
+      claimedQuestIds: Array.isArray(parsed.claimedQuestIds) ? parsed.claimedQuestIds : [],
       completedShadowing: Array.isArray(parsed.completedShadowing) ? parsed.completedShadowing : [],
       customShadowing: Array.isArray(parsed.customShadowing) ? parsed.customShadowing : [],
       completedExercises: Array.isArray(parsed.completedExercises) ? parsed.completedExercises : [],
@@ -166,8 +214,10 @@ function loadStore(): UserStoreData {
 export function useAppStore() {
   const [data, setData] = useState<UserStoreData>(() => loadStore());
   const [activeReminderBanner, setActiveReminderBanner] = useState<string | null>(null);
+  const dataRef = useRef<UserStoreData>(data);
+  dataRef.current = data;
 
-  // Sync theme & color palette with <html> and localStorage
+  // Sync theme, color palette & interface style with <html> and localStorage
   useEffect(() => {
     const root = document.documentElement;
     if (data.theme === 'dark') {
@@ -175,28 +225,51 @@ export function useAppStore() {
     } else {
       root.classList.remove('dark');
     }
+    const activeStyle = data.uiStyle && VALID_UI_STYLES.includes(data.uiStyle) ? data.uiStyle : 'default';
     root.dataset.palette = data.palette;
+    root.dataset.style = activeStyle;
     try {
       localStorage.setItem(THEME_KEY, data.theme);
       localStorage.setItem(PALETTE_KEY, data.palette);
+      localStorage.setItem(STYLE_KEY, activeStyle);
     } catch {
       // ignore
     }
-  }, [data.theme, data.palette]);
+  }, [data.theme, data.palette, data.uiStyle]);
 
   // Sync default speech synthesis preferences
   useEffect(() => {
     setDefaultSpeechPreferences(data.audioPrefs);
   }, [data.audioPrefs]);
 
-  // Persist entire store to localStorage
+  // Debounced persist to localStorage (prevents synchronous JSON stringify stutter on every keystroke)
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      // ignore quota errors
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataRef.current));
+      } catch {
+        // ignore quota errors
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [data]);
+
+  // Guarantee immediate flush if user closes/reloads tab within the 250ms debounce window
+  useEffect(() => {
+    const flushNow = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataRef.current));
+      } catch {
+        // ignore quota errors
+      }
+    };
+    window.addEventListener('pagehide', flushNow);
+    window.addEventListener('beforeunload', flushNow);
+    return () => {
+      window.removeEventListener('pagehide', flushNow);
+      window.removeEventListener('beforeunload', flushNow);
+    };
+  }, []);
 
   // Daily study reminder scheduler (fires browser Notification + in-app toast)
   useEffect(() => {
@@ -297,6 +370,10 @@ export function useAppStore() {
     setData((prev) => ({ ...prev, palette }));
   }, []);
 
+  const setUiStyle = useCallback((uiStyle: UiStyle) => {
+    setData((prev) => ({ ...prev, uiStyle }));
+  }, []);
+
   const updateVocabProgress = useCallback(
     (wordId: string, update: { status?: VocabStatus; isCorrect?: boolean; bookmarked?: boolean }) => {
       const today = getTodayKey();
@@ -388,7 +465,69 @@ export function useAppStore() {
   const addCustomVocab = useCallback((item: VocabItem) => {
     setData((prev) => ({
       ...prev,
+      customDecks: prev.customDecks.includes(item.category)
+        ? prev.customDecks
+        : [...prev.customDecks, item.category],
       customVocab: [item, ...prev.customVocab],
+    }));
+  }, []);
+
+  const importCustomVocabBulk = useCallback(
+    (items: VocabItem[]): { added: number; skipped: number } => {
+      const snapshot = dataRef.current;
+      const existingSet = new Set(snapshot.customVocab.map((w) => w.word.trim().toLowerCase()));
+      const uniqueNew: VocabItem[] = [];
+      let skippedCount = 0;
+      for (const item of items) {
+        const key = item.word.trim().toLowerCase();
+        if (!key || existingSet.has(key)) {
+          skippedCount += 1;
+          continue;
+        }
+        existingSet.add(key);
+        uniqueNew.push(item);
+      }
+      if (uniqueNew.length > 0) {
+        setData((prev) => {
+          const prevSet = new Set(prev.customVocab.map((w) => w.word.trim().toLowerCase()));
+          const filtered = uniqueNew.filter((item) => !prevSet.has(item.word.trim().toLowerCase()));
+          if (filtered.length === 0) return prev;
+          const newDecks = new Set(prev.customDecks);
+          for (const item of filtered) {
+            if (item.category) newDecks.add(item.category);
+          }
+          return {
+            ...prev,
+            customDecks: Array.from(newDecks),
+            customVocab: [...filtered, ...prev.customVocab],
+          };
+        });
+      }
+      return { added: uniqueNew.length, skipped: skippedCount };
+    },
+    []
+  );
+
+  const addCustomDeck = useCallback((name: string) => {
+    const clean = name.trim();
+    if (!clean) return;
+    setData((prev) => {
+      if (prev.customDecks.some((d) => d.toLowerCase() === clean.toLowerCase())) return prev;
+      return {
+        ...prev,
+        customDecks: [...prev.customDecks, clean],
+      };
+    });
+  }, []);
+
+  const removeCustomDeck = useCallback((name: string) => {
+    if (name === 'Personal Deck') return;
+    setData((prev) => ({
+      ...prev,
+      customDecks: prev.customDecks.filter((d) => d !== name),
+      customVocab: prev.customVocab.map((w) =>
+        w.category === name ? { ...w, category: 'Personal Deck' } : w
+      ),
     }));
   }, []);
 
@@ -410,6 +549,69 @@ export function useAppStore() {
       return {
         ...prev,
         missedGrammarIds: nextMissed,
+        mistakeFixedCount: (prev.mistakeFixedCount ?? 0) + (isCorrect && exists ? 1 : 0),
+      };
+    });
+  }, []);
+
+  const recordListeningAnswer = useCallback((questionId: string, isCorrect: boolean) => {
+    setData((prev) => {
+      const exists = prev.missedListeningIds.includes(questionId);
+      if (isCorrect && !exists) return prev;
+      if (!isCorrect && exists) return prev;
+      const nextMissed = isCorrect
+        ? prev.missedListeningIds.filter((id) => id !== questionId)
+        : [questionId, ...prev.missedListeningIds];
+      return {
+        ...prev,
+        missedListeningIds: nextMissed,
+        mistakeFixedCount: (prev.mistakeFixedCount ?? 0) + (isCorrect && exists ? 1 : 0),
+      };
+    });
+  }, []);
+
+  const useStreakFreeze = useCallback((): boolean => {
+    const yesterday = getDateKeyOffset(1);
+    const snapshot = dataRef.current;
+    if (snapshot.streakFreezes <= 0) return false;
+    if (snapshot.frozenDates.includes(yesterday)) return false;
+    if ((snapshot.dailyLog[yesterday]?.xp ?? 0) > 0) return false;
+
+    setData((prev) => {
+      if (prev.streakFreezes <= 0) return prev;
+      if (prev.frozenDates.includes(yesterday)) return prev;
+      if ((prev.dailyLog[yesterday]?.xp ?? 0) > 0) return prev;
+      return {
+        ...prev,
+        streakFreezes: Math.max(0, prev.streakFreezes - 1),
+        frozenDates: [...prev.frozenDates, yesterday],
+      };
+    });
+    return true;
+  }, []);
+
+  const claimWeeklyQuest = useCallback((questKey: string, bonusXp: number) => {
+    const today = getTodayKey();
+    setData((prev) => {
+      if (prev.claimedQuestIds.includes(questKey)) return prev;
+      const todayEntry = prev.dailyLog[today] ?? {
+        date: today,
+        xp: 0,
+        minutes: 0,
+        vocabReviewed: 0,
+        questionsAnswered: 0,
+        shadowingLines: 0,
+      };
+      return {
+        ...prev,
+        claimedQuestIds: [...prev.claimedQuestIds, questKey],
+        dailyLog: {
+          ...prev.dailyLog,
+          [today]: {
+            ...todayEntry,
+            xp: todayEntry.xp + bonusXp,
+          },
+        },
       };
     });
   }, []);
@@ -784,6 +986,24 @@ export function useAppStore() {
       setData({
         ...defaults,
         ...parsed,
+        theme: parsed.theme === 'dark' || parsed.theme === 'light' ? parsed.theme : defaults.theme,
+        palette:
+          parsed.palette && VALID_PALETTES.includes(parsed.palette)
+            ? parsed.palette
+            : defaults.palette,
+        uiStyle:
+          parsed.uiStyle && VALID_UI_STYLES.includes(parsed.uiStyle)
+            ? parsed.uiStyle
+            : defaults.uiStyle,
+        uiLanguage: isUiLanguagePreference(parsed.uiLanguage)
+          ? parsed.uiLanguage
+          : defaults.uiLanguage,
+        audioPrefs: {
+          ...defaults.audioPrefs,
+          ...(parsed.audioPrefs ?? {}),
+          accent: parsed.audioPrefs?.accent === 'en-GB' ? 'en-GB' : 'en-US',
+          engine: parsed.audioPrefs?.engine === 'neural' ? 'neural' : 'browser',
+        },
         listeningProgress: parsed.listeningProgress ?? {},
         reminder: {
           ...defaults.reminder,
@@ -798,11 +1018,13 @@ export function useAppStore() {
 
   const resetAllProgress = useCallback(() => {
     const fresh = createDefaultStore();
-    fresh.theme = data.theme;
-    fresh.palette = data.palette;
-    fresh.uiLanguage = data.uiLanguage;
+    const current = dataRef.current;
+    fresh.theme = current.theme;
+    fresh.palette = current.palette;
+    fresh.uiStyle = current.uiStyle;
+    fresh.uiLanguage = current.uiLanguage;
     setData(fresh);
-  }, [data.theme, data.palette, data.uiLanguage]);
+  }, []);
 
   // Derived analytics
   const stats = useMemo(() => {
@@ -816,18 +1038,28 @@ export function useAppStore() {
       shadowingLines: 0,
     };
 
-    // Calculate current consecutive streak
+    // Calculate current consecutive streak (honoring Streak Freeze protected days)
+    const frozenSet = new Set(data.frozenDates);
     let streak = 0;
     const todayHasActivity = (data.dailyLog[today]?.xp ?? 0) > 0;
     const startOffset = todayHasActivity ? 0 : 1;
     for (let i = startOffset; i < 365; i++) {
       const key = getDateKeyOffset(i);
-      if ((data.dailyLog[key]?.xp ?? 0) > 0) {
+      if ((data.dailyLog[key]?.xp ?? 0) > 0 || frozenSet.has(key)) {
         streak++;
       } else {
         break;
       }
     }
+
+    // Check if user missed yesterday but had activity 2 days ago (eligible for Streak Freeze rescue)
+    const yesterdayKey = getDateKeyOffset(1);
+    const twoDaysAgoKey = getDateKeyOffset(2);
+    const yesterdayMissed =
+      (data.dailyLog[yesterdayKey]?.xp ?? 0) === 0 && !frozenSet.has(yesterdayKey);
+    const twoDaysAgoActive =
+      (data.dailyLog[twoDaysAgoKey]?.xp ?? 0) > 0 || frozenSet.has(twoDaysAgoKey);
+    const canFreezeYesterday = yesterdayMissed && twoDaysAgoActive && data.streakFreezes > 0;
 
     // Last 7 days series for chart
     const last7Days = Array.from({ length: 7 }, (_, idx) => {
@@ -939,8 +1171,120 @@ export function useAppStore() {
       },
     ];
 
+    const weakVocabIds = vocabEntries
+      .filter(([, v]) => v.incorrect > 0 && v.status !== 'mastered')
+      .map(([id]) => id);
+
+    // Rolling 7-day weekly quest metrics
+    const currentWeekKey = getCurrentWeekKey();
+    const weeklyXp = last7Days.reduce((s, d) => s + d.xp, 0);
+    const weeklyVocab = last7Days.reduce((s, d) => s + d.vocabReviewed, 0);
+    const weeklyQuestions = last7Days.reduce((s, d) => s + d.questionsAnswered, 0);
+    const weeklyMinutes = last7Days.reduce((s, d) => s + d.minutes, 0);
+
+    const weeklyQuests = [
+      {
+        id: `${currentWeekKey}:vocab`,
+        type: 'vocab' as const,
+        current: weeklyVocab,
+        target: 30,
+        bonusXp: 35,
+        claimed: data.claimedQuestIds.includes(`${currentWeekKey}:vocab`),
+      },
+      {
+        id: `${currentWeekKey}:questions`,
+        type: 'questions' as const,
+        current: weeklyQuestions,
+        target: 25,
+        bonusXp: 35,
+        claimed: data.claimedQuestIds.includes(`${currentWeekKey}:questions`),
+      },
+      {
+        id: `${currentWeekKey}:xp`,
+        type: 'xp' as const,
+        current: weeklyXp,
+        target: 250,
+        bonusXp: 50,
+        claimed: data.claimedQuestIds.includes(`${currentWeekKey}:xp`),
+      },
+      {
+        id: `${currentWeekKey}:minutes`,
+        type: 'minutes' as const,
+        current: weeklyMinutes,
+        target: 30,
+        bonusXp: 40,
+        claimed: data.claimedQuestIds.includes(`${currentWeekKey}:minutes`),
+      },
+    ];
+
+    const badges = [
+      {
+        id: 'badge-first-xp',
+        icon: 'spark' as const,
+        achieved: totalXp >= 50,
+        progress: Math.min(totalXp, 50),
+        target: 50,
+      },
+      {
+        id: 'badge-streak-7',
+        icon: 'flame' as const,
+        achieved: streak >= 7,
+        progress: Math.min(streak, 7),
+        target: 7,
+      },
+      {
+        id: 'badge-vocab-50',
+        icon: 'book' as const,
+        achieved: masteredVocab >= 50,
+        progress: Math.min(masteredVocab, 50),
+        target: 50,
+      },
+      {
+        id: 'badge-grammar-5',
+        icon: 'layers' as const,
+        achieved: completedGrammar >= 5,
+        progress: Math.min(completedGrammar, 5),
+        target: 5,
+      },
+      {
+        id: 'badge-listening-5',
+        icon: 'headphones' as const,
+        achieved: completedListeningCount >= 5,
+        progress: Math.min(completedListeningCount, 5),
+        target: 5,
+      },
+      {
+        id: 'badge-reading-3',
+        icon: 'feather' as const,
+        achieved: completedReadingsCount >= 3,
+        progress: Math.min(completedReadingsCount, 3),
+        target: 3,
+      },
+      {
+        id: 'badge-shadow-3',
+        icon: 'mic' as const,
+        achieved: data.completedShadowing.length >= 3,
+        progress: Math.min(data.completedShadowing.length, 3),
+        target: 3,
+      },
+      {
+        id: 'badge-fixer-10',
+        icon: 'shield' as const,
+        achieved: (data.mistakeFixedCount ?? 0) >= 10,
+        progress: Math.min(data.mistakeFixedCount ?? 0, 10),
+        target: 10,
+      },
+    ];
+
+    const totalWeakSpots =
+      data.missedGrammarIds.length + data.missedListeningIds.length + weakVocabIds.length;
+
+    const nextFreezeXpRemaining = 300 - (totalXp % 300);
+
     return {
       streak,
+      canFreezeYesterday,
+      nextFreezeXpRemaining,
       todayActivity,
       dailyGoalPct,
       last7Days,
@@ -953,10 +1297,14 @@ export function useAppStore() {
       bookmarkedVocab,
       dueVocabIds,
       dueVocabCount: dueVocabIds.length,
+      weakVocabIds,
+      weakVocabCount: weakVocabIds.length,
       vocabAccuracy: totalVocabAttempts > 0 ? Math.round((totalVocabCorrect / totalVocabAttempts) * 100) : 0,
       completedGrammar,
       avgGrammarScore,
       missedGrammarCount: data.missedGrammarIds.length,
+      missedListeningCount: data.missedListeningIds.length,
+      totalWeakSpots,
       completedShadowingCount: data.completedShadowing.length,
       completedExercisesCount: data.completedExercises.length,
       completedReadingsCount,
@@ -964,41 +1312,109 @@ export function useAppStore() {
       completedListeningCount,
       completedWritingCount,
       milestones,
+      weeklyQuests,
+      badges,
     };
   }, [data]);
 
-  return {
-    data,
-    stats,
-    activeReminderBanner,
-    dismissReminderBanner: () => setActiveReminderBanner(null),
-    toggleTheme,
-    setTheme,
-    setPalette,
-    setUiLanguage,
-    updateAudioPrefs,
-    logActivity,
-    updateVocabProgress,
-    addCustomVocab,
-    removeCustomVocab,
-    recordGrammarAnswer,
-    recordGrammarResult,
-    toggleGrammarComplete,
-    saveGrammarNote,
-    recordShadowingPractice,
-    addCustomShadowing,
-    removeCustomShadowing,
-    recordExerciseComplete,
-    recordReadingComplete,
-    recordDialogueComplete,
-    recordListeningResult,
-    saveWritingDraft,
-    savePlacementResult,
-    updateReminder,
-    exportBackupJson,
-    importBackupJson,
-    resetAllProgress,
-  };
+  // Auto-grant +1 Streak Freeze (up to max 3) every 300 total XP earned
+  useEffect(() => {
+    const earnedTier = Math.floor(stats.totalXp / 300);
+    const prevTier = data.streakFreezeEarnedTier ?? 0;
+    if (earnedTier > prevTier) {
+      const gained = earnedTier - prevTier;
+      setData((prev) => ({
+        ...prev,
+        streakFreezeEarnedTier: earnedTier,
+        streakFreezes: Math.min(3, prev.streakFreezes + gained),
+      }));
+    }
+  }, [stats.totalXp, data.streakFreezeEarnedTier]);
+
+  const dismissReminderBanner = useCallback(() => {
+    setActiveReminderBanner(null);
+  }, []);
+
+  return useMemo(
+    () => ({
+      data,
+      stats,
+      activeReminderBanner,
+      dismissReminderBanner,
+      toggleTheme,
+      setTheme,
+      setPalette,
+      setUiStyle,
+      setUiLanguage,
+      updateAudioPrefs,
+      logActivity,
+      updateVocabProgress,
+      addCustomVocab,
+      importCustomVocabBulk,
+      addCustomDeck,
+      removeCustomDeck,
+      removeCustomVocab,
+      recordGrammarAnswer,
+      recordListeningAnswer,
+      recordGrammarResult,
+      toggleGrammarComplete,
+      saveGrammarNote,
+      recordShadowingPractice,
+      addCustomShadowing,
+      removeCustomShadowing,
+      recordExerciseComplete,
+      recordReadingComplete,
+      recordDialogueComplete,
+      recordListeningResult,
+      saveWritingDraft,
+      savePlacementResult,
+      useStreakFreeze,
+      claimWeeklyQuest,
+      updateReminder,
+      exportBackupJson,
+      importBackupJson,
+      resetAllProgress,
+    }),
+    [
+      data,
+      stats,
+      activeReminderBanner,
+      dismissReminderBanner,
+      toggleTheme,
+      setTheme,
+      setPalette,
+      setUiStyle,
+      setUiLanguage,
+      updateAudioPrefs,
+      logActivity,
+      updateVocabProgress,
+      addCustomVocab,
+      importCustomVocabBulk,
+      addCustomDeck,
+      removeCustomDeck,
+      removeCustomVocab,
+      recordGrammarAnswer,
+      recordListeningAnswer,
+      recordGrammarResult,
+      toggleGrammarComplete,
+      saveGrammarNote,
+      recordShadowingPractice,
+      addCustomShadowing,
+      removeCustomShadowing,
+      recordExerciseComplete,
+      recordReadingComplete,
+      recordDialogueComplete,
+      recordListeningResult,
+      saveWritingDraft,
+      savePlacementResult,
+      useStreakFreeze,
+      claimWeeklyQuest,
+      updateReminder,
+      exportBackupJson,
+      importBackupJson,
+      resetAllProgress,
+    ]
+  );
 }
 
 export type AppStore = ReturnType<typeof useAppStore>;
