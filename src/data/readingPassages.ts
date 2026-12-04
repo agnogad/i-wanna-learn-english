@@ -2,6 +2,7 @@ import type { ReadingPassage } from '../types';
 import { EXTRA_READING_PASSAGES } from './readingPassagesExtra';
 import { MASTER_READING_PASSAGES } from './readingPassagesMaster';
 import { SUPREME_READING_PASSAGES } from './readingPassagesSupreme';
+import { PLUS_READING_PASSAGES } from './readingPassagesPlus';
 
 export const READING_PASSAGES: ReadingPassage[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -1202,4 +1203,5 @@ export const READING_PASSAGES: ReadingPassage[] = [
   ...EXTRA_READING_PASSAGES,
   ...MASTER_READING_PASSAGES,
   ...SUPREME_READING_PASSAGES,
+  ...PLUS_READING_PASSAGES,
 ];

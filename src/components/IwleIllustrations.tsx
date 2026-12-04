@@ -17,12 +17,12 @@ const LOGO_COLORS: Record<
   ColorPalette,
   { bg1: string; bg2: string; eye: string; crest1: string; crest2: string }
 > = {
-  meadow: { bg1: '#5BE02F', bg2: '#2E9611', eye: '#143916', crest1: '#ECFCCB', crest2: '#BEF264' },
-  ocean: { bg1: '#38BDF8', bg2: '#0284C7', eye: '#0C2D48', crest1: '#E0F2FE', crest2: '#7DD3FC' },
-  sakura: { bg1: '#F472B6', bg2: '#DB2777', eye: '#4A122A', crest1: '#FCE7F3', crest2: '#FBCFE8' },
-  sunset: { bg1: '#FB923C', bg2: '#EA580C', eye: '#431407', crest1: '#FEF3C7', crest2: '#FDE68A' },
-  cosmic: { bg1: '#A78BFA', bg2: '#6D28D9', eye: '#1E1142', crest1: '#FEF08A', crest2: '#DDD6FE' },
-  monochrome: { bg1: '#3F3F46', bg2: '#111113', eye: '#09090B', crest1: '#F4F4F5', crest2: '#A1A1AA' },
+  meadow: { bg1: '#2e8b63', bg2: '#1a6445', eye: '#182b22', crest1: '#e6f5ec', crest2: '#a8d9be' },
+  ocean: { bg1: '#357eab', bg2: '#1c5a82', eye: '#142636', crest1: '#e6f2fa', crest2: '#a5cde6' },
+  sakura: { bg1: '#ba5a80', bg2: '#8f395b', eye: '#2e1823', crest1: '#f9ebf1', crest2: '#e4b3c7' },
+  sunset: { bg1: '#c96f3a', bg2: '#9c4c1f', eye: '#301d13', crest1: '#faefe6', crest2: '#e8c1a3' },
+  cosmic: { bg1: '#6f61c2', bg2: '#4d4099', eye: '#1d1933', crest1: '#efedf9', crest2: '#c2b9ea' },
+  monochrome: { bg1: '#3f3f46', bg2: '#1b1b1f', eye: '#141417', crest1: '#f4f4f5', crest2: '#a1a1aa' },
 };
 
 export const IwleLogoMark: React.FC<{ className?: string; palette?: ColorPalette }> = ({
@@ -664,12 +664,12 @@ export const IwleMascot: React.FC<{
  * ============================================================================ */
 
 const SCENE_ACCENTS: Record<ColorPalette, { halo: string; dot: string; box1: string; box2: string; lid: string; shine: string }> = {
-  meadow: { halo: '#8BF058', dot: '#43B61C', box1: '#4BC820', box2: '#2E9411', lid: '#63DE35', shine: '#B7F99B' },
-  ocean: { halo: '#7DD3FC', dot: '#0284C7', box1: '#22B2F5', box2: '#0369A1', lid: '#38BDF8', shine: '#BAE6FD' },
-  sakura: { halo: '#F9A8D4', dot: '#DB2777', box1: '#F4509B', box2: '#BE185D', lid: '#F472B6', shine: '#FCE7F3' },
-  sunset: { halo: '#FDBA74', dot: '#EA580C', box1: '#FB8229', box2: '#C2410C', lid: '#FB923C', shine: '#FED7AA' },
-  cosmic: { halo: '#C4B5FD', dot: '#7C3AED', box1: '#9461FA', box2: '#5B21B6', lid: '#A78BFA', shine: '#EDE9FE' },
-  monochrome: { halo: '#D4D4D8', dot: '#71717A', box1: '#52525B', box2: '#18181B', lid: '#71717A', shine: '#F4F4F5' },
+  meadow: { halo: '#89c9a8', dot: '#248259', box1: '#2d8a62', box2: '#1b6445', lid: '#449e77', shine: '#c2e6d3' },
+  ocean: { halo: '#8fc0de', dot: '#236b99', box1: '#327ca8', box2: '#1c587d', lid: '#4c93bd', shine: '#c7e1f2' },
+  sakura: { halo: '#d99cb4', dot: '#a8446c', box1: '#b8547c', box2: '#8a3557', lid: '#ca6d92', shine: '#f0d1de' },
+  sunset: { halo: '#deb08e', dot: '#b85c28', box1: '#c46a35', box2: '#96491d', lid: '#d6814d', shine: '#f2d9c7' },
+  cosmic: { halo: '#b2a8e0', dot: '#5b4db0', box1: '#6b5dc0', box2: '#4a3d94', lid: '#8375d1', shine: '#dcd7f2' },
+  monochrome: { halo: '#d4d4d8', dot: '#71717a', box1: '#52525b', box2: '#27272a', lid: '#71717a', shine: '#e4e4e7' },
 };
 
 export const ConversationSceneSvg: React.FC<{ className?: string; palette?: ColorPalette }> = ({
@@ -683,16 +683,16 @@ export const ConversationSceneSvg: React.FC<{ className?: string; palette?: Colo
     <svg viewBox="0 0 162 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className={className}>
       <defs>
         <radialGradient id={`${uid}-halo`} cx="0.5" cy="0.6" r="0.55">
-          <stop stopColor={s.halo} stopOpacity="0.3" />
+          <stop stopColor={s.halo} stopOpacity="0.22" />
           <stop offset="1" stopColor={s.halo} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}-shirt1`} x1="48" y1="84" x2="48" y2="128" gradientUnits="userSpaceOnUse">
-          <stop stopColor={isMono ? '#71717A' : '#FB7185'} />
-          <stop offset="1" stopColor={isMono ? '#3F3F46' : '#E11D48'} />
+          <stop stopColor={isMono ? '#71717A' : '#CF7C7A'} />
+          <stop offset="1" stopColor={isMono ? '#3F3F46' : '#A85755'} />
         </linearGradient>
         <linearGradient id={`${uid}-shirt2`} x1="112" y1="84" x2="112" y2="128" gradientUnits="userSpaceOnUse">
-          <stop stopColor={isMono ? '#D4D4D8' : '#FBBF24'} />
-          <stop offset="1" stopColor={isMono ? '#71717A' : '#D97706'} />
+          <stop stopColor={isMono ? '#D4D4D8' : '#D9A95E'} />
+          <stop offset="1" stopColor={isMono ? '#71717A' : '#B38239'} />
         </linearGradient>
       </defs>
 
@@ -782,72 +782,68 @@ export const QuickPracticeTileArt: React.FC<{
   switch (kind) {
     case 'listening':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
-          <rect x="9" y="10" width="46" height="34" rx="9" fill="#E11D48" />
-          <rect x="9" y="10" width="46" height="34" rx="9" fill="white" fillOpacity="0.1" />
-          <path d="M27 20.5L39 27L27 33.5V20.5Z" fill="#FFFFFF" />
-          <circle cx="53" cy="39" r="10.5" fill="#FFF1F2" stroke="#E11D48" strokeWidth="2.2" />
-          <path d="M49 38.5V37C49 34.8 50.8 33 53 33C55.2 33 57 34.8 57 37V38.5" stroke="#E11D48" strokeWidth="2" strokeLinecap="round" />
-          <rect x="47.5" y="38" width="2.8" height="4.5" rx="1.4" fill="#E11D48" />
-          <rect x="55.7" y="38" width="2.8" height="4.5" rx="1.4" fill="#E11D48" />
+        <svg viewBox="0 0 72 56" fill="none" className="w-12 h-10 mono-adapt" aria-hidden="true">
+          <rect x="10" y="10" width="44" height="33" rx="9" fill="var(--color-accent)" fillOpacity="0.16" stroke="var(--color-accent)" strokeWidth="2" />
+          <path d="M27.5 20.5L39 26.5L27.5 32.5V20.5Z" fill="var(--color-accent)" />
+          <circle cx="52" cy="38" r="9.5" fill="var(--color-paper-2)" stroke="var(--color-ink-2)" strokeWidth="1.8" />
+          <path d="M48.5 37.5V36.2C48.5 34.2 50.1 32.6 52 32.6C53.9 32.6 55.5 34.2 55.5 36.2V37.5" stroke="var(--color-ink-2)" strokeWidth="1.8" strokeLinecap="round" />
+          <rect x="47.2" y="37" width="2.4" height="4" rx="1.2" fill="var(--color-ink-2)" />
+          <rect x="54.4" y="37" width="2.4" height="4" rx="1.2" fill="var(--color-ink-2)" />
         </svg>
       );
     case 'vocab':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
-          <rect x="10" y="12" width="36" height="35" rx="9" fill="#DBEAFE" stroke="#60A5FA" strokeWidth="2" />
-          <rect x="25" y="7" width="37" height="38" rx="10" fill="#2563EB" />
-          <rect x="25" y="7" width="37" height="38" rx="10" fill="white" fillOpacity="0.12" />
-          <text x="33" y="32" fill="#FFFFFF" fontSize="16" fontWeight="800" fontFamily="Outfit, sans-serif">
+        <svg viewBox="0 0 72 56" fill="none" className="w-12 h-10 mono-adapt" aria-hidden="true">
+          <rect x="11" y="13" width="34" height="33" rx="8" fill="var(--color-paper-2)" stroke="var(--color-rule)" strokeWidth="2" />
+          <rect x="26" y="8" width="35" height="36" rx="9" fill="var(--color-accent)" fillOpacity="0.16" stroke="var(--color-accent)" strokeWidth="2" />
+          <text x="33.5" y="31.5" fill="var(--color-accent)" fontSize="15" fontWeight="700" fontFamily="Outfit, sans-serif">
             Aa
           </text>
         </svg>
       );
     case 'shadowing':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
-          <path d="M18 32V26C18 16 26 9 36 9C46 9 54 16 54 26V32" stroke="#EA580C" strokeWidth="5.5" strokeLinecap="round" />
-          <rect x="12" y="27" width="11" height="19" rx="5.5" fill="#FB923C" />
-          <rect x="49" y="27" width="11" height="19" rx="5.5" fill="#FB923C" />
-          <path d="M29 34V40M36 29V45M43 34V40" stroke="#EA580C" strokeWidth="3.2" strokeLinecap="round" />
+        <svg viewBox="0 0 72 56" fill="none" className="w-12 h-10 mono-adapt" aria-hidden="true">
+          <path d="M19 32V26C19 16.6 26.6 9.5 36 9.5C45.4 9.5 53 16.6 53 26V32" stroke="var(--color-ink-2)" strokeWidth="3.6" strokeLinecap="round" />
+          <rect x="13.5" y="27" width="9.5" height="17" rx="4.75" fill="var(--color-accent)" fillOpacity="0.2" stroke="var(--color-accent)" strokeWidth="2" />
+          <rect x="49" y="27" width="9.5" height="17" rx="4.75" fill="var(--color-accent)" fillOpacity="0.2" stroke="var(--color-accent)" strokeWidth="2" />
+          <path d="M29.5 33.5V39.5M36 29.5V43.5M42.5 33.5V39.5" stroke="var(--color-accent)" strokeWidth="2.8" strokeLinecap="round" />
         </svg>
       );
     case 'dialogue':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
-          <rect x="8" y="8" width="38" height="26" rx="12" fill="#7C3AED" />
-          <path d="M17 34L13 42L25 34Z" fill="#7C3AED" />
-          <rect x="26" y="22" width="38" height="24" rx="12" fill="#F5F3FF" stroke="#8B5CF6" strokeWidth="2" />
-          <circle cx="38" cy="34" r="2.6" fill="#7C3AED" />
-          <circle cx="45" cy="34" r="2.6" fill="#A78BFA" />
-          <circle cx="52" cy="34" r="2.6" fill="#7C3AED" />
+        <svg viewBox="0 0 72 56" fill="none" className="w-12 h-10 mono-adapt" aria-hidden="true">
+          <rect x="9" y="9" width="36" height="24" rx="10" fill="var(--color-accent)" fillOpacity="0.16" stroke="var(--color-accent)" strokeWidth="2" />
+          <rect x="27" y="23" width="36" height="23" rx="10" fill="var(--color-paper-2)" stroke="var(--color-ink-2)" strokeWidth="1.8" />
+          <circle cx="38.5" cy="34.5" r="2.2" fill="var(--color-accent)" />
+          <circle cx="45" cy="34.5" r="2.2" fill="var(--color-muted)" />
+          <circle cx="51.5" cy="34.5" r="2.2" fill="var(--color-accent)" />
         </svg>
       );
     case 'reading':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
-          <path d="M10 14C10 11 13 9 16 9H34V46H16C13 46 10 44 10 41V14Z" fill="#059669" />
-          <path d="M62 14C62 11 59 9 56 9H38V46H56C59 46 62 44 62 41V14Z" fill="#34D399" />
-          <path d="M17 19H28M17 26H28M17 33H25" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M44 19H55M44 26H55M44 33H52" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+        <svg viewBox="0 0 72 56" fill="none" className="w-12 h-10 mono-adapt" aria-hidden="true">
+          <path d="M11 14C11 11.5 13 9.5 15.5 9.5H34.5V45.5H15.5C13 45.5 11 43.5 11 41V14Z" fill="var(--color-accent)" fillOpacity="0.15" stroke="var(--color-accent)" strokeWidth="2" />
+          <path d="M61 14C61 11.5 59 9.5 56.5 9.5H37.5V45.5H56.5C59 45.5 61 43.5 61 41V14Z" fill="var(--color-paper-2)" stroke="var(--color-ink-2)" strokeWidth="1.8" />
+          <path d="M17.5 19H28M17.5 26H28M17.5 33H25" stroke="var(--color-accent)" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M44 19H54.5M44 26H54.5M44 33H51.5" stroke="var(--color-muted)" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
     case 'builder':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
-          <rect x="8" y="10" width="24" height="16" rx="6" fill="var(--color-accent)" />
-          <rect x="38" y="10" width="26" height="16" rx="6" fill="var(--hero-bar-to)" />
-          <rect x="16" y="31" width="40" height="16" rx="6" fill="var(--color-forest)" />
-          <path d="M24 39H48" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+        <svg viewBox="0 0 72 56" fill="none" className="w-12 h-10 mono-adapt" aria-hidden="true">
+          <rect x="9" y="11" width="23" height="14" rx="5" fill="var(--color-accent)" fillOpacity="0.18" stroke="var(--color-accent)" strokeWidth="2" />
+          <rect x="38" y="11" width="25" height="14" rx="5" fill="var(--color-paper-2)" stroke="var(--color-rule)" strokeWidth="2" />
+          <rect x="16" y="31" width="40" height="14" rx="5" fill="var(--color-paper-2)" stroke="var(--color-ink-2)" strokeWidth="1.8" />
+          <path d="M24 38H48" stroke="var(--color-accent)" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       );
     case 'writing':
       return (
-        <svg viewBox="0 0 72 56" fill="none" className="w-14 h-12 mono-adapt" aria-hidden="true">
-          <rect x="14" y="8" width="34" height="40" rx="8" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2" />
-          <path d="M22 19H40M22 27H38M22 35H32" stroke="#D97706" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M44 38L57 18L63 22L50 42L43 44L44 38Z" fill="#D97706" />
-          <path d="M57 18L63 22L60.5 25.8L54.5 21.8L57 18Z" fill="#FBBF24" />
+        <svg viewBox="0 0 72 56" fill="none" className="w-12 h-10 mono-adapt" aria-hidden="true">
+          <rect x="15" y="9" width="32" height="38" rx="7" fill="var(--color-paper-2)" stroke="var(--color-ink-2)" strokeWidth="1.8" />
+          <path d="M22.5 19H39.5M22.5 26.5H37.5M22.5 34H32" stroke="var(--color-muted)" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M44 37.5L56 19L61.5 22.5L49.5 41L42.5 43L44 37.5Z" fill="var(--color-accent)" fillOpacity="0.2" stroke="var(--color-accent)" strokeWidth="2" strokeLinejoin="round" />
         </svg>
       );
   }

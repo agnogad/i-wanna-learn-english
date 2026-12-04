@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   MessageSquare,
   RotateCcw,
+  Search,
   Volume2,
 } from 'lucide-react';
 import type { AppStore } from '../hooks/useAppStore';
@@ -13,7 +14,13 @@ import { DIALOGUE_SCENARIOS } from '../data/dialogues';
 import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
 import { AnimatePresence, motion } from 'motion/react';
-import { CelebrationBurst, EASE_OUT_EXPO, SNAPPY_SPRING } from './MotionPrimitives';
+import {
+  AnimatedProgressFill,
+  AudioWaveBars,
+  CelebrationBurst,
+  EASE_OUT_EXPO,
+  SNAPPY_SPRING,
+} from './MotionPrimitives';
 
 interface DialogueLabPanelProps {
   store: AppStore;
@@ -50,18 +57,49 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
   );
 
   const [selectedId, setSelectedId] = useState<string>(() => scenarios[0]?.id ?? '');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [turnIdx, setTurnIdx] = useState<number>(0);
   const [history, setHistory] = useState<TurnHistoryEntry[]>([]);
   const [pendingChoice, setPendingChoice] = useState<DialogueOption | null>(null);
   const [finished, setFinished] = useState<boolean>(false);
   const [accent, setAccent] = useState<'en-US' | 'en-GB'>(() => data.audioPrefs.accent || 'en-US');
   const [autoSpeak, setAutoSpeak] = useState<boolean>(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const filteredScenarios = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return scenarios;
+    return scenarios.filter(
+      (s) =>
+        s.title.toLowerCase().includes(q) ||
+        s.setting.toLowerCase().includes(q) ||
+        s.partnerRole.toLowerCase().includes(q) ||
+        s.cefr.toLowerCase().includes(q)
+    );
+  }, [scenarios, searchQuery]);
+
+  const completedInLevel = useMemo(
+    () => scenarios.filter((s) => data.completedDialogues.includes(s.id)).length,
+    [scenarios, data.completedDialogues]
+  );
+
+  const playVoice = (key: string, text: string, rate = 0.92) => {
+    setSpeakingId(key);
+    speakText(text, {
+      accent,
+      rate,
+      onEnd: () => setSpeakingId((cur) => (cur === key ? null : cur)),
+      onError: () => setSpeakingId((cur) => (cur === key ? null : cur)),
+    });
+  };
 
   useEffect(() => {
     if (scenarios.length > 0 && !scenarios.some((s) => s.id === selectedId)) {
       stopSpeaking();
+      setSpeakingId(null);
       setSelectedId(scenarios[0].id);
+      setSearchQuery('');
       setTurnIdx(0);
       setHistory([]);
       setPendingChoice(null);
@@ -164,6 +202,29 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
     window.setTimeout(() => setSavedNotice(null), 3000);
   };
 
+  // Keyboard shortcuts: 1-3 to pick a response, Enter to continue
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        return;
+      }
+      if (finished || !activeTurn) return;
+      if (!pendingChoice && (e.key === '1' || e.key === '2' || e.key === '3')) {
+        const opt = shuffledOptions[Number(e.key) - 1];
+        if (opt) {
+          e.preventDefault();
+          handlePickOption(opt);
+        }
+      } else if (pendingChoice && e.key === 'Enter') {
+        e.preventDefault();
+        handleAdvanceTurn();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   const optimalCount = history.filter((h) => h.chosen.quality === 'optimal').length;
   const acceptableCount = history.filter((h) => h.chosen.quality === 'acceptable').length;
   const fluencyScore = finished
@@ -172,42 +233,90 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
           100
       )
     : 0;
+  const turnProgressPct = finished
+    ? 100
+    : Math.round(((turnIdx + (pendingChoice ? 1 : 0)) / Math.max(1, activeScenario.turns.length)) * 100);
 
   return (
-    <div className="space-y-6">
-      {/* Scenario Selector Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {scenarios.map((sc, idx) => {
-          const active = sc.id === activeScenario.id;
-          const done = data.completedDialogues.includes(sc.id);
-          return (
-            <motion.button
-              key={sc.id}
+    <div className="space-y-5">
+      {/* Compact Browse & Search Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('dialogue.searchPlaceholder')}
+              aria-label={t('dialogue.searchPlaceholder')}
+              className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3 py-2 text-xs text-ink placeholder:text-muted min-h-[40px]"
+            />
+          </div>
+          {searchQuery && (
+            <button
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              transition={SNAPPY_SPRING}
-              onClick={() => handleSelectScenario(sc.id)}
-              className={`no-press rounded-2xl border p-4 text-left transition-colors surface-card ${
-                active
-                  ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
-                  : 'border-rule bg-paper-2 hover:border-accent/45'
-              }`}
+              onClick={() => setSearchQuery('')}
+              className="text-xs font-semibold text-accent hover:underline px-1.5 min-h-[36px]"
             >
-              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
-                <span>
-                  {String(idx + 1).padStart(2, '0')} · {sc.cefr} · {sc.turns.length} turns
-                </span>
-                {done && <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />}
-              </div>
-              <p className="mt-1.5 text-sm font-bold text-ink line-clamp-2 leading-snug">
-                {sc.title}
-              </p>
-              <p className="mt-1 text-xs text-muted">{sc.setting}</p>
-            </motion.button>
-          );
-        })}
+              {t('ref.resetFilters')}
+            </button>
+          )}
+        </div>
+        <span className="font-mono text-xs text-muted tabular-nums shrink-0">
+          {completedInLevel}/{scenarios.length} {t('common.completed')}
+        </span>
       </div>
+
+      {/* Scenario Selector Rail */}
+      {filteredScenarios.length === 0 ? (
+        <div className="rounded-2xl border border-rule bg-paper-2 p-5 text-center space-y-2">
+          <p className="text-xs font-semibold text-ink">{t('ref.noMatches')}</p>
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className="text-xs font-bold text-accent hover:underline"
+          >
+            {t('ref.resetFilters')}
+          </button>
+        </div>
+      ) : (
+        <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0">
+          {filteredScenarios.map((sc, idx) => {
+            const active = sc.id === activeScenario.id;
+            const done = data.completedDialogues.includes(sc.id);
+            return (
+              <motion.button
+                key={sc.id}
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={SNAPPY_SPRING}
+                onClick={() => handleSelectScenario(sc.id)}
+                className={`no-press shrink-0 w-[238px] sm:w-[252px] snap-start rounded-2xl border p-4 text-left transition-colors surface-card ${
+                  active
+                    ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                    : 'border-rule bg-paper-2 hover:border-accent/45'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted tabular-nums">
+                  <span>
+                    {String(idx + 1).padStart(2, '0')} · {sc.cefr} · {sc.turns.length} turns
+                  </span>
+                  {done && <CheckCircle2 className="w-3.5 h-3.5 text-ok shrink-0" />}
+                </div>
+                <p className="mt-1.5 text-sm font-bold text-ink line-clamp-2 leading-snug">
+                  {sc.title}
+                </p>
+                <p className="mt-1 text-xs text-muted truncate">{sc.setting}</p>
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Main Roleplay Studio Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -369,23 +478,33 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                 transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                 className="space-y-5"
               >
-                {/* Turn Progress */}
-                <div className="flex items-center justify-between gap-2 text-xs text-muted tabular-nums">
-                  <span className="font-mono">
-                    {turnIdx + 1} / {activeScenario.turns.length} · {activeScenario.partnerRole}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRestart}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>{t('dialogue.restartScene')}</span>
-                  </button>
+                {/* Turn Progress + Slim Bar */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted tabular-nums">
+                    <span className="font-mono">
+                      {turnIdx + 1} / {activeScenario.turns.length} · {activeScenario.partnerRole}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="hidden md:inline text-[11px] font-mono text-muted/80">
+                        {t('dialogue.shortcutsHint')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleRestart}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>{t('dialogue.restartScene')}</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
+                    <AnimatedProgressFill percent={turnProgressPct} className="bg-accent" />
+                  </div>
                 </div>
 
                 {/* Partner Prompt Bubble */}
-                <div className="rounded-xl border border-rule bg-paper p-5 space-y-3">
+                <div className="rounded-2xl border border-rule bg-paper p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1.5">
                       <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
@@ -397,11 +516,15 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                     </div>
                     <button
                       type="button"
-                      onClick={() => speakText(activeTurn.partnerLine, { accent, rate: 0.92 })}
+                      onClick={() => playVoice(`turn-${activeTurn.id}`, activeTurn.partnerLine, 0.92)}
                       aria-label={t('common.listen')}
-                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-ink bg-ink px-3 py-2 text-xs font-semibold text-paper hover:opacity-90 shrink-0 min-h-[38px]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-ink bg-ink px-3.5 py-2 text-xs font-semibold text-paper hover:opacity-90 shrink-0 min-h-[40px]"
                     >
-                      <Volume2 className="w-3.5 h-3.5" />
+                      {speakingId === `turn-${activeTurn.id}` ? (
+                        <AudioWaveBars active className="text-paper" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5" />
+                      )}
                       <span>{t('common.listen')}</span>
                     </button>
                   </div>
@@ -552,11 +675,15 @@ export const DialogueLabPanel: React.FC<DialogueLabPanelProps> = ({ store, level
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          onClick={() => speakText(item.expression, { accent, rate: 0.9 })}
+                          onClick={() => playVoice(`expr-${item.expression}`, item.expression, 0.9)}
                           aria-label={`${t('common.hear')} ${item.expression}`}
-                          className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-rule bg-paper text-muted hover:text-accent"
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-rule bg-paper text-muted hover:text-accent"
                         >
-                          <Volume2 className="w-3.5 h-3.5" />
+                          {speakingId === `expr-${item.expression}` ? (
+                            <AudioWaveBars active className="text-accent" />
+                          ) : (
+                            <Volume2 className="w-3.5 h-3.5" />
+                          )}
                         </button>
                         <button
                           type="button"

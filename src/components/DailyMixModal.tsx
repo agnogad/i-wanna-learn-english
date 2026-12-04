@@ -21,6 +21,7 @@ import { DICTATION_EXERCISES } from '../data/exercises';
 import { speakText, stopSpeaking } from '../utils/speech';
 import {
   AnimatedProgressFill,
+  AudioWaveBars,
   CelebrationBurst,
   NATIVE_SPRING,
   SHEET_SPRING,
@@ -233,11 +234,23 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
   const [correctCount, setCorrectCount] = useState(0);
   const [earnedXp, setEarnedXp] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [speakingTag, setSpeakingTag] = useState<string | null>(null);
+
+  const playMixVoice = (tag: string, text: string, rate: number) => {
+    setSpeakingTag(tag);
+    speakText(text, {
+      accent: data.audioPrefs.accent,
+      rate,
+      onEnd: () => setSpeakingTag((cur) => (cur === tag ? null : cur)),
+      onError: () => setSpeakingTag((cur) => (cur === tag ? null : cur)),
+    });
+  };
 
   // Build fresh tailored mix whenever modal opens
   useEffect(() => {
     if (!open) {
       stopSpeaking();
+      setSpeakingTag(null);
       return;
     }
     const generated = buildDailyMix(store);
@@ -252,15 +265,6 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
     setFinished(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
 
   const currentStep = steps[stepIdx];
   const progressPct =
@@ -339,6 +343,35 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
     setDictChecked(false);
     setDictMatchedPct(0);
   };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) return;
+      const cur = steps[stepIdx];
+      if (!cur || finished) return;
+      if (cur.kind === 'vocab' || cur.kind === 'grammar') {
+        if (pickedOption === null && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const optsLen = cur.kind === 'vocab' ? cur.options.length : cur.question.options.length;
+          if (idx < optsLen) {
+            e.preventDefault();
+            handleChooseOption(idx);
+          }
+        } else if (pickedOption !== null && e.key === 'Enter') {
+          e.preventDefault();
+          handleNextStep();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const handleRestartMix = () => {
     const fresh = buildDailyMix(store);
@@ -434,7 +467,7 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                   </span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-paper-3 overflow-hidden">
-                  <AnimatedProgressFill percent={progressPct} className="bg-accent" sheen />
+                  <AnimatedProgressFill percent={progressPct} className="bg-accent" />
                 </div>
               </div>
             </div>
@@ -453,8 +486,8 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                   <div className="space-y-4">
                     <div className="rounded-2xl border border-rule bg-paper-2 p-5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-bold text-accent-soft-ink">
-                          <BookOpen className="w-3 h-3" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-accent">
+                          <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>
                             {currentStep.isDue ? t('mix.dueWordTag') : t('mix.vocabTag')}
                           </span>
@@ -462,14 +495,15 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                         <button
                           type="button"
                           onClick={() =>
-                            speakText(currentStep.item.word, {
-                              accent: data.audioPrefs.accent,
-                              rate: data.audioPrefs.rate,
-                            })
+                            playMixVoice('vocab', currentStep.item.word, data.audioPrefs.rate)
                           }
-                          className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper px-3 py-1 text-xs font-bold text-ink hover:border-accent min-h-[34px]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper px-3.5 py-1.5 text-xs font-bold text-ink hover:border-accent min-h-[38px]"
                         >
-                          <Volume2 className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                          {speakingTag === 'vocab' ? (
+                            <AudioWaveBars active className="text-accent" />
+                          ) : (
+                            <Volume2 className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                          )}
                           <span>{t('common.listen')}</span>
                         </button>
                       </div>
@@ -535,19 +569,18 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                 {currentStep.kind === 'grammar' && (
                   <div className="space-y-4">
                     <div className="rounded-2xl border border-rule bg-paper-2 p-5 space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            currentStep.isMistakeReview
-                              ? 'bg-warn-soft text-warn-ink'
-                              : 'bg-accent-soft text-accent-soft-ink'
+                          className={`font-bold ${
+                            currentStep.isMistakeReview ? 'text-warn' : 'text-accent'
                           }`}
                         >
                           {currentStep.isMistakeReview
                             ? t('mix.mistakeReviewTag')
                             : t('mix.grammarTag')}
                         </span>
-                        <span className="font-mono text-[11px] text-muted">
+                        <span aria-hidden="true" className="text-muted">·</span>
+                        <span className="text-muted">
                           {currentStep.cefr} · {currentStep.lessonTitle}
                         </span>
                       </div>
@@ -609,12 +642,12 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                 {currentStep.kind === 'dictation' && (
                   <div className="space-y-4">
                     <div className="rounded-2xl border border-rule bg-paper-2 p-5 space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-bold text-accent-soft-ink">
-                          <Headphones className="w-3 h-3" aria-hidden="true" />
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-accent">
+                          <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{t('mix.dictationTag')}</span>
                         </span>
-                        <span className="font-mono text-[11px] text-muted">
+                        <span className="text-muted">
                           {currentStep.exercise.topic}
                         </span>
                       </div>
@@ -627,26 +660,25 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                         <button
                           type="button"
                           onClick={() =>
-                            speakText(currentStep.exercise.sentence, {
-                              accent: data.audioPrefs.accent,
-                              rate: data.audioPrefs.rate,
-                            })
+                            playMixVoice('dict-normal', currentStep.exercise.sentence, data.audioPrefs.rate)
                           }
                           className="btn-meadow inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold min-h-[42px]"
                         >
-                          <Volume2 className="w-4 h-4" aria-hidden="true" />
+                          {speakingTag === 'dict-normal' ? (
+                            <AudioWaveBars active className="text-accent-ink" />
+                          ) : (
+                            <Volume2 className="w-4 h-4" aria-hidden="true" />
+                          )}
                           <span>{t('mix.playAudio')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() =>
-                            speakText(currentStep.exercise.sentence, {
-                              accent: data.audioPrefs.accent,
-                              rate: 0.72,
-                            })
+                            playMixVoice('dict-slow', currentStep.exercise.sentence, 0.72)
                           }
                           className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink hover:border-accent min-h-[42px]"
                         >
+                          {speakingTag === 'dict-slow' && <AudioWaveBars active className="text-accent" />}
                           <span>{t('mix.playSlow')}</span>
                         </button>
                       </div>
@@ -749,7 +781,7 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                   </div>
                   <div className="rounded-2xl border border-rule bg-paper p-3">
                     <p className="font-display text-2xl font-extrabold text-ink tabular-nums inline-flex items-center justify-center gap-1">
-                      <Flame className="w-5 h-5 text-orange-500 fill-orange-500" />
+                      <Flame className="w-5 h-5 text-warn" />
                       {stats.streak}
                     </p>
                     <p className="text-[11px] font-semibold text-muted">{t('dash.streak')}</p>

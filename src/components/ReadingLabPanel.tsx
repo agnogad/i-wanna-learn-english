@@ -8,6 +8,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Search,
   Timer,
   Volume2,
   XCircle,
@@ -19,6 +20,7 @@ import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
 import { motion } from 'motion/react';
 import {
+  AnimatedProgressFill,
   AudioWaveBars,
   CelebrationBurst,
   EASE_OUT_EXPO,
@@ -48,7 +50,10 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   );
 
   const [selectedId, setSelectedId] = useState<string>(passages[0]?.id ?? '');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [topicFilter, setTopicFilter] = useState<string>('all');
   const [selectedTerm, setSelectedTerm] = useState<ReadingGlossaryTerm | null>(null);
+  const [speakingTerm, setSpeakingTerm] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
@@ -57,6 +62,29 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   const [lookupWord, setLookupWord] = useState<ActiveWordLookup | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const karaokePlayingRef = useRef<boolean>(false);
+
+  const topics = useMemo(() => {
+    const set = new Set(passages.map((p) => p.topic));
+    return Array.from(set).sort();
+  }, [passages]);
+
+  const filteredPassages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return passages.filter((p) => {
+      if (topicFilter !== 'all' && p.topic !== topicFilter) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.topic.toLowerCase().includes(q) ||
+        p.cefr.toLowerCase().includes(q)
+      );
+    });
+  }, [passages, searchQuery, topicFilter]);
+
+  const completedInLevel = useMemo(
+    () => passages.filter((p) => data.completedReadings.includes(p.id)).length,
+    [passages, data.completedReadings]
+  );
 
   // Reading Speed (WPM) Timer & Typography Size Controls
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
@@ -73,7 +101,10 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   useEffect(() => {
     if (passages.length > 0 && !passages.some((p) => p.id === selectedId)) {
       setSelectedId(passages[0].id);
+      setSearchQuery('');
+      setTopicFilter('all');
       setSelectedTerm(null);
+      setSpeakingTerm(null);
       setAnswers({});
       setSubmitted(false);
       setTimerRunning(false);
@@ -128,7 +159,8 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   if (!activePassage) return null;
 
   const isCompleted = data.completedReadings.includes(activePassage.id);
-  const allAnswered = activePassage.questions.every((q) => answers[q.id] !== undefined);
+  const answeredCount = activePassage.questions.filter((q) => answers[q.id] !== undefined).length;
+  const allAnswered = answeredCount === activePassage.questions.length;
   const correctCount = activePassage.questions.filter(
     (q) => answers[q.id] === q.answerIndex
   ).length;
@@ -299,40 +331,107 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Article Selector Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {passages.map((p, idx) => {
-          const active = p.id === activePassage.id;
-          const done = data.completedReadings.includes(p.id);
-          return (
-            <motion.button
-              key={p.id}
+    <div className="space-y-5">
+      {/* Compact Browse & Filter Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('reading.searchPlaceholder')}
+              aria-label={t('reading.searchPlaceholder')}
+              className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3 py-2 text-xs text-ink placeholder:text-muted min-h-[40px]"
+            />
+          </div>
+
+          <select
+            value={topicFilter}
+            onChange={(e) => setTopicFilter(e.target.value)}
+            aria-label={t('reading.allTopics')}
+            className="rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink min-h-[40px]"
+          >
+            <option value="all">{t('reading.allTopics')} ({passages.length})</option>
+            {topics.map((topic) => (
+              <option key={topic} value={topic}>
+                {topic}
+              </option>
+            ))}
+          </select>
+
+          {(searchQuery || topicFilter !== 'all') && (
+            <button
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              transition={SNAPPY_SPRING}
-              onClick={() => handleSelectPassage(p.id)}
-              className={`no-press rounded-2xl border p-4 text-left transition-colors surface-card ${
-                active
-                  ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
-                  : 'border-rule bg-paper-2 hover:border-accent/45'
-              }`}
+              onClick={() => {
+                setSearchQuery('');
+                setTopicFilter('all');
+              }}
+              className="text-xs font-semibold text-accent hover:underline px-1.5 min-h-[36px]"
             >
-              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
-                <span>
-                  {String(idx + 1).padStart(2, '0')} · {p.cefr} · {p.readTimeMin} min
-                </span>
-                {done && <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />}
-              </div>
-              <p className="mt-1.5 text-sm font-bold text-ink line-clamp-2 leading-snug">
-                {p.title}
-              </p>
-              <p className="mt-1 text-xs text-muted">{p.topic}</p>
-            </motion.button>
-          );
-        })}
+              {t('ref.resetFilters')}
+            </button>
+          )}
+        </div>
+
+        <span className="font-mono text-xs text-muted tabular-nums shrink-0">
+          {completedInLevel}/{passages.length} {t('common.completed')}
+        </span>
       </div>
+
+      {/* Article Selector Rail (clean horizontal scroll rail instead of giant card wall) */}
+      {filteredPassages.length === 0 ? (
+        <div className="rounded-2xl border border-rule bg-paper-2 p-5 text-center space-y-2">
+          <p className="text-xs font-semibold text-ink">{t('ref.noMatches')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setTopicFilter('all');
+            }}
+            className="text-xs font-bold text-accent hover:underline"
+          >
+            {t('ref.resetFilters')}
+          </button>
+        </div>
+      ) : (
+        <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0">
+          {filteredPassages.map((p, idx) => {
+            const active = p.id === activePassage.id;
+            const done = data.completedReadings.includes(p.id);
+            return (
+              <motion.button
+                key={p.id}
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={SNAPPY_SPRING}
+                onClick={() => handleSelectPassage(p.id)}
+                className={`no-press shrink-0 w-[238px] sm:w-[252px] snap-start rounded-2xl border p-4 text-left transition-colors surface-card ${
+                  active
+                    ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                    : 'border-rule bg-paper-2 hover:border-accent/45'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted tabular-nums">
+                  <span>
+                    {String(idx + 1).padStart(2, '0')} · {p.cefr} · {p.readTimeMin} min
+                  </span>
+                  {done && <CheckCircle2 className="w-3.5 h-3.5 text-ok shrink-0" />}
+                </div>
+                <p className="mt-1.5 text-sm font-bold text-ink line-clamp-2 leading-snug">
+                  {p.title}
+                </p>
+                <p className="mt-1 text-xs text-muted truncate">{p.topic}</p>
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Main Editorial Reading Workbench */}
       <motion.div
@@ -591,10 +690,20 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => speakText(`${selectedTerm.term}. ${selectedTerm.example}`)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-2 px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-ink/40"
+                      onClick={() => {
+                        setSpeakingTerm(selectedTerm.term);
+                        speakText(`${selectedTerm.term}. ${selectedTerm.example}`, {
+                          onEnd: () => setSpeakingTerm(null),
+                          onError: () => setSpeakingTerm(null),
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent/50 min-h-[36px]"
                     >
-                      <Volume2 className="w-3.5 h-3.5 text-accent" />
+                      {speakingTerm === selectedTerm.term ? (
+                        <AudioWaveBars active className="text-accent" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5 text-accent" />
+                      )}
                       <span>{t('common.hear')}</span>
                     </button>
                     <button
@@ -625,19 +734,33 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
         </article>
 
         {/* Right: Comprehension & Inference Questions */}
-        <section className="lg:col-span-5 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
-          <div className="pb-3 border-b border-ink flex items-baseline justify-between gap-2">
-            <div>
-              <h3 className="text-base font-bold text-ink">{t('reading.comprehension')}</h3>
-              <p className="text-xs text-muted mt-0.5">
-                {activePassage.questions.length} {t('common.questions')}
-              </p>
+        <section className="lg:col-span-5 relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
+          <div className="theme-ribbon" aria-hidden="true" />
+          <div className="pb-3 border-b border-rule space-y-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-ink">{t('reading.comprehension')}</h3>
+                <p className="text-xs text-muted mt-0.5 tabular-nums">
+                  {submitted
+                    ? `${correctCount}/${activePassage.questions.length} ${t('common.correct')}`
+                    : t('reading.answeredCount', {
+                        done: answeredCount,
+                        total: activePassage.questions.length,
+                      })}
+                </p>
+              </div>
+              {submitted && (
+                <span className="font-mono text-sm font-bold text-accent tabular-nums">
+                  {Math.round((correctCount / Math.max(1, activePassage.questions.length)) * 100)}%
+                </span>
+              )}
             </div>
-            {submitted && (
-              <span className="font-mono text-sm font-semibold text-accent tabular-nums">
-                {correctCount}/{activePassage.questions.length}
-              </span>
-            )}
+            <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
+              <AnimatedProgressFill
+                percent={Math.round((answeredCount / Math.max(1, activePassage.questions.length)) * 100)}
+                className={submitted ? 'bg-ok' : 'bg-accent'}
+              />
+            </div>
           </div>
 
           <div className="space-y-5">
@@ -701,7 +824,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               type="button"
               disabled={!allAnswered}
               onClick={handleSubmitQuiz}
-              className="w-full rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-45 min-h-[44px]"
+              className="btn-meadow w-full rounded-full px-4 py-2.5 text-sm font-bold min-h-[44px]"
             >
               {t('reading.submitAnswers')}
             </button>

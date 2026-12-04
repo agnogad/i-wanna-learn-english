@@ -9,16 +9,17 @@ import {
 } from '../data/referenceDesk';
 import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
+import { CONFUSABLE_PAIRS } from '../data/confusables';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
 import { motion } from 'motion/react';
-import { CollapsePanel, NATIVE_SHEET_EASE, TAB_SPRING } from './MotionPrimitives';
+import { AudioWaveBars, CollapsePanel, NATIVE_SHEET_EASE, TAB_SPRING } from './MotionPrimitives';
 
 interface ReferenceDeskPanelProps {
   store: AppStore;
 }
 
-type RefTab = 'irregular' | 'phrasal' | 'idioms' | 'families' | 'pronunciation';
+type RefTab = 'irregular' | 'phrasal' | 'idioms' | 'families' | 'confusables' | 'pronunciation';
 type PatternFilter = 'all' | 'AAA' | 'ABB' | 'ABA' | 'ABC';
 type PronFilter = 'all' | 'Vowels' | 'Consonants' | 'Word Stress' | 'Traps';
 
@@ -48,6 +49,17 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
   const [levelFilter, setLevelFilter] = useState<Level | 'all'>('all');
   const [accent, setAccent] = useState<'en-US' | 'en-GB'>(() => data.audioPrefs.accent || 'en-US');
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+
+  const playAudio = (key: string, text: string, rate = 0.9) => {
+    setSpeakingKey(key);
+    speakText(text, {
+      accent,
+      rate,
+      onEnd: () => setSpeakingKey((cur) => (cur === key ? null : cur)),
+      onError: () => setSpeakingKey((cur) => (cur === key ? null : cur)),
+    });
+  };
 
   // Inline Irregular Verb Quick Drill
   const [drillOpen, setDrillOpen] = useState<boolean>(false);
@@ -88,6 +100,12 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
   const [wfTyped, setWfTyped] = useState<string>('');
   const [wfChecked, setWfChecked] = useState<boolean>(false);
   const [wfStreak, setWfStreak] = useState<number>(0);
+
+  // Interactive Confusable Words Quick Quiz
+  const [confQuizOpen, setConfQuizOpen] = useState<boolean>(false);
+  const [confSeed, setConfSeed] = useState<number>(0);
+  const [confPicked, setConfPicked] = useState<'A' | 'B' | null>(null);
+  const [confStreak, setConfStreak] = useState<number>(0);
 
   const savedWordSet = useMemo(
     () => new Set(data.customVocab.map((w) => w.word.toLowerCase())),
@@ -221,6 +239,42 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
       );
     });
   }, [query, levelFilter]);
+
+  const filteredConfusables = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return CONFUSABLE_PAIRS.filter((c) => {
+      if (levelFilter !== 'all' && c.level !== levelFilter) return false;
+      if (!q) return true;
+      return (
+        c.wordA.toLowerCase().includes(q) ||
+        c.wordB.toLowerCase().includes(q) ||
+        c.diffSummary.toLowerCase().includes(q) ||
+        c.exampleA.toLowerCase().includes(q) ||
+        c.exampleB.toLowerCase().includes(q)
+      );
+    });
+  }, [query, levelFilter]);
+
+  const activeConfusableQuiz = useMemo(() => {
+    const pool = filteredConfusables.length > 0 ? filteredConfusables : CONFUSABLE_PAIRS;
+    return pool[confSeed % pool.length];
+  }, [filteredConfusables, confSeed]);
+
+  const handlePickConfusable = (side: 'A' | 'B') => {
+    if (confPicked !== null) return;
+    setConfPicked(side);
+    if (side === activeConfusableQuiz.answer) {
+      setConfStreak((s) => s + 1);
+      logActivity({ xp: 6, minutes: 0.4, questionsAnswered: 1 });
+    } else {
+      setConfStreak(0);
+    }
+  };
+
+  const handleNextConfusable = () => {
+    setConfSeed((s) => s + 1);
+    setConfPicked(null);
+  };
 
   const activeWordFamilyQuiz = useMemo(() => {
     const pool = filteredFamilies.length > 0 ? filteredFamilies : WORD_FAMILIES;
@@ -380,6 +434,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               { id: 'phrasal', label: `${t('ref.phrasalVerbs')} (${PHRASAL_VERBS.length})` },
               { id: 'idioms', label: `${t('ref.idioms')} (${IDIOMS_AND_COLLOCATIONS.length})` },
               { id: 'families', label: `${t('ref.wordFamilies')} (${WORD_FAMILIES.length})` },
+              { id: 'confusables', label: `${t('ref.confusables')} (${CONFUSABLE_PAIRS.length})` },
               {
                 id: 'pronunciation',
                 label: `${t('ref.pronunciation')} (${MINIMAL_PAIRS.length + PRONUNCIATION_TRAPS.length})`,
@@ -491,8 +546,9 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           <CollapsePanel open={drillOpen}>
             <form
               onSubmit={handleCheckDrill}
-              className="rounded-2xl border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-5 sm:p-6 space-y-4"
+              className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4"
             >
+              <div className="theme-ribbon" aria-hidden="true" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs text-muted">
@@ -569,7 +625,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   </button>
                   <button
                     type="submit"
-                    className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
+                    className="btn-meadow rounded-full px-5 py-2 text-xs font-bold min-h-[40px]"
                   >
                     {drillChecked ? 'Next Verb' : 'Check Forms'}
                   </button>
@@ -611,21 +667,41 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       <button
                         type="button"
                         onClick={() =>
-                          speakText(
+                          playAudio(
+                            `irr-${v.base}`,
                             `${v.base}, ${v.past.replace(/\s*\([^)]*\)/g, '')}, ${v.participle.replace(/\s*\([^)]*\)/g, '')}. ${v.example}`,
-                            { accent, rate: 0.9 }
+                            0.9
                           )
                         }
                         aria-label={`Pronounce ${v.base} forms`}
-                        className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
+                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-accent/50 transition-colors"
                       >
-                        <Volume2 className="w-4 h-4" />
+                        {speakingKey === `irr-${v.base}` ? (
+                          <AudioWaveBars active className="text-accent" />
+                        ) : (
+                          <Volume2 className="w-4 h-4" />
+                        )}
                       </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {filteredIrregular.length === 0 && (
+              <div className="py-8 text-center space-y-2">
+                <p className="text-xs font-semibold text-ink">{t('ref.noMatches')}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setPatternFilter('all');
+                  }}
+                  className="text-xs font-bold text-accent hover:underline"
+                >
+                  {t('ref.resetFilters')}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -664,7 +740,8 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           </div>
 
           {exprQuizOpen && activeExprQuiz && (
-            <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-6 space-y-4">
+            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
+              <div className="theme-ribbon" aria-hidden="true" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted capitalize">
@@ -734,7 +811,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     <button
                       type="button"
                       onClick={handleNextExprQuiz}
-                      className="rounded-[9px] border border-ink bg-ink px-4 py-1.5 text-xs font-semibold text-paper hover:opacity-90"
+                      className="btn-meadow rounded-full px-4 py-1.5 text-xs font-bold min-h-[36px]"
                     >
                       Next Phrasal Verb
                     </button>
@@ -841,7 +918,8 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           </div>
 
           {exprQuizOpen && activeExprQuiz && (
-            <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-6 space-y-4">
+            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
+              <div className="theme-ribbon" aria-hidden="true" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted capitalize">
@@ -911,7 +989,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     <button
                       type="button"
                       onClick={handleNextExprQuiz}
-                      className="rounded-[9px] border border-ink bg-ink px-4 py-1.5 text-xs font-semibold text-paper hover:opacity-90"
+                      className="btn-meadow rounded-full px-4 py-1.5 text-xs font-bold min-h-[36px]"
                     >
                       Next Idiom
                     </button>
@@ -1026,7 +1104,8 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           </div>
 
           {wfQuizOpen && (
-            <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-6 space-y-4">
+            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
+              <div className="theme-ribbon" aria-hidden="true" />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-xs text-muted">
@@ -1150,7 +1229,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       <button
                         type="button"
                         onClick={handleNextWfQuiz}
-                        className="rounded-[9px] border border-ink bg-ink px-4 py-1.5 text-xs font-semibold text-paper hover:opacity-90"
+                        className="btn-meadow rounded-full px-4 py-1.5 text-xs font-bold min-h-[36px]"
                       >
                         Next Family
                       </button>
@@ -1216,7 +1295,231 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
         </div>
       )}
 
-      {/* TAB 5: PRONUNCIATION, MINIMAL PAIRS & EAR-TRAINING LAB */}
+      {/* TAB 5: CONFUSABLE WORDS & COMMON TRAPS */}
+      {tab === 'confusables' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+              {(['all', 'beginner', 'intermediate', 'advanced'] as const).map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => {
+                    setLevelFilter(lvl);
+                    setConfSeed(0);
+                    setConfPicked(null);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-[9px] border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
+                    levelFilter === lvl
+                      ? 'border-accent bg-accent-soft text-accent-soft-ink'
+                      : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
+                  }`}
+                >
+                  {lvl === 'all' ? t('common.allLevels') : levelLabel(lvl)}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setConfQuizOpen((v) => !v);
+                setConfPicked(null);
+              }}
+              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
+            >
+              {confQuizOpen ? t('ref.hideDrill') : t('ref.confusableQuiz')}
+            </button>
+          </div>
+
+          <CollapsePanel open={confQuizOpen}>
+            {activeConfusableQuiz && (
+              <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
+                <div className="theme-ribbon" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-xs text-muted">
+                      {t('ref.confusableQuiz')} · {activeConfusableQuiz.cefr} ·{' '}
+                      <span className="text-ink font-semibold">
+                        {activeConfusableQuiz.wordA} vs. {activeConfusableQuiz.wordB}
+                      </span>
+                    </p>
+                    <h3 className="font-display text-xl sm:text-2xl font-semibold text-ink mt-1 leading-snug">
+                      {activeConfusableQuiz.quizSentence}
+                    </h3>
+                  </div>
+                  <span className="font-mono text-xs text-accent font-semibold tabular-nums">
+                    Streak: {confStreak}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(
+                    [
+                      { side: 'A' as const, word: activeConfusableQuiz.wordA },
+                      { side: 'B' as const, word: activeConfusableQuiz.wordB },
+                    ]
+                  ).map((choice) => {
+                    const answered = confPicked !== null;
+                    const isCorrect = choice.side === activeConfusableQuiz.answer;
+                    let style = 'border-rule bg-paper hover:border-accent/60 text-ink';
+                    if (answered) {
+                      if (isCorrect) {
+                        style = 'border-ok bg-ok-soft text-ok-ink font-semibold animate-pop-success';
+                      } else if (choice.side === confPicked) {
+                        style = 'border-err bg-err-soft text-err-ink animate-shake-gentle';
+                      } else {
+                        style = 'border-rule bg-paper opacity-55 text-muted';
+                      }
+                    }
+                    return (
+                      <button
+                        key={choice.side}
+                        type="button"
+                        disabled={answered}
+                        onClick={() => handlePickConfusable(choice.side)}
+                        className={`rounded-2xl border px-4 py-3.5 text-left text-base font-bold transition-colors min-h-[52px] flex items-center justify-between gap-3 ${style}`}
+                      >
+                        <span>{choice.word}</span>
+                        {answered && isCorrect && <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />}
+                        {answered && choice.side === confPicked && !isCorrect && (
+                          <XCircle className="w-4 h-4 text-err shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {confPicked !== null && (
+                  <div className="rounded-2xl border border-rule bg-paper p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`text-xs font-bold ${
+                          confPicked === activeConfusableQuiz.answer ? 'text-ok' : 'text-err'
+                        }`}
+                      >
+                        {confPicked === activeConfusableQuiz.answer
+                          ? `${t('common.correct')} (+6 XP)`
+                          : `${t('common.answer')}: “${
+                              activeConfusableQuiz.answer === 'A'
+                                ? activeConfusableQuiz.wordA
+                                : activeConfusableQuiz.wordB
+                            }”`}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            playAudio(
+                              `conf-q-${activeConfusableQuiz.id}`,
+                              activeConfusableQuiz.quizSentence.replace(
+                                '___',
+                                activeConfusableQuiz.answer === 'A'
+                                  ? activeConfusableQuiz.wordA
+                                  : activeConfusableQuiz.wordB
+                              ),
+                              0.92
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink min-h-[36px]"
+                        >
+                          {speakingKey === `conf-q-${activeConfusableQuiz.id}` ? (
+                            <AudioWaveBars active className="text-accent" />
+                          ) : (
+                            <Volume2 className="w-3.5 h-3.5 text-accent" />
+                          )}
+                          <span>{t('common.hear')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextConfusable}
+                          className="btn-meadow rounded-full px-4 py-1.5 text-xs font-bold min-h-[36px]"
+                        >
+                          {t('common.next')}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
+                      {activeConfusableQuiz.explanation}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </CollapsePanel>
+
+          {filteredConfusables.length === 0 ? (
+            <div className="rounded-2xl border border-rule bg-paper-2 p-6 text-center space-y-2">
+              <p className="text-xs font-semibold text-ink">{t('ref.noMatches')}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setLevelFilter('all');
+                }}
+                className="text-xs font-bold text-accent hover:underline"
+              >
+                {t('ref.resetFilters')}
+              </button>
+            </div>
+          ) : (
+            <div className="border-t border-ink divide-y divide-rule">
+              {filteredConfusables.map((pair) => (
+                <article
+                  key={pair.id}
+                  className="py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start hover:bg-paper-2/50 px-2 rounded-lg transition-colors"
+                >
+                  <div className="lg:col-span-3 space-y-0.5">
+                    <h3 className="font-display text-lg font-bold text-ink">
+                      {pair.wordA}{' '}
+                      <span className="text-xs font-mono font-normal text-muted mx-0.5">vs.</span>{' '}
+                      {pair.wordB}
+                    </h3>
+                    <p className="text-xs text-muted capitalize">
+                      {levelLabel(pair.level)} · {pair.cefr}
+                    </p>
+                  </div>
+
+                  <div className="lg:col-span-8 space-y-2">
+                    <p className="text-sm font-medium text-ink leading-relaxed">{pair.diffSummary}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <p className="text-ink-2 italic">
+                        <strong className="not-italic font-semibold text-accent">{pair.wordA}:</strong> “{pair.exampleA}”
+                      </p>
+                      <p className="text-ink-2 italic">
+                        <strong className="not-italic font-semibold text-accent">{pair.wordB}:</strong> “{pair.exampleB}”
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-1 flex lg:justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        playAudio(
+                          `conf-${pair.id}`,
+                          `${pair.wordA}. ${pair.exampleA} ${pair.wordB}. ${pair.exampleB}`,
+                          0.92
+                        )
+                      }
+                      aria-label={`Pronounce ${pair.wordA} versus ${pair.wordB}`}
+                      className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-accent/50 transition-colors"
+                    >
+                      {speakingKey === `conf-${pair.id}` ? (
+                        <AudioWaveBars active className="text-accent" />
+                      ) : (
+                        <Volume2 className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 6: PRONUNCIATION, MINIMAL PAIRS & EAR-TRAINING LAB */}
       {tab === 'pronunciation' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1263,7 +1566,8 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
 
           {/* Interactive Offline Minimal-Pair Ear-Training Quiz */}
           {earOpen && activeEarPair && (
-            <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-5 sm:p-6 space-y-5">
+            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
+              <div className="theme-ribbon" aria-hidden="true" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted">
@@ -1372,7 +1676,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   <button
                     type="button"
                     onClick={handleNextEarPair}
-                    className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[40px]"
+                    className="btn-meadow rounded-full px-5 py-2 text-xs sm:text-sm font-bold min-h-[40px]"
                   >
                     Next Minimal Pair
                   </button>

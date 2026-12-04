@@ -2,21 +2,24 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
+  Copy,
   Download,
   Eye,
   EyeOff,
   RotateCcw,
+  Search,
   Volume2,
 } from 'lucide-react';
 import type { AppStore } from '../hooks/useAppStore';
 import type { Level } from '../types';
 import { WRITING_PROMPTS } from '../data/writingPrompts';
-import { speakText } from '../utils/speech';
+import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AnimatedNumber,
   AnimatedProgressFill,
+  AudioWaveBars,
   CollapsePanel,
   EASE_OUT_EXPO,
   NATIVE_SHEET_EASE,
@@ -66,17 +69,52 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
   );
 
   const [selectedId, setSelectedId] = useState<string>(() => prompts[0]?.id ?? '');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [genreFilter, setGenreFilter] = useState<string>('all');
   const [showModel, setShowModel] = useState<boolean>(false);
+  const [copied, setCopied] = useState<boolean>(false);
+  const [speakingModel, setSpeakingModel] = useState<boolean>(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
+  const genres = useMemo(() => {
+    const set = new Set(prompts.map((p) => p.genre));
+    return Array.from(set).sort();
+  }, [prompts]);
+
+  const filteredPrompts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return prompts.filter((p) => {
+      if (genreFilter !== 'all' && p.genre !== genreFilter) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.genre.toLowerCase().includes(q) ||
+        p.cefr.toLowerCase().includes(q)
+      );
+    });
+  }, [prompts, searchQuery, genreFilter]);
+
+  const completedInLevel = useMemo(
+    () => prompts.filter((p) => data.writingDrafts[p.id]?.completed).length,
+    [prompts, data.writingDrafts]
+  );
+
   useEffect(() => {
     if (!prompts.some((p) => p.id === selectedId)) {
+      stopSpeaking();
+      setSpeakingModel(false);
       setSelectedId(prompts[0]?.id ?? '');
+      setSearchQuery('');
+      setGenreFilter('all');
       setShowModel(false);
       setSavedNotice(null);
     }
   }, [prompts, selectedId]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
 
   const activePrompt = prompts.find((p) => p.id === selectedId) ?? prompts[0];
   const savedDraft = activePrompt ? data.writingDrafts[activePrompt.id] : undefined;
@@ -200,52 +238,132 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
     URL.revokeObjectURL(url);
   };
 
+  const handleCopyDraft = async () => {
+    if (!draftText.trim()) return;
+    try {
+      await navigator.clipboard.writeText(draftText.trim());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored gracefully in restricted iframes
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Prompt Selector Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-        {prompts.map((prompt, idx) => {
-          const active = prompt.id === activePrompt.id;
-          const draft = data.writingDrafts[prompt.id];
-          return (
-            <motion.button
-              key={prompt.id}
+    <div className="space-y-5">
+      {/* Compact Browse & Filter Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('writing.searchPlaceholder')}
+              aria-label={t('writing.searchPlaceholder')}
+              className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3 py-2 text-xs text-ink placeholder:text-muted min-h-[40px]"
+            />
+          </div>
+
+          <select
+            value={genreFilter}
+            onChange={(e) => setGenreFilter(e.target.value)}
+            aria-label={t('writing.allGenres')}
+            className="rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink min-h-[40px]"
+          >
+            <option value="all">{t('writing.allGenres')} ({prompts.length})</option>
+            {genres.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+
+          {(searchQuery || genreFilter !== 'all') && (
+            <button
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              transition={SNAPPY_SPRING}
               onClick={() => {
-                setSelectedId(prompt.id);
-                setShowModel(false);
-                setSavedNotice(null);
+                setSearchQuery('');
+                setGenreFilter('all');
               }}
-              className={`no-press rounded-2xl border p-3.5 text-left transition-colors surface-card ${
-                active
-                  ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
-                  : 'border-rule bg-paper-2 hover:border-accent/45'
-              }`}
+              className="text-xs font-semibold text-accent hover:underline px-1.5 min-h-[36px]"
             >
-              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted">
-                <span>
-                  {String(idx + 1).padStart(2, '0')} · {prompt.cefr} · {prompt.genre}
-                </span>
-                {draft?.completed ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />
-                ) : draft?.wordCount ? (
-                  <span className="tabular-nums">{draft.wordCount}w</span>
-                ) : null}
-              </div>
-              <p
-                className={`text-sm font-bold mt-1 leading-snug ${
-                  active ? 'text-accent-soft-ink' : 'text-ink'
+              {t('ref.resetFilters')}
+            </button>
+          )}
+        </div>
+
+        <span className="font-mono text-xs text-muted tabular-nums shrink-0">
+          {completedInLevel}/{prompts.length} {t('common.completed')}
+        </span>
+      </div>
+
+      {/* Prompt Selector Rail */}
+      {filteredPrompts.length === 0 ? (
+        <div className="rounded-2xl border border-rule bg-paper-2 p-5 text-center space-y-2">
+          <p className="text-xs font-semibold text-ink">{t('ref.noMatches')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setGenreFilter('all');
+            }}
+            className="text-xs font-bold text-accent hover:underline"
+          >
+            {t('ref.resetFilters')}
+          </button>
+        </div>
+      ) : (
+        <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0">
+          {filteredPrompts.map((prompt, idx) => {
+            const active = prompt.id === activePrompt.id;
+            const draft = data.writingDrafts[prompt.id];
+            return (
+              <motion.button
+                key={prompt.id}
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={SNAPPY_SPRING}
+                onClick={() => {
+                  stopSpeaking();
+                  setSpeakingModel(false);
+                  setSelectedId(prompt.id);
+                  setShowModel(false);
+                  setSavedNotice(null);
+                }}
+                className={`no-press shrink-0 w-[238px] sm:w-[252px] snap-start rounded-2xl border p-4 text-left transition-colors surface-card ${
+                  active
+                    ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                    : 'border-rule bg-paper-2 hover:border-accent/45'
                 }`}
               >
-                {prompt.title}
-              </p>
-            </motion.button>
-          );
-        })}
-      </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted tabular-nums">
+                  <span className="truncate">
+                    {String(idx + 1).padStart(2, '0')} · {prompt.cefr} · {prompt.genre}
+                  </span>
+                  {draft?.completed ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-ok shrink-0" />
+                  ) : draft?.wordCount ? (
+                    <span className="tabular-nums shrink-0">{draft.wordCount}w</span>
+                  ) : null}
+                </div>
+                <p
+                  className={`text-sm font-bold mt-1.5 line-clamp-2 leading-snug ${
+                    active ? 'text-accent-soft-ink' : 'text-ink'
+                  }`}
+                >
+                  {prompt.title}
+                </p>
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Main Writing Studio Grid */}
       <motion.div
@@ -320,27 +438,34 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
             />
           </div>
 
-          {/* Target Vocabulary Checklist */}
+          {/* Target Vocabulary Checklist (Tap any unused term to insert) */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-ink">{t('writing.targetVocab')}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-ink">{t('writing.targetVocab')}</span>
+                <span className="text-[11px] text-muted hidden sm:inline">
+                  · {t('writing.tapToInsert')}
+                </span>
+              </div>
               <span className="font-mono text-muted tabular-nums">
                 {analysis.matchedVocabCount} / {analysis.vocabMatches.length}
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
               {analysis.vocabMatches.map((item) => (
-                <span
+                <button
                   key={item.term}
-                  className={`inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  type="button"
+                  onClick={() => handleInsertExpression(item.term)}
+                  className={`inline-flex items-center gap-1 rounded-[8px] border px-2.5 py-1.5 text-xs font-semibold transition-colors min-h-[34px] ${
                     item.used
-                      ? 'border-accent/35 bg-accent-soft text-accent-soft-ink'
-                      : 'border-rule bg-paper text-muted'
+                      ? 'border-accent/40 bg-accent-soft text-accent-soft-ink'
+                      : 'border-rule bg-paper text-ink-2 hover:border-accent/50 hover:text-ink'
                   }`}
                 >
-                  {item.used && <Check className="w-3 h-3" aria-hidden="true" />}
+                  {item.used ? <Check className="w-3 h-3" aria-hidden="true" /> : <span className="text-muted">+</span>}
                   <span>{item.term}</span>
-                </span>
+                </button>
               ))}
             </div>
           </div>
@@ -376,6 +501,15 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
               </button>
               <button
                 type="button"
+                onClick={handleCopyDraft}
+                disabled={!draftText.trim()}
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 disabled:opacity-45 min-h-[40px]"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? t('writing.copied') : t('writing.copyDraft')}</span>
+              </button>
+              <button
+                type="button"
                 onClick={handleDownloadTxt}
                 disabled={!draftText.trim()}
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 disabled:opacity-45 min-h-[40px]"
@@ -397,7 +531,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
               type="button"
               onClick={handleCompleteDraft}
               disabled={analysis.wordCount < minNeededToComplete}
-              className="btn-meadow rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold disabled:opacity-45 min-h-[42px]"
+              className="btn-meadow rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold min-h-[42px]"
             >
               {t('writing.completeDraft')} (+20 XP)
             </button>
@@ -418,10 +552,26 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                 </p>
                 <button
                   type="button"
-                  onClick={() => speakText(activePrompt.modelResponse, { rate: 0.92 })}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                  onClick={() => {
+                    if (speakingModel) {
+                      stopSpeaking();
+                      setSpeakingModel(false);
+                    } else {
+                      setSpeakingModel(true);
+                      speakText(activePrompt.modelResponse, {
+                        rate: 0.92,
+                        onEnd: () => setSpeakingModel(false),
+                        onError: () => setSpeakingModel(false),
+                      });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4 min-h-[36px]"
                 >
-                  <Volume2 className="w-3.5 h-3.5 text-accent" />
+                  {speakingModel ? (
+                    <AudioWaveBars active className="text-accent" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5 text-accent" />
+                  )}
                   <span>{t('reading.readAloud')}</span>
                 </button>
               </div>

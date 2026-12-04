@@ -31,6 +31,7 @@ import {
 import { IRREGULAR_VERBS, PHRASAL_VERBS, IDIOMS_AND_COLLOCATIONS } from '../data/referenceDesk';
 import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
+import { CONFUSABLE_PAIRS } from '../data/confusables';
 import { ReferenceDeskPanel } from './ReferenceDeskPanel';
 import { IwleMascot, MeadowCloudsSvg, MeadowHillsSvg } from './IwleIllustrations';
 import { speakText } from '../utils/speech';
@@ -416,7 +417,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
               <div
                 style={{ width: `${((mixedIdx + (answered ? 1 : 0)) / mixedExam.length) * 100}%` }}
-                className="h-full bg-accent transition-all duration-200"
+                className="h-full bg-accent transition-[width] duration-200 ease-out"
               />
             </div>
 
@@ -900,6 +901,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
     PHRASAL_VERBS.length +
     IDIOMS_AND_COLLOCATIONS.length +
     WORD_FAMILIES.length +
+    CONFUSABLE_PAIRS.length +
     MINIMAL_PAIRS.length +
     PRONUNCIATION_TRAPS.length;
 

@@ -21,6 +21,7 @@ import { LISTENING_VIDEOS } from '../data/listeningVideos';
 import { ALL_VOCABULARY } from '../data/vocabulary';
 import { speakText, stopSpeaking } from '../utils/speech';
 import {
+  AudioWaveBars,
   CelebrationBurst,
   EASE_OUT_EXPO,
   SHEET_SPRING,
@@ -96,23 +97,27 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [fixedInDrill, setFixedInDrill] = useState(0);
   const [drillDone, setDrillDone] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  const playNoteVoice = (id: string, text: string) => {
+    setSpeakingId(id);
+    speakText(text, {
+      onEnd: () => setSpeakingId((cur) => (cur === id ? null : cur)),
+      onError: () => setSpeakingId((cur) => (cur === id ? null : cur)),
+    });
+  };
 
   useScrollLock(open);
 
   useEffect(() => {
     if (!open) {
       stopSpeaking();
+      setSpeakingId(null);
       setMode('list');
       setDrillDone(false);
       setSelectedOption(null);
-      return;
     }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open]);
 
   const combinedVocab = useMemo(
     () => [...data.customVocab, ...ALL_VOCABULARY],
@@ -252,6 +257,30 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
       setSelectedOption(null);
     }
   };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (mode === 'drill' && !drillDone && currentDrillItem) {
+        if (selectedOption === null && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (idx < currentOptions.options.length) {
+            e.preventDefault();
+            handlePickDrillOption(idx);
+          }
+        } else if (selectedOption !== null && e.key === 'Enter') {
+          e.preventDefault();
+          handleNextDrill();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const handleMarkItemCleared = (item: DrillItem) => {
     if (item.kind === 'grammar') {
@@ -409,10 +438,11 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                                 <div className="flex items-start justify-between gap-3">
                                   <div className="space-y-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase font-bold text-accent bg-accent-soft px-2 py-0.5 rounded-full">
-                                        <BookOpen className="w-3 h-3" />
-                                        Vocab
+                                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-accent">
+                                        <BookOpen className="w-3 h-3" aria-hidden="true" />
+                                        <span>Vocab</span>
                                       </span>
+                                      <span aria-hidden="true" className="text-muted">·</span>
                                       <span className="font-display text-base font-bold text-ink">
                                         {entry.item.word}
                                       </span>
@@ -431,17 +461,21 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                                     <button
                                       type="button"
                                       onClick={() =>
-                                        speakText(`${entry.item.word}. ${entry.item.example}`)
+                                        playNoteVoice(entry.id, `${entry.item.word}. ${entry.item.example}`)
                                       }
                                       aria-label={t('common.listen')}
-                                      className="w-8 h-8 rounded-lg border border-rule bg-paper-2 flex items-center justify-center text-accent hover:border-accent"
+                                      className="min-w-[36px] min-h-[36px] rounded-lg border border-rule bg-paper-2 flex items-center justify-center text-accent hover:border-accent"
                                     >
-                                      <Volume2 className="w-3.5 h-3.5" />
+                                      {speakingId === entry.id ? (
+                                        <AudioWaveBars active className="text-accent" />
+                                      ) : (
+                                        <Volume2 className="w-3.5 h-3.5" />
+                                      )}
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleMarkItemCleared(entry)}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:border-ok hover:text-ok min-h-[32px]"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:border-ok hover:text-ok min-h-[36px]"
                                     >
                                       <Check className="w-3.5 h-3.5" />
                                       <span>{t('mistakes.markCleared')}</span>
@@ -462,16 +496,19 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                             >
                               <div className="flex items-start justify-between gap-3">
                                 <div className="space-y-1 min-w-0">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase font-bold text-warn bg-warn-soft px-2 py-0.5 rounded-full">
+                                  <div className="flex items-center gap-1.5 flex-wrap font-mono text-[11px]">
+                                    <span className="inline-flex items-center gap-1 font-bold text-warn">
                                       {isListening ? (
-                                        <Headphones className="w-3 h-3" />
+                                        <Headphones className="w-3 h-3" aria-hidden="true" />
                                       ) : (
-                                        <Sparkles className="w-3 h-3" />
+                                        <Sparkles className="w-3 h-3" aria-hidden="true" />
                                       )}
-                                      {isListening ? 'Listening' : 'Grammar'} · {entry.cefr}
+                                      <span>{isListening ? 'Listening' : 'Grammar'}</span>
                                     </span>
-                                    <span className="text-[11px] font-semibold text-muted truncate">
+                                    <span aria-hidden="true" className="text-muted">·</span>
+                                    <span className="text-muted">{entry.cefr}</span>
+                                    <span aria-hidden="true" className="text-muted">·</span>
+                                    <span className="font-sans font-semibold text-muted truncate">
                                       {entry.sourceTitle}
                                     </span>
                                   </div>
@@ -572,10 +609,14 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                           </span>
                           <button
                             type="button"
-                            onClick={() => speakText(currentDrillItem.item.word)}
-                            className="inline-flex items-center gap-1 rounded-full border border-rule bg-paper-2 px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent"
+                            onClick={() => playNoteVoice(`drill-${currentDrillItem.id}`, currentDrillItem.item.word)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent min-h-[36px]"
                           >
-                            <Volume2 className="w-3.5 h-3.5 text-accent" />
+                            {speakingId === `drill-${currentDrillItem.id}` ? (
+                              <AudioWaveBars active className="text-accent" />
+                            ) : (
+                              <Volume2 className="w-3.5 h-3.5 text-accent" />
+                            )}
                             <span>{t('common.listen')}</span>
                           </button>
                         </div>

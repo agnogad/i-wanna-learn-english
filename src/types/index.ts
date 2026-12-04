@@ -386,3 +386,18 @@ export interface WordFamilyEntry {
   targetPos: 'Noun' | 'Verb' | 'Adjective' | 'Adverb';
   explanation: string;
 }
+
+export interface ConfusablePairEntry {
+  id: string;
+  level: Level;
+  cefr: string;
+  wordA: string;
+  wordB: string;
+  diffSummary: string;
+  exampleA: string;
+  exampleB: string;
+  quizSentence: string;
+  answer: 'A' | 'B';
+  explanation: string;
+}
+

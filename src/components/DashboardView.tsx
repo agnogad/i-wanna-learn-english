@@ -313,7 +313,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     kind: 'listening' | 'vocab' | 'shadowing' | 'dialogue' | 'reading' | 'builder' | 'writing';
     title: string;
     meta: string;
-    tint: string;
     onClick: () => void;
   }[] = [
     {
@@ -321,7 +320,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'listening',
       title: t('dash.tileListening'),
       meta: t('dash.tileListeningMeta', { count: LISTENING_VIDEOS.length }),
-      tint: 'bg-rose-50/80 dark:bg-rose-950/35',
       onClick: () => onJumpToPractice('listening', preferredLevel),
     },
     {
@@ -329,7 +327,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'vocab',
       title: t('dash.tileVocab'),
       meta: t('dash.tileVocabMeta', { count: VOCAB_COUNTS.all.toLocaleString() }),
-      tint: 'bg-blue-50/80 dark:bg-blue-950/35',
       onClick: () => onNavigate('vocabulary', preferredLevel),
     },
     {
@@ -337,7 +334,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'shadowing',
       title: t('dash.tileShadowing'),
       meta: t('dash.tileShadowingMeta', { count: totalShadowing }),
-      tint: 'bg-orange-50/80 dark:bg-orange-950/35',
       onClick: () => onNavigate('shadowing', preferredLevel),
     },
     {
@@ -345,7 +341,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'dialogue',
       title: t('dash.tileDialogues'),
       meta: t('dash.tileDialoguesMeta', { count: DIALOGUE_SCENARIOS.length }),
-      tint: 'bg-violet-50/80 dark:bg-violet-950/35',
       onClick: () => onJumpToPractice('dialogue', preferredLevel),
     },
     {
@@ -353,7 +348,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'reading',
       title: t('dash.tileReading'),
       meta: t('dash.tileReadingMeta', { count: READING_PASSAGES.length }),
-      tint: 'bg-emerald-50/80 dark:bg-emerald-950/35',
       onClick: () => onJumpToPractice('reading', preferredLevel),
     },
     {
@@ -361,7 +355,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'builder',
       title: t('dash.tileDrills'),
       meta: t('dash.tileDrillsMeta', { count: totalExercises }),
-      tint: 'bg-accent-soft/75',
       onClick: () => onJumpToPractice('builder', preferredLevel),
     },
     {
@@ -369,7 +362,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       kind: 'writing',
       title: t('dash.tileWriting'),
       meta: t('dash.tileWritingMeta', { count: WRITING_PROMPTS.length }),
-      tint: 'bg-amber-50/80 dark:bg-amber-950/35',
       onClick: () => onJumpToPractice('writing', preferredLevel),
     },
   ];
@@ -448,15 +440,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Clean Single-Line Quick Utilities */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button
             type="button"
             onClick={() => setShowThemePicker((v) => !v)}
             aria-expanded={showThemePicker}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
               showThemePicker
-                ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                : 'border-rule bg-paper-2 surface-card text-ink hover:border-accent'
+                ? 'border-accent/60 bg-accent-soft text-accent-soft-ink'
+                : 'border-rule bg-paper-2 text-ink-2 hover:text-ink hover:border-accent/50'
             }`}
           >
             <Palette className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
@@ -470,7 +462,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={onOpenPlacement}
-            className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 surface-card px-3.5 py-2 text-xs font-bold text-ink hover:border-accent transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink-2 hover:text-ink hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
           >
             <Award className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
             <span>
@@ -481,7 +473,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 surface-card px-3.5 py-2 text-xs font-bold text-ink hover:border-accent transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink-2 hover:text-ink hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
           >
             <Search className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
             <span>{t('dash.lookup')}</span>
@@ -492,11 +484,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             type="button"
             onClick={toggleTheme}
             aria-label={data.theme === 'dark' ? t('dash.switchToLight') : t('dash.switchToDark')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 surface-card px-3.5 py-2 text-xs font-bold text-ink hover:border-accent transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink-2 hover:text-ink hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
           >
             {data.theme === 'dark' ? (
               <>
-                <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                <Sun className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                 <span>{t('common.light')}</span>
               </>
             ) : (
@@ -535,7 +527,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          <StaggerList stagger={0.035} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <StaggerList stagger={0.015} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {COLOR_PALETTES.map((pal) => {
               const active = data.palette === pal.id;
               return (
@@ -637,14 +629,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               />
             </button>
 
-            <StaggerList stagger={0.055} className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <StaggerList stagger={0.015} className="grid grid-cols-3 gap-3 sm:gap-4">
               {/* Streak Card */}
-              <StaggerItem className="group rounded-[24px] sm:rounded-[28px] border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col items-center text-center">
-                <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-b from-orange-50 to-orange-100/80 dark:from-orange-950/60 dark:to-orange-950/30 border border-orange-200/60 dark:border-orange-900/40 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform duration-200">
-                  <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500 fill-orange-500" aria-hidden="true" />
+              <StaggerItem className="group rounded-[22px] sm:rounded-[24px] border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
+                <span className="w-10 h-10 rounded-xl bg-paper border border-rule-2 flex items-center justify-center mb-2">
+                  <Flame className="w-5 h-5 text-accent" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-muted">{t('dash.streak')}</span>
-                <span className="font-display text-2xl sm:text-3xl font-extrabold text-ink tabular-nums leading-tight mt-0.5">
+                <span className="text-[11px] sm:text-xs font-medium text-muted">{t('dash.streak')}</span>
+                <span className="font-display text-2xl sm:text-[28px] font-bold text-ink tabular-nums leading-tight mt-0.5">
                   <AnimatedNumber value={stats.streak} />
                 </span>
                 <span className="text-[11px] text-muted">
@@ -653,12 +645,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </StaggerItem>
 
               {/* XP Card */}
-              <StaggerItem className="group rounded-[24px] sm:rounded-[28px] border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col items-center text-center">
-                <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-b from-amber-50 to-amber-100/80 dark:from-amber-950/60 dark:to-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform duration-200">
-                  <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 fill-amber-500" aria-hidden="true" />
+              <StaggerItem className="group rounded-[22px] sm:rounded-[24px] border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
+                <span className="w-10 h-10 rounded-xl bg-paper border border-rule-2 flex items-center justify-center mb-2">
+                  <Zap className="w-5 h-5 text-ink-2" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-muted">XP</span>
-                <span className="font-display text-2xl sm:text-3xl font-extrabold text-ink tabular-nums leading-tight mt-0.5">
+                <span className="text-[11px] sm:text-xs font-medium text-muted">XP</span>
+                <span className="font-display text-2xl sm:text-[28px] font-bold text-ink tabular-nums leading-tight mt-0.5">
                   <AnimatedNumber value={stats.totalXp} />
                 </span>
                 <span className="text-[11px] text-muted">{t('dash.totalXp')}</span>
@@ -669,18 +661,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenPlacement}
-                  className="group w-full h-full rounded-[24px] sm:rounded-[28px] border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col items-center text-center hover:border-accent"
+                  className="group w-full h-full rounded-[22px] sm:rounded-[24px] border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col items-center text-center hover:border-accent/60"
                 >
-                  <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-accent-soft border border-accent/25 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform duration-200">
-                    <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-accent" aria-hidden="true" />
+                  <span className="w-10 h-10 rounded-xl bg-accent-soft flex items-center justify-center mb-2">
+                    <Trophy className="w-5 h-5 text-accent" aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] sm:text-xs font-semibold text-muted">
+                  <span className="text-[11px] sm:text-xs font-medium text-muted">
                     {data.placementResult ? 'CEFR' : t('dash.league')}
                   </span>
-                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-ink leading-tight mt-0.5">
+                  <span className="font-display text-2xl sm:text-[28px] font-bold text-ink leading-tight mt-0.5">
                     {data.placementResult ? data.placementResult.cefr : league.name}
                   </span>
-                  <span className="text-[11px] text-accent font-bold">
+                  <span className="text-[11px] text-accent font-semibold">
                     {data.placementResult ? t('dash.retakeCheck') : league.sub}
                   </span>
                 </button>
@@ -717,7 +709,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <AnimatedProgressFill
                           percent={continueTarget.progressPct}
                           className="hero-progress-bar"
-                          sheen
                         />
                       </div>
                     )}
@@ -851,7 +842,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="relative flex flex-col items-center shrink-0">
                 <CelebrationBurst active={dailyGoalReached} />
                 <GoalRewardBoxSvg palette={data.palette} className="w-12 h-12" reached={dailyGoalReached} />
-                <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 tabular-nums -mt-1">
+                <span className="font-mono text-[10px] font-semibold text-muted tabular-nums -mt-1">
                   +{data.reminder.dailyGoalXp} XP
                 </span>
               </div>
@@ -1004,7 +995,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted group-hover:text-ink group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden="true" />
+                <ChevronRight className="w-4 h-4 text-muted group-hover:text-ink group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
               </div>
             </button>
 
@@ -1052,8 +1043,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <StaggerList
-          stagger={0.04}
-          delay={0.08}
+          stagger={0.015}
+          delay={0.02}
           className="flex sm:grid sm:grid-cols-4 lg:grid-cols-7 gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1.5 pt-0.5"
         >
           {quickPracticeTiles.map((tile) => (
@@ -1061,15 +1052,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={tile.onClick}
-                className="group w-full h-full rounded-[24px] border border-rule bg-paper-2 surface-interactive p-3.5 flex flex-col items-center text-center gap-2.5 hover:border-accent"
+                className="group w-full h-full rounded-[22px] border border-rule bg-paper-2 surface-interactive p-3.5 flex flex-col items-center text-center gap-2.5 hover:border-accent/60"
               >
-                <div
-                  className={`w-full py-3 rounded-[18px] flex items-center justify-center border border-black/[0.04] dark:border-white/[0.05] group-hover:scale-[1.05] group-hover:-translate-y-0.5 transition-transform duration-200 ${tile.tint}`}
-                >
+                <div className="w-full py-3 rounded-[16px] flex items-center justify-center bg-paper border border-rule-2 group-hover:bg-accent-soft/45 transition-colors duration-200">
                   <QuickPracticeTileArt kind={tile.kind} />
                 </div>
                 <div className="min-w-0 w-full">
-                  <p className="text-sm font-bold text-ink truncate group-hover:text-accent transition-colors">
+                  <p className="text-sm font-semibold text-ink truncate group-hover:text-accent transition-colors">
                     {tile.title}
                   </p>
                   <p className="text-[11px] text-muted tabular-nums mt-0.5">{tile.meta}</p>

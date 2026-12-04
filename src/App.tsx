@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useTransition } from 'react';
 import { MotionConfig } from 'motion/react';
 import type { Level, NavTab } from './types';
 import { useAppStore } from './hooks/useAppStore';
@@ -16,9 +16,24 @@ import { DailyMixModal } from './components/DailyMixModal';
 import { MistakeNotebookModal } from './components/MistakeNotebookModal';
 import { stopSpeaking } from './utils/speech';
 
+/**
+ * Freezes inactive kept-alive tabs so hidden views never waste main-thread frames
+ * reconciling during tab switches or state updates.
+ */
+const KeepAlivePanel = React.memo<{ active: boolean; children: React.ReactNode }>(
+  ({ active, children }) => (
+    <div className={active ? undefined : 'hidden'} aria-hidden={!active}>
+      {children}
+    </div>
+  ),
+  (prev, next) => !prev.active && !next.active
+);
+
 export default function App() {
   const store = useAppStore();
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [navTab, setNavTab] = useState<NavTab>('dashboard');
+  const [, startTransition] = useTransition();
   const [visitedCoreTabs, setVisitedCoreTabs] = useState<Record<'dashboard' | 'grammar' | 'vocabulary', boolean>>({
     dashboard: true,
     grammar: false,
@@ -36,16 +51,21 @@ export default function App() {
   const [dailyMixOpen, setDailyMixOpen] = useState<boolean>(false);
   const [mistakesOpen, setMistakesOpen] = useState<boolean>(false);
 
-  const activateTab = (tab: NavTab) => {
-    if (tab !== activeTab) {
-      stopSpeaking();
+  const activateTab = useCallback((tab: NavTab) => {
+    stopSpeaking();
+    // Immediately update the navbar indicator on frame 0
+    setNavTab(tab);
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
-    if (tab === 'dashboard' || tab === 'grammar' || tab === 'vocabulary') {
-      setVisitedCoreTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
-    }
-    setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+    // Keep heavy tab mounts non-blocking so the navbar glide stays locked at 60/120fps
+    startTransition(() => {
+      if (tab === 'dashboard' || tab === 'grammar' || tab === 'vocabulary') {
+        setVisitedCoreTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
+      }
+      setActiveTab(tab);
+    });
+  }, []);
 
   // Global Cmd/Ctrl + K shortcut for offline Quick Search
   useEffect(() => {
@@ -59,7 +79,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleNavigate = (tab: NavTab, level?: Level) => {
+  const handleNavigate = useCallback((tab: NavTab, level?: Level) => {
     setPresetLevel(level);
     if (tab !== 'grammar') {
       setPresetLessonId(undefined);
@@ -71,41 +91,56 @@ export default function App() {
       setPresetListeningVideoId(undefined);
     }
     activateTab(tab);
-  };
+  }, [activateTab]);
 
-  const handleJumpToGrammar = (lessonId: string) => {
+  const handleJumpToGrammar = useCallback((lessonId: string) => {
     setPresetLevel(undefined);
     setPresetGrammarSection('curriculum');
     setPresetLessonId(lessonId);
     activateTab('grammar');
-  };
+  }, [activateTab]);
 
-  const handleJumpToReference = () => {
+  const handleJumpToReference = useCallback(() => {
     setPresetLevel(undefined);
     setPresetLessonId(undefined);
     setPresetGrammarSection('reference');
     activateTab('grammar');
-  };
+  }, [activateTab]);
 
-  const handleJumpToShadowing = (sessionId: string) => {
+  const handleJumpToShadowing = useCallback((sessionId: string) => {
     setPresetLevel(undefined);
     setPresetShadowingId(sessionId);
     activateTab('shadowing');
-  };
+  }, [activateTab]);
 
-  const handleJumpToPractice = (mode: DrillType, level: Level) => {
+  const handleJumpToPractice = useCallback((mode: DrillType, level: Level) => {
     setPresetLevel(level);
     setPresetDrillType(mode);
     setPresetListeningVideoId(undefined);
     activateTab('exercises');
-  };
+  }, [activateTab]);
 
-  const handleJumpToListening = (videoId: string, level: Level) => {
+  const handleJumpToListening = useCallback((videoId: string, level: Level) => {
     setPresetLevel(level);
     setPresetDrillType('listening');
     setPresetListeningVideoId(videoId);
     activateTab('exercises');
-  };
+  }, [activateTab]);
+
+  const openSettings = useCallback(() => setSettingsOpen(true), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+  const openPlacement = useCallback(() => setPlacementOpen(true), []);
+  const closePlacement = useCallback(() => setPlacementOpen(false), []);
+  const openDailyMix = useCallback(() => setDailyMixOpen(true), []);
+  const closeDailyMix = useCallback(() => setDailyMixOpen(false), []);
+  const openMistakes = useCallback(() => setMistakesOpen(true), []);
+  const closeMistakes = useCallback(() => setMistakesOpen(false), []);
+  const handleSelectNavTab = useCallback((tab: NavTab) => handleNavigate(tab), [handleNavigate]);
+
+  const anyModalOpen = settingsOpen || searchOpen || placementOpen || dailyMixOpen || mistakesOpen;
+  const anySheetOpen = settingsOpen || placementOpen || dailyMixOpen || mistakesOpen;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -114,54 +149,55 @@ export default function App() {
         onChangePreference={store.setUiLanguage}
       >
         <Layout
-          activeTab={activeTab}
-          onSelectTab={(tab) => handleNavigate(tab)}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenSearch={() => setSearchOpen(true)}
+          activeTab={navTab}
+          contentTab={activeTab}
+          onSelectTab={handleSelectNavTab}
+          onOpenSettings={openSettings}
+          onOpenSearch={openSearch}
           streak={store.stats.streak}
           totalXp={store.stats.totalXp}
           palette={store.data.palette}
           reminderBanner={store.activeReminderBanner}
           onDismissReminder={store.dismissReminderBanner}
-          sheetOpen={settingsOpen || placementOpen || dailyMixOpen || mistakesOpen}
+          sheetOpen={anySheetOpen}
         >
           {visitedCoreTabs.dashboard && (
-            <div className={activeTab === 'dashboard' ? undefined : 'hidden'}>
+            <KeepAlivePanel active={activeTab === 'dashboard'}>
               <DashboardView
                 store={store}
                 onNavigate={handleNavigate}
                 onJumpToGrammar={handleJumpToGrammar}
                 onJumpToReference={handleJumpToReference}
                 onJumpToPractice={handleJumpToPractice}
-                onOpenSettings={() => setSettingsOpen(true)}
-                onOpenSearch={() => setSearchOpen(true)}
-                onOpenPlacement={() => setPlacementOpen(true)}
-                onOpenDailyMix={() => setDailyMixOpen(true)}
-                onOpenMistakes={() => setMistakesOpen(true)}
+                onOpenSettings={openSettings}
+                onOpenSearch={openSearch}
+                onOpenPlacement={openPlacement}
+                onOpenDailyMix={openDailyMix}
+                onOpenMistakes={openMistakes}
               />
-            </div>
+            </KeepAlivePanel>
           )}
           {visitedCoreTabs.vocabulary && (
-            <div className={activeTab === 'vocabulary' ? undefined : 'hidden'}>
+            <KeepAlivePanel active={activeTab === 'vocabulary'}>
               <VocabularyView
                 store={store}
                 initialLevel={presetLevel ?? 'all'}
                 isActive={activeTab === 'vocabulary'}
-                modalOpen={settingsOpen || searchOpen || placementOpen || dailyMixOpen || mistakesOpen}
+                modalOpen={anyModalOpen}
               />
-            </div>
+            </KeepAlivePanel>
           )}
           {visitedCoreTabs.grammar && (
-            <div className={activeTab === 'grammar' ? undefined : 'hidden'}>
+            <KeepAlivePanel active={activeTab === 'grammar'}>
               <GrammarView
                 store={store}
                 initialLevel={presetLevel ?? 'all'}
                 initialLessonId={presetLessonId}
                 initialSection={presetGrammarSection}
                 isActive={activeTab === 'grammar'}
-                modalOpen={settingsOpen || searchOpen || placementOpen || dailyMixOpen || mistakesOpen}
+                modalOpen={anyModalOpen}
               />
-            </div>
+            </KeepAlivePanel>
           )}
           {activeTab === 'shadowing' && (
             <ShadowingView
@@ -183,38 +219,38 @@ export default function App() {
 
         <SettingsDrawer
           open={settingsOpen}
-          onClose={() => setSettingsOpen(false)}
+          onClose={closeSettings}
           store={store}
         />
 
         <QuickSearchModal
           open={searchOpen}
-          onClose={() => setSearchOpen(false)}
+          onClose={closeSearch}
           customVocab={store.data.customVocab}
           onJumpToGrammar={handleJumpToGrammar}
           onJumpToReference={handleJumpToReference}
           onJumpToShadowing={handleJumpToShadowing}
           onJumpToListening={handleJumpToListening}
           onJumpToPractice={handleJumpToPractice}
-          onNavigate={(tab) => handleNavigate(tab)}
+          onNavigate={handleSelectNavTab}
         />
 
         <PlacementTestModal
           open={placementOpen}
-          onClose={() => setPlacementOpen(false)}
+          onClose={closePlacement}
           store={store}
           onNavigate={handleNavigate}
         />
 
         <DailyMixModal
           open={dailyMixOpen}
-          onClose={() => setDailyMixOpen(false)}
+          onClose={closeDailyMix}
           store={store}
         />
 
         <MistakeNotebookModal
           open={mistakesOpen}
-          onClose={() => setMistakesOpen(false)}
+          onClose={closeMistakes}
           store={store}
         />
       </I18nProvider>

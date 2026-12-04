@@ -20,40 +20,48 @@ export const NATIVE_SHEET_EASE: [number, number, number, number] = [0.32, 0.72, 
 /** Native screen-push spring — crisp launch with liquid asymptotic settle, zero wobble */
 export const NATIVE_SPRING = {
   type: 'spring' as const,
-  stiffness: 400,
-  damping: 36,
-  mass: 0.82,
+  stiffness: 520,
+  damping: 40,
+  mass: 0.72,
   restDelta: 0.5,
+  restSpeed: 2,
 };
 
 /** Native bottom sheet & side drawer spring (matches UIKit damped sheet physics) */
 export const SHEET_SPRING = {
   type: 'spring' as const,
-  stiffness: 410,
-  damping: 38,
-  mass: 0.88,
+  stiffness: 480,
+  damping: 40,
+  mass: 0.78,
   restDelta: 0.5,
+  restSpeed: 2,
 };
 
 export const SNAPPY_SPRING = {
   type: 'spring' as const,
-  stiffness: 460,
-  damping: 32,
-  mass: 0.7,
+  stiffness: 560,
+  damping: 36,
+  mass: 0.62,
+  restDelta: 0.5,
+  restSpeed: 2,
 };
 
 export const GENTLE_SPRING = {
   type: 'spring' as const,
-  stiffness: 340,
-  damping: 30,
-  mass: 0.85,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.75,
+  restDelta: 0.5,
+  restSpeed: 2,
 };
 
 export const TAB_SPRING = {
   type: 'spring' as const,
-  stiffness: 430,
-  damping: 32,
-  mass: 0.8,
+  stiffness: 540,
+  damping: 38,
+  mass: 0.65,
+  restDelta: 0.5,
+  restSpeed: 2,
 };
 
 /**
@@ -134,9 +142,10 @@ export const AnimatedNumber: React.FC<{
 
   const motionVal = useMotionValue(value);
   const springVal = useSpring(motionVal, {
-    stiffness: 200,
-    damping: 28,
-    mass: 0.75,
+    stiffness: 260,
+    damping: 30,
+    mass: 0.65,
+    restDelta: 0.5,
   });
 
   useEffect(() => {
@@ -170,7 +179,7 @@ export const StaggerList: React.FC<
     stagger?: number;
     delay?: number;
   }
-> = ({ stagger = 0.018, delay = 0, children, ...rest }) => (
+> = ({ stagger = 0.012, delay = 0, children, ...rest }) => (
   <motion.div
     initial="hidden"
     animate="show"
@@ -197,7 +206,7 @@ export const StaggerItem: React.FC<HTMLMotionProps<'div'>> = ({ children, ...res
         opacity: 1,
         y: 0,
         transition: {
-          duration: 0.18,
+          duration: 0.14,
           ease: NATIVE_SHEET_EASE,
         },
       },
@@ -221,7 +230,7 @@ export const AnimatedProgressFill: React.FC<{
     <motion.div
       initial={{ scaleX: 0 }}
       animate={{ scaleX: clamped / 100 }}
-      transition={{ duration: 0.45, ease: NATIVE_SHEET_EASE }}
+      transition={{ duration: 0.28, ease: NATIVE_SHEET_EASE }}
       style={{ transformOrigin: 'left center' }}
       className={`h-full w-full rounded-full relative overflow-hidden ${className}`}
     >
@@ -246,7 +255,7 @@ export const CollapsePanel: React.FC<{
         initial={{ opacity: 0, gridTemplateRows: '0fr' }}
         animate={{ opacity: 1, gridTemplateRows: '1fr' }}
         exit={{ opacity: 0, gridTemplateRows: '0fr' }}
-        transition={{ duration: 0.22, ease: NATIVE_SHEET_EASE }}
+        transition={{ duration: 0.16, ease: NATIVE_SHEET_EASE }}
         className={`grid ${className ?? ''}`}
       >
         <div className="overflow-hidden min-h-0">{children}</div>

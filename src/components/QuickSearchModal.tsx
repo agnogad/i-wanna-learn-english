@@ -13,6 +13,7 @@ import { DIALOGUE_SCENARIOS } from '../data/dialogues';
 import { LISTENING_VIDEOS } from '../data/listeningVideos';
 import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
+import { CONFUSABLE_PAIRS } from '../data/confusables';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
 
@@ -77,6 +78,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
         phrasal: [],
         idioms: [],
         families: [],
+        confusables: [],
         readings: [],
         writing: [],
         dialogues: [],
@@ -96,6 +98,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
         phrasal: PHRASAL_VERBS.slice(0, 3),
         idioms: IDIOMS_AND_COLLOCATIONS.slice(0, 3),
         families: WORD_FAMILIES.slice(0, 3),
+        confusables: CONFUSABLE_PAIRS.slice(0, 3),
         readings: READING_PASSAGES.slice(0, 3),
         writing: WRITING_PROMPTS.slice(0, 3),
         dialogues: DIALOGUE_SCENARIOS.slice(0, 3),
@@ -155,6 +158,13 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
         wf.adverb.toLowerCase().includes(q)
     ).slice(0, 4);
 
+    const confusables = CONFUSABLE_PAIRS.filter(
+      (c) =>
+        c.wordA.toLowerCase().includes(q) ||
+        c.wordB.toLowerCase().includes(q) ||
+        c.diffSummary.toLowerCase().includes(q)
+    ).slice(0, 4);
+
     const readings = READING_PASSAGES.filter(
       (r) =>
         r.title.toLowerCase().includes(q) ||
@@ -212,6 +222,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
       phrasal,
       idioms,
       families,
+      confusables,
       readings,
       writing,
       dialogues,
@@ -229,6 +240,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
     results.phrasal.length > 0 ||
     results.idioms.length > 0 ||
     results.families.length > 0 ||
+    results.confusables.length > 0 ||
     results.readings.length > 0 ||
     results.writing.length > 0 ||
     results.dialogues.length > 0 ||
@@ -491,6 +503,53 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onClick={() => speakText(`${wf.noun}, ${wf.verb}, ${wf.adjective}. ${wf.example}`)}
                           aria-label={`Hear ${wf.root} family`}
                           className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Confusable Words */}
+              {results.confusables.length > 0 && (
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                      {t('search.confusables')}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onJumpToReference();
+                        onClose();
+                      }}
+                      className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                    >
+                      {t('search.openRefDesk')}
+                    </button>
+                  </div>
+                  <div className="divide-y divide-rule border-t border-rule">
+                    {results.confusables.map((pair) => (
+                      <div
+                        key={pair.id}
+                        className="py-2.5 flex items-start justify-between gap-3 text-xs sm:text-sm"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-baseline gap-2 flex-wrap">
+                            <span className="font-bold text-ink">
+                              {pair.wordA} <span className="font-normal text-muted">vs.</span> {pair.wordB}
+                            </span>
+                            <span className="font-mono text-[11px] text-accent">{pair.cefr}</span>
+                          </div>
+                          <p className="text-xs text-ink-2 leading-relaxed">{pair.diffSummary}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${pair.wordA}. ${pair.exampleA} ${pair.wordB}. ${pair.exampleB}`, { rate: 0.92 })}
+                          aria-label={`Hear ${pair.wordA} versus ${pair.wordB}`}
+                          className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
                         </button>

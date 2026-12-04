@@ -544,7 +544,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
               </div>
               <div className="mt-2.5 h-1 w-full rounded-full bg-paper-3 overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
+                  className={`h-full rounded-full transition-[width] duration-200 ease-out ${
                     pct >= 100 ? 'bg-ok' : 'bg-accent'
                   }`}
                   style={{ width: `${pct}%` }}
@@ -557,9 +557,9 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
       <motion.div
         key={`${drillType}-${level}`}
-        initial={{ opacity: 0.01, y: 8 }}
+        initial={{ opacity: 0.2, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.18, ease: NATIVE_SHEET_EASE }}
+        transition={{ duration: 0.14, ease: NATIVE_SHEET_EASE }}
       >
       {/* DRILL 1: SENTENCE BUILDER */}
       {drillType === 'builder' &&
@@ -602,7 +602,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
             <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
               <div
                 style={{ width: `${Math.max(3, Math.round(((safeBuilderIdx + 1) / Math.max(1, builderList.length)) * 100))}%` }}
-                className="h-full rounded-full bg-accent transition-all duration-300"
+                className="h-full rounded-full bg-accent transition-[width] duration-200 ease-out"
               />
             </div>
 

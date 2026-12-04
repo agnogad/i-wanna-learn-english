@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useAnimate } from 'motion/react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUp,
   Bell,
@@ -23,7 +23,6 @@ import { IwleLogoMark } from './IwleIllustrations';
 import {
   AnimatedNumber,
   EASE_OUT_EXPO,
-  NATIVE_SPRING,
   SHEET_SPRING,
   SNAPPY_SPRING,
   TAB_SPRING,
@@ -38,6 +37,7 @@ import type { TranslationKey } from '../i18n/translations';
 
 interface LayoutProps {
   activeTab: NavTab;
+  contentTab?: NavTab;
   onSelectTab: (tab: NavTab) => void;
   onOpenSettings: () => void;
   onOpenSearch: () => void;
@@ -65,6 +65,7 @@ const NAV_ITEMS: {
 
 export const Layout: React.FC<LayoutProps> = ({
   activeTab,
+  contentTab,
   onSelectTab,
   onOpenSettings,
   onOpenSearch,
@@ -80,6 +81,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const isMobile = useIsMobile();
   const { lang, preference, detectedLang, setLanguage, t } = useI18n();
   const [langMenuOpen, setLangMenuOpen] = useState<'mobile' | 'desktop' | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const desktopLangRef = useRef<HTMLDivElement>(null);
   const mobileLangRef = useRef<HTMLDivElement>(null);
@@ -90,7 +92,9 @@ export const Layout: React.FC<LayoutProps> = ({
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
-        setShowBackToTop(window.scrollY > 520);
+        const y = window.scrollY;
+        setIsScrolled(y > 10);
+        setShowBackToTop(y > 520);
         ticking = false;
       });
     };
@@ -99,38 +103,59 @@ export const Layout: React.FC<LayoutProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Track tab index direction so page transitions glide horizontally like a native mobile/desktop tab pager
-  const activeTabIndex = NAV_ITEMS.findIndex((item) => item.id === activeTab);
-  const prevTabIndexRef = useRef<number>(activeTabIndex);
+  // Track committed content tab direction for hardware-composited GPU page glide
+  const committedTab = contentTab ?? activeTab;
+  const committedTabIndex = NAV_ITEMS.findIndex((item) => item.id === committedTab);
+  const prevTabIndexRef = useRef<number>(committedTabIndex);
   const directionRef = useRef<number>(1);
-  if (prevTabIndexRef.current !== activeTabIndex) {
-    directionRef.current = activeTabIndex > prevTabIndexRef.current ? 1 : -1;
-    prevTabIndexRef.current = activeTabIndex;
+  if (prevTabIndexRef.current !== committedTabIndex) {
+    directionRef.current = committedTabIndex > prevTabIndexRef.current ? 1 : -1;
+    prevTabIndexRef.current = committedTabIndex;
   }
   const navDirection = directionRef.current;
   const hasMountedRef = useRef<boolean>(false);
-  const [contentScope, animateContent] = useAnimate<HTMLDivElement>();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const activeAnimRef = useRef<Animation | null>(null);
 
-  useEffect(() => {
+  // Native Web Animations API runs transform + opacity strictly on the GPU compositor thread (locked 60/120fps)
+  useLayoutEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       return;
     }
-    if (!contentScope.current) return;
+    const el = contentRef.current;
+    if (!el || typeof el.animate !== 'function') return;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const controls = animateContent(
-      contentScope.current,
-      { opacity: [0.76, 1], x: [navDirection * 22, 0] },
-      NATIVE_SPRING
+    activeAnimRef.current?.cancel();
+    el.style.willChange = 'transform, opacity';
+    const offset = navDirection * 14;
+    const anim = el.animate(
+      [
+        { opacity: 0.32, transform: `translate3d(${offset}px, 0, 0)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      {
+        duration: 210,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'none',
+      }
     );
-    return () => {
-      controls.stop();
+    activeAnimRef.current = anim;
+    const clearHint = () => {
+      if (el) el.style.willChange = 'auto';
+      if (activeAnimRef.current === anim) activeAnimRef.current = null;
     };
-  }, [activeTab, navDirection, animateContent, contentScope]);
+    anim.onfinish = clearHint;
+    anim.oncancel = clearHint;
+
+    return () => {
+      anim.cancel();
+    };
+  }, [committedTab, navDirection]);
 
   useEffect(() => {
     if (!langMenuOpen) return;
@@ -224,54 +249,50 @@ export const Layout: React.FC<LayoutProps> = ({
     </motion.div>
   );
 
-  return (
-    <>
-    <motion.div
-      animate={{
-        scale: isMobile && sheetOpen ? 0.972 : 1,
-      }}
-      transition={SHEET_SPRING}
-      style={{ transformOrigin: 'center top' }}
-      className="min-h-screen w-full overflow-x-clip flex flex-col bg-transparent text-ink-2"
-    >
-      {/* Mobile Compact App Bar (< md) — 52px height, keeps total sticky chrome < 14% */}
-      <header className="md:hidden sticky top-0 z-30 w-full h-[52px] pt-safe bg-paper/94 backdrop-blur-sm border-b border-rule/70">
-        <div className="h-full px-2.5 sm:px-3.5 flex items-center justify-between gap-1.5">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label={t('nav.quickSearch')}
-            className="w-10 h-10 sm:w-11 sm:h-11 -ml-0.5 flex items-center justify-center rounded-full text-ink shrink-0"
-          >
-            <span className="w-9 h-9 rounded-full bg-paper-2 border border-rule surface-card flex items-center justify-center">
-              <Search className="w-4 h-4 text-ink" aria-hidden="true" />
-            </span>
-          </button>
+  const headerElevationClass = isScrolled
+    ? 'bg-paper-2/94 border-rule shadow-[0_6px_20px_-14px_rgba(15,23,20,0.12)] dark:shadow-[0_10px_24px_-14px_rgba(0,0,0,0.48)]'
+    : 'bg-paper/90 border-rule/65';
 
+  return (
+    <div className="min-h-screen w-full flex flex-col bg-transparent text-ink-2">
+      {/* Mobile Compact App Bar (< md) — 52px inner row + safe-area top */}
+      <header
+        className={`md:hidden sticky top-0 z-30 w-full pt-safe backdrop-blur-md transform-gpu border-b transition-[background-color,border-color] duration-150 ${headerElevationClass}`}
+      >
+        <div className="h-[52px] px-3.5 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onSelectTab('dashboard')}
             aria-label={`IWLE ${t('nav.home')}`}
-            className="inline-flex items-center gap-1.5 sm:gap-2 text-ink whitespace-nowrap shrink-0 min-h-[44px] px-0.5"
+            className="inline-flex items-center gap-2 text-ink whitespace-nowrap shrink-0 min-h-[44px] pr-1"
           >
-            <IwleLogoMark className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" palette={palette} />
-            <span className="font-display font-extrabold text-base sm:text-lg tracking-tight leading-none">
+            <IwleLogoMark className="w-6 h-6 shrink-0" palette={palette} />
+            <span className="font-display font-bold text-[16px] tracking-tight leading-none">
               IWLE
             </span>
           </button>
 
-          <div className="flex items-center gap-1 shrink-0">
-            <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-paper-2 border border-rule surface-card px-2 sm:px-2.5 h-9 text-[11px] sm:text-xs font-bold text-ink tabular-nums">
+          <div className="flex items-center gap-0.5 shrink-0">
+            <div className="inline-flex items-center gap-1.5 pr-1.5 text-[11px] font-mono font-semibold text-ink-2 tabular-nums">
               <span className="inline-flex items-center gap-0.5">
-                <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" aria-hidden="true" />
+                <Flame className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                 {streak}
               </span>
-              <span className="w-px h-3 bg-rule" aria-hidden="true" />
+              <span className="text-muted/50" aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-0.5">
-                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" aria-hidden="true" />
+                <Zap className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                 {totalXp}
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label={t('nav.quickSearch')}
+              className="w-9 h-9 flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-paper-3/70 transition-colors shrink-0"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+            </button>
 
             <div className="relative" ref={mobileLangRef}>
               <button
@@ -279,12 +300,10 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={() => setLangMenuOpen((cur) => (cur === 'mobile' ? null : 'mobile'))}
                 aria-label={t('nav.language')}
                 aria-expanded={langMenuOpen === 'mobile'}
-                className="h-10 flex items-center justify-center rounded-full text-ink"
+                className="h-9 px-2 flex items-center justify-center gap-1 rounded-lg text-[11px] font-mono font-semibold text-ink-2 hover:text-ink hover:bg-paper-3/70 transition-colors"
               >
-                <span className="h-9 px-2 rounded-full bg-paper-2 border border-rule surface-card inline-flex items-center justify-center gap-1 text-[11px] font-mono font-bold text-ink">
-                  <Globe className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                  <span>{activeLangCode}</span>
-                </span>
+                <Globe className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+                <span>{activeLangCode}</span>
               </button>
               <AnimatePresence>
                 {langMenuOpen === 'mobile' && renderLangMenu()}
@@ -295,35 +314,39 @@ export const Layout: React.FC<LayoutProps> = ({
               type="button"
               onClick={onOpenSettings}
               aria-label={t('nav.openPreferences')}
-              className="w-10 h-10 -mr-0.5 flex items-center justify-center rounded-full text-ink"
+              className="w-9 h-9 -mr-1 flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-paper-3/70 transition-colors"
             >
-              <span className="w-9 h-9 rounded-full bg-paper-2 border border-rule surface-card flex items-center justify-center">
-                <SlidersHorizontal className="w-4 h-4 text-ink" aria-hidden="true" />
-              </span>
+              <SlidersHorizontal className="w-4 h-4 text-accent" aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Desktop Top Navigation Bar (>= md) — Clean 3-Zone Contract */}
-      <header className="hidden md:block sticky top-0 z-30 w-full h-[66px] border-b border-rule/80 bg-paper/94 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto h-full px-4 lg:px-8 flex items-center justify-between gap-3 lg:gap-6">
-          {/* Zone 1: Bespoke Sprout Brand Mark */}
+      {/* Desktop Top Navigation Bar (>= md) — Crisp 60px Architectural Studio Header */}
+      <header
+        className={`hidden md:block sticky top-0 z-30 w-full h-[60px] backdrop-blur-md transform-gpu border-b transition-[background-color,border-color] duration-150 ${headerElevationClass}`}
+      >
+        <div className="max-w-7xl mx-auto h-full px-4 lg:px-8 flex items-center justify-between gap-4 lg:gap-8">
+          {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => onSelectTab('dashboard')}
             aria-label={`IWLE — ${t('nav.home')}`}
-            className="group inline-flex items-center gap-2 lg:gap-2.5 text-ink whitespace-nowrap shrink-0 rounded-xl py-1 hover:text-accent transition-colors"
+            className="group inline-flex items-center gap-2.5 text-ink whitespace-nowrap shrink-0 rounded-lg py-1 hover:text-accent transition-colors"
           >
-            <IwleLogoMark className="w-8 h-8 lg:w-9 lg:h-9 shrink-0 shadow-xs group-hover:scale-105 transition-transform" palette={palette} />
-            <span className="font-display text-xl lg:text-[22px] font-extrabold tracking-tight leading-none">
+            <IwleLogoMark className="w-7 h-7 shrink-0" palette={palette} />
+            <span className="font-display text-[18px] font-bold tracking-tight leading-none">
               IWLE
             </span>
           </button>
 
-          {/* Zone 2: 5 clean single-line nav links with animated shared layoutId pill */}
-          <nav aria-label="Primary navigation" className="min-w-0 flex items-center gap-0.5 lg:gap-1 rounded-full bg-paper-2/75 border border-rule/80 p-1 overflow-x-auto no-scrollbar">
+          {/* Zone 2: 5 clean single-line navigation links with precision bottom indicator */}
+          <nav
+            aria-label="Primary navigation"
+            className="min-w-0 h-full flex items-center gap-1 lg:gap-1.5 overflow-x-auto no-scrollbar"
+          >
             {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -331,49 +354,63 @@ export const Layout: React.FC<LayoutProps> = ({
                   type="button"
                   onClick={() => onSelectTab(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`no-press relative inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs lg:text-sm transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'text-accent-soft-ink font-bold'
-                      : 'text-muted font-semibold hover:text-ink'
-                  }`}
+                  className="no-press group relative h-full inline-flex items-center shrink-0"
                 >
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 rounded-lg text-[13px] lg:text-[13.5px] transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'text-ink font-semibold'
+                        : 'text-muted font-medium group-hover:text-ink group-hover:bg-paper-3/65'
+                    }`}
+                  >
+                    <Icon
+                      className={`hidden lg:block w-[15px] h-[15px] shrink-0 transition-colors ${
+                        isActive
+                          ? 'text-accent stroke-[2.25]'
+                          : 'text-muted/85 group-hover:text-ink stroke-[1.85]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{t(item.labelKey)}</span>
+                  </span>
                   {isActive && (
                     <motion.span
-                      layoutId="desktop-nav-active-pill"
+                      layoutId="desktop-nav-active-bar"
                       transition={TAB_SPRING}
-                      className="absolute inset-0 rounded-full bg-accent-soft border border-accent/20 shadow-xs"
+                      className="absolute bottom-0 inset-x-2.5 h-[2.5px] rounded-full bg-accent"
                     />
                   )}
-                  <span className="relative z-10">{t(item.labelKey)}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Zone 3: Quick Lookup + Live Streak/XP + Language + Preferences */}
+          {/* Zone 3: Quiet inline stats & lightweight utility controls */}
           <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
+            <div className="hidden xl:inline-flex items-center gap-2 pr-2 text-xs font-mono font-semibold text-ink-2 tabular-nums">
+              <span className="inline-flex items-center gap-1">
+                <Flame className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                <AnimatedNumber value={streak} />
+              </span>
+              <span className="text-muted/45" aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Zap className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+                <AnimatedNumber value={totalXp} /> XP
+              </span>
+            </div>
+
+            <span className="hidden xl:block w-px h-4 bg-rule" aria-hidden="true" />
+
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label={t('nav.quickSearch')}
               title={`${t('nav.quickLookup')} (⌘K)`}
-              className="surface-card inline-flex items-center justify-center gap-2 rounded-full border border-rule bg-paper-2 px-2.5 lg:px-3 py-2 text-xs font-semibold text-ink-2 hover:text-ink hover:border-accent transition-colors whitespace-nowrap shrink-0 min-h-[40px] min-w-[40px]"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-rule/80 bg-paper-2/75 hover:bg-paper-2 hover:border-accent/50 px-2.5 h-9 text-xs font-medium text-muted hover:text-ink transition-colors whitespace-nowrap shrink-0"
             >
-              <Search className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+              <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <kbd className="kbd-cap hidden lg:inline-flex">⌘K</kbd>
             </button>
-
-            <div className="hidden xl:inline-flex items-center gap-2.5 rounded-full bg-paper-2 border border-rule surface-card px-3.5 h-10 text-xs font-bold text-ink tabular-nums">
-              <span className="inline-flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" aria-hidden="true" />
-                <AnimatedNumber value={streak} />
-              </span>
-              <span className="w-px h-3.5 bg-rule" aria-hidden="true" />
-              <span className="inline-flex items-center gap-1">
-                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" aria-hidden="true" />
-                <AnimatedNumber value={totalXp} /> XP
-              </span>
-            </div>
 
             <div className="relative" ref={desktopLangRef}>
               <button
@@ -381,9 +418,9 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={() => setLangMenuOpen((cur) => (cur === 'desktop' ? null : 'desktop'))}
                 aria-label={t('nav.language')}
                 aria-expanded={langMenuOpen === 'desktop'}
-                className="surface-card inline-flex items-center justify-center gap-1.5 rounded-full border border-rule bg-paper-2 px-2.5 lg:px-3 py-2 text-xs font-mono font-bold text-ink hover:border-accent transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 h-9 text-xs font-mono font-semibold text-ink-2 hover:text-ink hover:bg-paper-3/70 transition-colors whitespace-nowrap shrink-0"
               >
-                <Globe className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+                <Globe className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
                 <span>{activeLangCode}</span>
               </button>
               <AnimatePresence>
@@ -395,9 +432,9 @@ export const Layout: React.FC<LayoutProps> = ({
               type="button"
               onClick={onOpenSettings}
               aria-label={t('nav.openPreferences')}
-              className="surface-card inline-flex items-center justify-center gap-2 rounded-full border border-rule bg-paper-2 px-2.5 lg:px-4 py-2 text-sm font-semibold text-ink hover:border-accent transition-colors whitespace-nowrap shrink-0 min-h-[40px] min-w-[40px]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rule/90 bg-paper-2 hover:border-accent/60 px-3 h-9 text-xs font-semibold text-ink transition-colors whitespace-nowrap shrink-0"
             >
-              <SlidersHorizontal className="w-4 h-4 shrink-0 text-accent" aria-hidden="true" />
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-accent" aria-hidden="true" />
               <span className="hidden lg:inline">{t('nav.preferences')}</span>
             </button>
           </div>
@@ -454,38 +491,54 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Main Content Canvas — GPU spring-driven directional glide WITHOUT unmounting kept-alive tabs */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 md:pt-8 pb-28 md:pb-16 overflow-x-clip">
-        <div ref={contentScope}>
-          {children}
-        </div>
-      </main>
+      {/* Content + Footer Wrapper — zero motion overhead on desktop; smooth sheet recession on mobile only */}
+      {isMobile ? (
+        <motion.div
+          animate={sheetOpen ? { scale: 0.972 } : { scale: 1 }}
+          transition={SHEET_SPRING}
+          style={{ transformOrigin: 'center top' }}
+          className="flex-1 flex flex-col w-full overflow-x-clip"
+        >
+          <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 md:pt-6 pb-28 md:pb-16 overflow-x-clip">
+            <div ref={contentRef}>
+              {children}
+            </div>
+          </main>
+        </motion.div>
+      ) : (
+        <div className="flex-1 flex flex-col w-full overflow-x-clip">
+          <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 md:pt-6 pb-28 md:pb-16 overflow-x-clip">
+            <div ref={contentRef}>
+              {children}
+            </div>
+          </main>
 
-      {/* Quiet Desktop Footer */}
-      <footer className="hidden md:block border-t border-rule/80 py-6 bg-paper-2/75">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between gap-4 text-xs text-muted">
-          <div className="flex items-center gap-2.5">
-            <IwleLogoMark className="w-6 h-6 shrink-0" palette={palette} />
-            <span className="font-display font-bold text-sm text-ink">IWLE</span>
-            <span aria-hidden="true">·</span>
-            <span>{t('nav.footerTagline')}</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              className="inline-flex items-center gap-1.5 font-semibold text-ink-2 hover:text-accent transition-colors"
-            >
-              <Search className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
-              <span>{t('nav.quickLookup')}</span>
-              <kbd className="kbd-cap">⌘K</kbd>
-            </button>
-            <span aria-hidden="true">·</span>
-            <span>{t('nav.footerLocal')}</span>
-          </div>
+          {/* Quiet Desktop Footer */}
+          <footer className="hidden md:block border-t border-rule/80 py-6 bg-paper-2/75">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between gap-4 text-xs text-muted">
+              <div className="flex items-center gap-2.5">
+                <IwleLogoMark className="w-6 h-6 shrink-0" palette={palette} />
+                <span className="font-display font-bold text-sm text-ink">IWLE</span>
+                <span aria-hidden="true">·</span>
+                <span>{t('nav.footerTagline')}</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={onOpenSearch}
+                  className="inline-flex items-center gap-1.5 font-semibold text-ink-2 hover:text-accent transition-colors"
+                >
+                  <Search className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+                  <span>{t('nav.quickLookup')}</span>
+                  <kbd className="kbd-cap">⌘K</kbd>
+                </button>
+                <span aria-hidden="true">·</span>
+                <span>{t('nav.footerLocal')}</span>
+              </div>
+            </div>
+          </footer>
         </div>
-      </footer>
-    </motion.div>
+      )}
 
       {/* Floating Smooth Back-to-Top Button (appears only after scrolling deep down long lists) */}
       <AnimatePresence>
@@ -493,26 +546,26 @@ export const Layout: React.FC<LayoutProps> = ({
           <motion.button
             key="back-to-top"
             type="button"
-            initial={{ opacity: 0, scale: 0.85, y: 12 }}
+            initial={{ opacity: 0, scale: 0.88, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: 12 }}
+            exit={{ opacity: 0, scale: 0.88, y: 10 }}
             transition={SNAPPY_SPRING}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label={t('nav.backToTop')}
             title={t('nav.backToTop')}
-            className="fixed right-4 bottom-[86px] md:bottom-6 md:right-6 z-30 w-11 h-11 rounded-full border border-rule bg-paper-2/95 backdrop-blur-md surface-float text-ink hover:border-accent hover:text-accent flex items-center justify-center transition-colors"
+            className="mobile-btt-offset fixed right-4 md:right-6 z-30 w-11 h-11 rounded-full border border-rule bg-paper-2/95 backdrop-blur-sm transform-gpu surface-float text-ink hover:border-accent hover:text-accent flex items-center justify-center transition-colors"
           >
             <ArrowUp className="w-4 h-4" aria-hidden="true" />
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Mobile Floating Rounded Bottom Navigation Dock (Thumb Zone, 60px high) */}
+      {/* Mobile Floating Navigation Dock (Lifted cleanly above bottom edge + safe area) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-2.5 pt-1 pointer-events-none pb-safe"
+        className="mobile-dock-shell md:hidden fixed inset-x-0 z-40 px-3.5 pointer-events-none"
       >
-        <div className="mobile-dock pointer-events-auto mx-auto max-w-md h-[60px] rounded-[28px] border border-rule bg-paper-2/96 backdrop-blur-md surface-float grid grid-cols-5 items-center px-1.5">
+        <div className="mobile-dock pointer-events-auto mx-auto max-w-[408px] h-[62px] rounded-full border border-rule/85 bg-paper-2/95 backdrop-blur-md transform-gpu grid grid-cols-5 items-center p-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -520,36 +573,32 @@ export const Layout: React.FC<LayoutProps> = ({
               <motion.button
                 key={item.id}
                 type="button"
-                whileTap={{ scale: 0.9 }}
+                whileTap={{ scale: 0.94 }}
                 transition={SNAPPY_SPRING}
                 onClick={() => onSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`no-press relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-[22px] transition-colors ${
-                  isActive ? 'text-accent' : 'text-muted hover:text-ink'
+                className={`no-press relative h-full flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${
+                  isActive
+                    ? 'text-accent-ink'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="mobile-nav-active-pill"
                     transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-[22px] bg-accent-soft/90 border border-accent/20 shadow-xs"
+                    className="mobile-dock-pill absolute inset-0 rounded-full bg-accent shadow-[0_4px_12px_-3px_var(--btn-shadow)]"
                   />
                 )}
-                <motion.span
-                  animate={{ y: isActive ? -1.5 : 0, scale: isActive ? 1.1 : 1 }}
-                  transition={TAB_SPRING}
-                  className="relative z-10"
-                >
-                  <Icon
-                    className={`w-[20px] h-[20px] ${
-                      isActive ? 'stroke-[2.5]' : 'stroke-[1.9]'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </motion.span>
+                <Icon
+                  className={`relative z-10 w-[18px] h-[18px] shrink-0 transition-transform ${
+                    isActive ? 'stroke-[2.25]' : 'stroke-[1.85]'
+                  }`}
+                  aria-hidden="true"
+                />
                 <span
-                  className={`relative z-10 text-[10px] leading-none tracking-tight ${
-                    isActive ? 'font-bold' : 'font-medium'
+                  className={`relative z-10 text-[10px] leading-none tracking-tight whitespace-nowrap ${
+                    isActive ? 'font-semibold' : 'font-medium'
                   }`}
                 >
                   {t(item.mobileLabelKey)}
@@ -559,6 +608,6 @@ export const Layout: React.FC<LayoutProps> = ({
           })}
         </div>
       </nav>
-    </>
+    </div>
   );
 };
