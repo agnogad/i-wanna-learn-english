@@ -12,7 +12,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Search,
   Sun,
   Timer,
   Trophy,
@@ -63,12 +62,15 @@ import {
 } from '../data/palettes';
 import { useI18n } from '../i18n';
 import { QuestsAndBadgesSection } from './QuestsAndBadgesSection';
+import { StudyPlansSection } from './StudyPlansSection';
+import type { RefTabId } from '../data/studyPlans';
 
 interface DashboardViewProps {
   store: AppStore;
   onNavigate: (tab: NavTab, presetLevel?: Level) => void;
   onJumpToGrammar: (lessonId: string) => void;
   onJumpToReference: () => void;
+  onJumpToReferenceTab: (tab: RefTabId) => void;
   onJumpToPractice: (mode: DrillType, level: Level) => void;
   onOpenSettings: () => void;
   onOpenSearch: () => void;
@@ -82,14 +84,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate,
   onJumpToGrammar,
   onJumpToReference,
+  onJumpToReferenceTab,
   onJumpToPractice,
   onOpenSettings,
-  onOpenSearch,
   onOpenPlacement,
   onOpenDailyMix,
   onOpenMistakes,
 }) => {
-  const { t, levelLabel, weekdayLabel } = useI18n();
+  const { t, lang, levelLabel, weekdayLabel } = useI18n();
+  const isTr = lang === 'tr';
   const { data, stats, toggleTheme, setPalette, setUiStyle, updateVocabProgress, logActivity } = store;
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(6);
   const [selectedHeatmapIdx, setSelectedHeatmapIdx] = useState<number | null>(null);
@@ -471,16 +474,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <button
             type="button"
-            onClick={onOpenSearch}
-            className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink-2 hover:text-ink hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
-          >
-            <Search className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
-            <span>{t('dash.lookup')}</span>
-            <kbd className="kbd-cap">⌘K</kbd>
-          </button>
-
-          <button
-            type="button"
             onClick={toggleTheme}
             aria-label={data.theme === 'dark' ? t('dash.switchToLight') : t('dash.switchToDark')}
             className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink-2 hover:text-ink hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
@@ -506,7 +499,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <CollapsePanel open={showThemePicker}>
         <section
           aria-label={t('dash.chooseThemeTitle')}
-          className="rounded-[24px] border border-rule bg-paper-2 surface-card p-4 sm:p-5 space-y-3"
+          className="rounded-2xl border border-rule bg-paper-2 surface-card p-4 sm:p-5 space-y-3"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -624,8 +617,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <StaggerList stagger={0.015} className="grid grid-cols-3 gap-3 sm:gap-4">
               {/* Streak Card */}
-              <StaggerItem className="group rounded-[22px] sm:rounded-[24px] border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
-                <span className="w-10 h-10 rounded-xl bg-paper border border-rule-2 flex items-center justify-center mb-2">
+              <StaggerItem className="group rounded-2xl border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
+                <span className="w-10 h-10 rounded-xl bg-paper flex items-center justify-center mb-2">
                   <Flame className="w-5 h-5 text-accent" aria-hidden="true" />
                 </span>
                 <span className="text-[11px] sm:text-xs font-medium text-muted">{t('dash.streak')}</span>
@@ -638,8 +631,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </StaggerItem>
 
               {/* XP Card */}
-              <StaggerItem className="group rounded-[22px] sm:rounded-[24px] border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
-                <span className="w-10 h-10 rounded-xl bg-paper border border-rule-2 flex items-center justify-center mb-2">
+              <StaggerItem className="group rounded-2xl border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
+                <span className="w-10 h-10 rounded-xl bg-paper flex items-center justify-center mb-2">
                   <Zap className="w-5 h-5 text-ink-2" aria-hidden="true" />
                 </span>
                 <span className="text-[11px] sm:text-xs font-medium text-muted">XP</span>
@@ -654,7 +647,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenPlacement}
-                  className="group w-full h-full rounded-[22px] sm:rounded-[24px] border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col items-center text-center hover:border-accent/60"
+                  className="group w-full h-full rounded-2xl border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col items-center text-center hover:border-accent/60"
                 >
                   <span className="w-10 h-10 rounded-xl bg-accent-soft flex items-center justify-center mb-2">
                     <Trophy className="w-5 h-5 text-accent" aria-hidden="true" />
@@ -678,7 +671,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.34, delay: 0.08, ease: EASE_OUT_EXPO }}
-            className="forest-card relative overflow-hidden rounded-[26px] sm:rounded-[30px] p-5 sm:p-7"
+            className="forest-card relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7"
           >
             <div className="relative z-10 flex items-end justify-between gap-3">
               <div className="space-y-4 flex-1 min-w-0 max-w-md">
@@ -770,7 +763,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Block 1: Daily Goal Studio Card with Animated SVG Progress Ring + Focus Sprint Timer */}
-          <div className="rounded-[24px] border border-rule bg-paper-2 surface-card p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-rule bg-paper-2 surface-card p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between gap-3.5">
               <div className="flex items-center gap-3.5 min-w-0">
                 {/* Circular Progress Ring */}
@@ -877,9 +870,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         key={mins}
                         type="button"
                         onClick={() => handleSelectSprintMinutes(mins)}
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold font-mono tabular-nums min-h-[32px] transition-colors ${
+                        className={`rounded-lg px-2.5 py-1 text-xs font-bold font-mono tabular-nums min-h-[32px] transition-colors ${
                           sprintPresetMin === mins
-                            ? 'bg-accent text-white shadow-xs'
+                            ? 'bg-accent text-accent-ink shadow-xs'
                             : 'bg-paper-2 text-muted hover:text-ink border border-rule'
                         }`}
                       >
@@ -891,7 +884,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     type="button"
                     onClick={() => handleSelectSprintMinutes(sprintPresetMin)}
                     aria-label={t('common.reset')}
-                    className="w-9 h-9 rounded-full bg-paper-2 border border-rule flex items-center justify-center text-muted hover:text-ink"
+                    className="w-9 h-9 rounded-xl bg-paper-2 border border-rule flex items-center justify-center text-muted hover:text-ink"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
@@ -914,8 +907,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Block 2: Unified Study Deck Card (Daily 5-Min Mix · Mistake Notebook · Due Shortcut) */}
-          <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card divide-y divide-rule-2">
-            <div aria-hidden="true" className="theme-ribbon absolute inset-x-0 top-0 h-[3px]" />
+          <div className="relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card divide-y divide-rule-2">
 
             {/* Row 1: Daily 5-Minute Mix */}
             <button
@@ -1045,9 +1037,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={tile.onClick}
-                className="group w-full h-full rounded-[22px] border border-rule bg-paper-2 surface-interactive p-3.5 flex flex-col items-center text-center gap-2.5 hover:border-accent/60"
+                className="group w-full h-full rounded-2xl border border-rule bg-paper-2 surface-interactive p-3.5 flex flex-col items-center text-center gap-2.5 hover:border-accent/60"
               >
-                <div className="w-full py-3 rounded-[16px] flex items-center justify-center bg-paper border border-rule-2 group-hover:bg-accent-soft/45 transition-colors duration-200">
+                <div className="w-full py-3 rounded-xl flex items-center justify-center bg-paper group-hover:bg-accent-soft/45 transition-colors duration-200">
                   <QuickPracticeTileArt kind={tile.kind} />
                 </div>
                 <div className="min-w-0 w-full">
@@ -1062,10 +1054,72 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </StaggerList>
       </section>
 
+      {/* Goal-Oriented Study Plans (7-Day Structured Tracks) */}
+      <StudyPlansSection
+        store={store}
+        onNavigate={onNavigate}
+        onJumpToPractice={onJumpToPractice}
+        onJumpToReferenceTab={onJumpToReferenceTab}
+        onOpenDailyMix={onOpenDailyMix}
+      />
+
+      {/* Featured Studios Strip: Mock Exam Simulator & 44-Sound IPA Phonetics Lab */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button
+          type="button"
+          onClick={() => onJumpToPractice('exam', preferredLevel)}
+          className="group rounded-2xl border border-rule bg-paper-2 surface-interactive p-5 text-left flex items-center justify-between gap-4 hover:border-accent/60"
+        >
+          <div className="space-y-1 min-w-0">
+            <p className="text-xs font-semibold text-accent">
+              {isTr ? 'IELTS · TOEFL · YDS Deneme Modu' : 'IELTS · TOEFL · YDS Mock Mode'}
+            </p>
+            <h3 className="font-display text-base sm:text-lg font-bold text-ink group-hover:text-accent transition-colors">
+              {isTr ? 'Süreli Sınav Simülatörü' : 'Timed Exam Simulator'}
+            </h3>
+            <p className="text-xs text-muted leading-relaxed">
+              {data.examHistory.length > 0
+                ? isTr
+                  ? `Son skor: IELTS ${data.examHistory[0].ieltsBand.toFixed(1)} · YDS ${data.examHistory[0].ydsScore}/100 · CEFR ${data.examHistory[0].cefr}`
+                  : `Latest: IELTS ${data.examHistory[0].ieltsBand.toFixed(1)} · TOEFL ${data.examHistory[0].toeflScore}/120 · CEFR ${data.examHistory[0].cefr}`
+                : isTr
+                  ? 'Kelime, dilbilgisi, okuma ve dinleme bölümleriyle anında puan karnesi al.'
+                  : 'Test Vocabulary, Grammar, Reading & Listening for an instant band scorecard.'}
+            </p>
+          </div>
+          <span className="shrink-0 w-10 h-10 rounded-xl bg-accent-soft text-accent-soft-ink flex items-center justify-center group-hover:bg-accent group-hover:text-accent-ink transition-colors">
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onJumpToReferenceTab('phonetics')}
+          className="group rounded-2xl border border-rule bg-paper-2 surface-interactive p-5 text-left flex items-center justify-between gap-4 hover:border-accent/60"
+        >
+          <div className="space-y-1 min-w-0">
+            <p className="text-xs font-semibold text-accent">
+              {isTr ? '44 IPA Sesi · Bağlantılı Konuşma · Tekerlemeler' : '44 IPA Sounds · Connected Speech · Twisters'}
+            </p>
+            <h3 className="font-display text-base sm:text-lg font-bold text-ink group-hover:text-accent transition-colors">
+              {isTr ? 'İnteraktif IPA Fonetik Stüdyosu' : 'Interactive IPA Phonetics Lab'}
+            </h3>
+            <p className="text-xs text-muted leading-relaxed">
+              {isTr
+                ? 'Ağız-dil ipuçları, gonna/wanna doğal konuşma akışı ve sesli kulak testi.'
+                : 'Mouth placement tips, natural speech reductions (gonna/wanna), and ear quiz.'}
+            </p>
+          </div>
+          <span className="shrink-0 w-10 h-10 rounded-xl bg-accent-soft text-accent-soft-ink flex items-center justify-center group-hover:bg-accent group-hover:text-accent-ink transition-colors">
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </span>
+        </button>
+      </section>
+
       {/* Word of the Day + Recommended Next Steps */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
         {/* Word of the Day — Editorial Lexicon Plate */}
-        <div className="lg:col-span-6 relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-rule-2">
               <span className="text-xs font-semibold text-accent">
@@ -1119,7 +1173,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onError: () => setWotdPlaying(null),
                 });
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors min-h-[42px] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors min-h-[42px] ${
                 wotdPlaying === 'slow'
                   ? 'border-accent bg-accent-soft text-accent-soft-ink'
                   : 'border-rule bg-paper text-ink hover:border-accent'
@@ -1130,11 +1184,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
             <motion.button
               type="button"
-              whileTap={{ scale: 0.92 }}
+              whileTap={{ scale: 0.94 }}
               onClick={() =>
                 updateVocabProgress(wordOfTheDay.id, { bookmarked: !wotdBookmarked })
               }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition-colors min-h-[42px] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors min-h-[42px] ${
                 wotdBookmarked
                   ? 'border-accent bg-accent-soft text-accent-soft-ink'
                   : 'border-rule bg-paper text-ink hover:border-accent'
@@ -1154,7 +1208,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Recommended Next Steps Tap List */}
-        <div className="lg:col-span-6 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-3">
+        <div className="lg:col-span-6 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-3">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-display text-lg font-bold text-ink">{t('dash.recommendedNext')}</h2>
             <span className="text-xs text-muted font-mono">
@@ -1171,15 +1225,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="w-full py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3 text-left group min-h-[60px]"
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-accent">{item.tag}</p>
+                  <p className="text-[11px] font-semibold text-accent">{item.tag}</p>
                   <p className="text-sm font-bold text-ink group-hover:text-accent transition-colors truncate mt-0.5">
                     {item.title}
                   </p>
                   <p className="text-xs text-muted truncate mt-0.5">{item.detail}</p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-paper-3 group-hover:bg-accent-soft px-3 py-1.5 text-xs font-bold text-ink group-hover:text-accent-soft-ink shrink-0 transition-colors">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted group-hover:text-accent shrink-0 transition-colors">
                   <span>{item.cta}</span>
-                  <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ChevronRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
               </button>
             ))}
@@ -1193,7 +1247,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* 7-Day Activity Bar Chart + CEFR Mastery Breakdown */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
         {/* 7-Day Activity & 28-Day Heatmap */}
-        <div className="lg:col-span-7 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
+        <div className="lg:col-span-7 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-bold text-ink">{t('dash.weeklyActivity')}</h2>
@@ -1246,7 +1300,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span className="font-mono text-[10px] text-muted tabular-nums">
                       {day.xp > 0 ? day.xp : '·'}
                     </span>
-                    <div className="w-full max-w-[38px] h-24 flex items-end rounded-2xl bg-paper/90 p-1 border border-rule-2 overflow-hidden">
+                    <div className="w-full max-w-[36px] h-24 flex items-end rounded-xl bg-paper-3/55 p-0.5 overflow-hidden">
                       <motion.div
                         initial={{ scaleY: 0 }}
                         animate={{ scaleY: 1 }}
@@ -1256,16 +1310,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           ease: EASE_OUT_EXPO,
                         }}
                         style={{ height: `${heightPct}%`, transformOrigin: 'bottom center' }}
-                        className={`w-full rounded-xl transition-shadow duration-200 ${
+                        className={`w-full rounded-[10px] transition-[opacity,filter] duration-200 ${
                           day.xp === 0
                             ? 'bg-paper-3'
                             : goalMet
                               ? 'chart-bar-met'
                               : 'chart-bar-mid'
-                        } ${isSelected ? 'ring-2 ring-offset-2 ring-accent ring-offset-paper-2' : 'group-hover:brightness-105'}`}
+                        } ${isSelected ? 'opacity-100' : 'opacity-85 group-hover:opacity-100'}`}
                       />
                     </div>
-                    <span className={`text-[11px] transition-colors ${isSelected ? 'text-ink font-bold' : 'text-muted'}`}>
+                    <span className={`text-[11px] transition-colors ${isSelected ? 'text-accent font-bold' : 'text-muted'}`}>
                       {weekdayLabel(day.dayOfWeek)}
                     </span>
                   </button>
@@ -1334,7 +1388,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* CEFR Proficiency Breakdown */}
-        <div className="lg:col-span-5 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-bold text-ink">{t('dash.cefrMastery')}</h2>
             <p className="text-xs text-muted mt-0.5">

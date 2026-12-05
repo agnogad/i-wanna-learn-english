@@ -376,7 +376,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 overflow-hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim"
+          className="fixed inset-0 z-50 overflow-hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-label="CEFR Placement Diagnostic"
@@ -399,7 +399,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
               }
             }}
             style={{ willChange: 'transform' }}
-            className="relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-rule bg-paper surface-float p-5 sm:p-8 space-y-6 pb-safe"
+            className="relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl sm:rounded-2xl border-t sm:border border-rule bg-paper surface-float p-5 sm:p-8 space-y-6 pb-safe"
           >
         <div
           onPointerDown={(e) => {
@@ -454,7 +454,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full border border-rule bg-paper-2 px-4 py-2.5 text-sm font-semibold text-ink min-h-[44px]"
+                className="rounded-xl border border-rule bg-paper-2 px-4 py-2.5 text-sm font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
               >
                 {t('placement.maybeLater')}
               </button>
@@ -466,7 +466,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                   setAnswers({});
                   setPickedNow(null);
                 }}
-                className="btn-meadow inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold min-h-[44px]"
+                className="btn-meadow inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold min-h-[44px]"
               >
                 <span>{t('placement.startTest')}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -549,9 +549,11 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                         onClick={() => handleChoose(optIdx)}
                         className={`w-full rounded-xl border px-4 py-3 text-left text-sm sm:text-base transition-colors flex items-center justify-between gap-3 min-h-[48px] ${style} ${anim}`}
                       >
-                        <span>
-                          <span className="font-mono text-xs text-muted mr-2.5">{optIdx + 1}.</span>
-                          {opt}
+                        <span className="flex items-center gap-2.5">
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-paper border border-rule font-mono text-[11px] font-bold text-muted shrink-0">
+                            {optIdx + 1}
+                          </span>
+                          <span>{opt}</span>
                         </span>
                         {answered && optIdx === currentItem.answerIndex && (
                           <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />
@@ -579,7 +581,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                       <button
                         type="button"
                         onClick={handleNext}
-                        className="btn-meadow rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 min-h-[42px]"
+                        className="btn-meadow rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 min-h-[42px]"
                       >
                         {idx + 1 >= DIAGNOSTIC_ITEMS.length ? t('placement.seeResult') : t('common.next')} ↵
                       </button>
@@ -668,7 +670,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                     onClose();
                     onNavigate('grammar', result.recommendedLevel);
                   }}
-                  className="rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-accent/60 min-h-[42px]"
+                  className="rounded-xl border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-accent/60 min-h-[42px]"
                 >
                   {t('placement.openPath', { level: levelLabel(result.recommendedLevel) })}
                 </button>
@@ -678,7 +680,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                     onClose();
                     onNavigate('vocabulary', result.recommendedLevel);
                   }}
-                  className="btn-meadow inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold min-h-[42px]"
+                  className="btn-meadow inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold min-h-[42px]"
                 >
                   <span>{t('placement.startVocab', { level: levelLabel(result.recommendedLevel) })}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

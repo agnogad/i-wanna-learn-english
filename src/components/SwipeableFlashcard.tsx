@@ -138,7 +138,7 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
             opacity: nextCardOpacity,
             transformOrigin: 'center bottom',
           }}
-          className="pointer-events-none absolute inset-x-4 top-3.5 -bottom-1.5 rounded-[24px] border border-rule/80 bg-paper-3/65 p-7 sm:p-11 flex flex-col justify-center items-center text-center"
+          className="pointer-events-none absolute inset-x-4 top-3.5 -bottom-1.5 rounded-2xl border border-rule/80 bg-paper-3/65 p-7 sm:p-11 flex flex-col justify-center items-center text-center"
         >
           <span className="font-mono text-[11px] text-muted mb-2">
             {t('vocab.nextUp')}
@@ -210,7 +210,7 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
             className="no-press preserve-3d grid w-full cursor-pointer"
           >
             {/* FRONT FACE */}
-            <div className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-[24px] border border-rule bg-paper-2 p-6 sm:p-10 flex flex-col justify-between hover:border-accent/55 transition-colors">
+            <div className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-2xl border border-rule bg-paper-2 p-6 sm:p-10 flex flex-col justify-between hover:border-accent/55 transition-colors">
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-rule-2">
                 <span className="font-mono text-xs text-muted truncate capitalize">
                   {levelLabel(card.level)} · {card.category} · {card.pos}
@@ -261,7 +261,7 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
             {/* BACK FACE */}
             <div
               style={{ transform: 'rotateY(180deg)' }}
-              className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-[24px] border border-accent/45 bg-paper-2 p-6 sm:p-10 flex flex-col justify-between"
+              className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-2xl border border-accent/45 bg-paper-2 p-6 sm:p-10 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-rule-2">
                 <span className="font-mono text-xs font-semibold text-accent truncate">

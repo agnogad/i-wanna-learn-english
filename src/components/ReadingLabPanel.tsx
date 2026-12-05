@@ -584,14 +584,18 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                     setMeasuredWpm(null);
                   }}
                   aria-label="Reset reading timer"
-                  className="inline-flex items-center justify-center rounded-md p-1 text-muted hover:text-ink"
+                  className="inline-flex items-center justify-center rounded-lg p-1.5 text-muted hover:text-ink transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="inline-flex items-center gap-1" role="group" aria-label="Reading text size">
+            <div
+              className="inline-flex items-center gap-0.5 rounded-xl border border-rule bg-paper-2 p-0.5"
+              role="group"
+              aria-label="Reading text size"
+            >
               {(
                 [
                   { id: 'sm', label: 'A−' },
@@ -603,10 +607,10 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                   key={sz.id}
                   type="button"
                   onClick={() => setFontSize(sz.id)}
-                  className={`rounded-md border px-2.5 py-1 text-xs font-mono transition-colors min-h-[30px] ${
+                  className={`rounded-lg px-2.5 py-1 text-xs font-mono transition-colors min-h-[30px] ${
                     fontSize === sz.id
-                      ? 'border-ink bg-ink text-paper font-semibold'
-                      : 'border-rule bg-paper-2 text-muted hover:text-ink'
+                      ? 'bg-accent text-accent-ink font-semibold'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {sz.label}
@@ -659,8 +663,8 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
             ))}
           </div>
 
-          {/* Inline Glossary Inspector */}
-          <div className="rounded-xl border border-rule bg-paper p-4 sm:p-5 space-y-3">
+          {/* Inline Editorial Glossary Inspector */}
+          <div className="pt-5 border-t border-rule space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-ink tabular-nums">
                 {t('reading.glossary')} · {activePassage.glossary.length}
@@ -674,7 +678,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                     className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                       selectedTerm?.term === item.term
                         ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                        : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
+                        : 'border-rule bg-paper text-ink-2 hover:border-accent/50'
                     }`}
                   >
                     {item.term}
@@ -684,7 +688,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
             </div>
 
             {selectedTerm ? (
-              <div className="pt-2 border-t border-rule space-y-2">
+              <div className="rounded-xl border border-rule/80 bg-paper/80 p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-baseline gap-2.5 flex-wrap">
                     <span className="font-display text-lg font-semibold text-ink">{selectedTerm.term}</span>
@@ -713,7 +717,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                     <button
                       type="button"
                       onClick={() => handleSaveTermToVocab(selectedTerm)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-ink bg-ink px-2.5 py-1.5 text-xs font-semibold text-paper hover:opacity-90"
+                      className="inline-flex items-center gap-1 rounded-lg border border-ink bg-ink px-2.5 py-1.5 text-xs font-semibold text-paper hover:opacity-90 min-h-[36px]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{t('reading.saveToDeck')}</span>
@@ -724,7 +728,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                 <p className="font-display text-sm text-muted italic">“{selectedTerm.example}”</p>
               </div>
             ) : (
-              <p className="text-xs text-muted pt-1">
+              <p className="text-xs text-muted">
                 {t('reading.tapGlossaryHint')}
               </p>
             )}
@@ -738,7 +742,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
         </article>
 
         {/* Right: Comprehension & Inference Questions */}
-        <section className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
+        <section className="lg:col-span-5 lg:sticky lg:top-20 relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
           <div className="pb-3 border-b border-rule space-y-2.5">
             <div className="flex items-baseline justify-between gap-2">
               <div>
@@ -780,7 +784,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                   <div className="space-y-1.5">
                     {q.options.map((opt, oIdx) => {
                       const isChosen = picked === oIdx;
-                      let style = 'border-rule bg-paper text-ink-2 hover:border-ink/40';
+                      let style = 'border-rule bg-paper text-ink-2 hover:border-accent/55';
                       if (submitted) {
                         if (oIdx === q.answerIndex) {
                           style = 'border-ok bg-ok-soft text-ok-ink font-semibold animate-pop-success';
@@ -790,7 +794,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                           style = 'border-rule bg-paper opacity-55 text-muted';
                         }
                       } else if (isChosen) {
-                        style = 'border-ink bg-ink text-paper font-semibold';
+                        style = 'border-accent bg-accent-soft text-accent-soft-ink font-semibold';
                       }
 
                       return (
@@ -799,9 +803,20 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                           type="button"
                           disabled={submitted}
                           onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oIdx }))}
-                          className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2 ${style}`}
+                          className={`w-full rounded-xl border px-3 py-2.5 text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2.5 ${style}`}
                         >
-                          <span>{opt}</span>
+                          <span className="flex items-center gap-2.5 leading-snug">
+                            <span
+                              className={`inline-flex items-center justify-center w-6 h-6 rounded-md font-mono text-[11px] font-bold shrink-0 ${
+                                !submitted && isChosen
+                                  ? 'bg-accent text-accent-ink'
+                                  : 'bg-paper-2 border border-rule text-muted'
+                              }`}
+                            >
+                              {String.fromCharCode(65 + oIdx)}
+                            </span>
+                            <span>{opt}</span>
+                          </span>
                           {submitted && oIdx === q.answerIndex && (
                             <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />
                           )}
@@ -827,7 +842,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               type="button"
               disabled={!allAnswered}
               onClick={handleSubmitQuiz}
-              className="btn-meadow w-full rounded-full px-4 py-2.5 text-sm font-bold min-h-[44px]"
+              className="btn-meadow w-full rounded-xl px-4 py-2.5 text-sm font-bold min-h-[44px]"
             >
               {t('reading.submitAnswers')}
             </button>
@@ -836,7 +851,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
               initial={{ opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-              className="relative overflow-hidden rounded-2xl border border-rule bg-paper p-4 space-y-3"
+              className="relative overflow-hidden rounded-xl border border-rule bg-paper p-4 space-y-3"
             >
               <CelebrationBurst active={correctCount >= Math.ceil(activePassage.questions.length * 0.7)} />
               <p className="relative z-10 text-sm font-bold text-ink">
@@ -849,7 +864,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                     setAnswers({});
                     setSubmitted(false);
                   }}
-                  className="rounded-full border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink min-h-[40px]"
+                  className="rounded-xl border border-rule bg-paper-2 px-3.5 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[40px]"
                 >
                   {t('reading.retryQuestions')}
                 </button>
@@ -861,7 +876,7 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
                       const next = passages[(curIdx + 1) % passages.length];
                       handleSelectPassage(next.id);
                     }}
-                    className="btn-meadow rounded-full px-4 py-2 text-xs font-bold min-h-[40px]"
+                    className="btn-meadow rounded-xl px-4 py-2 text-xs font-bold min-h-[40px]"
                   >
                     {t('reading.nextArticle')}
                   </button>

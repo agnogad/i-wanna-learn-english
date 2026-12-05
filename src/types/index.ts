@@ -315,6 +315,29 @@ export type UiStyle = 'default' | 'sharply' | 'materialyou' | 'apple' | 'editori
 export type UiLanguage = 'en' | 'tr' | 'ru';
 export type UiLanguagePreference = 'auto' | UiLanguage;
 
+export type ExamPreset = 'ielts' | 'toefl' | 'yds' | 'general';
+
+export interface ExamAttemptRecord {
+  id: string;
+  date: string; // YYYY-MM-DD
+  preset: ExamPreset;
+  level: Level | 'mixed';
+  totalQuestions: number;
+  correctCount: number;
+  overallPct: number;
+  durationSec: number;
+  cefr: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  ieltsBand: number;
+  toeflScore: number;
+  ydsScore: number;
+  sectionScores: {
+    vocab: number;
+    grammar: number;
+    reading: number;
+    listening: number;
+  };
+}
+
 export interface UserStoreData {
   version: number;
   theme: 'light' | 'dark';
@@ -342,6 +365,9 @@ export interface UserStoreData {
   listeningProgress: Record<string, ListeningProgress>;
   writingDrafts: Record<string, WritingDraft>;
   placementResult?: PlacementResult;
+  activeStudyPlanId: string;
+  completedPlanTaskIds: string[];
+  examHistory: ExamAttemptRecord[];
   dailyLog: Record<string, DailyActivity>;
   reminder: ReminderSettings;
 }

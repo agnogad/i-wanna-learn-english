@@ -104,7 +104,7 @@ export const WordLookupModal: React.FC<WordLookupModalProps> = ({ active, onClos
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 overflow-hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim"
+          className="fixed inset-0 z-50 overflow-hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-label={t('dict.title')}
@@ -127,7 +127,7 @@ export const WordLookupModal: React.FC<WordLookupModalProps> = ({ active, onClos
               }
             }}
             style={{ willChange: 'transform' }}
-            className="relative z-10 w-full max-w-full sm:max-w-md overflow-hidden rounded-t-[28px] sm:rounded-[26px] border-t sm:border border-rule bg-paper surface-float p-5 sm:p-6 pb-safe space-y-4"
+            className="relative z-10 w-full max-w-full sm:max-w-md overflow-hidden rounded-t-3xl sm:rounded-2xl border-t sm:border border-rule bg-paper surface-float p-5 sm:p-6 pb-safe space-y-4"
           >
             <div
               onPointerDown={(e) => {
@@ -235,7 +235,7 @@ export const WordLookupModal: React.FC<WordLookupModalProps> = ({ active, onClos
                     { accent: speechAccent, rate: data.audioPrefs.rate }
                   )
                 }
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-rule bg-paper-2 px-4 py-2.5 text-xs font-bold text-ink hover:border-accent transition-colors min-h-[44px]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-4 py-2.5 text-xs font-bold text-ink hover:border-accent transition-colors min-h-[44px]"
               >
                 <Volume2 className="w-4 h-4 text-accent" aria-hidden="true" />
                 <span>{t('dict.hearInContext')}</span>
@@ -245,7 +245,7 @@ export const WordLookupModal: React.FC<WordLookupModalProps> = ({ active, onClos
                 type="button"
                 disabled={isAlreadySaved}
                 onClick={handleSave}
-                className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold min-h-[44px] transition-colors ${
+                className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold min-h-[44px] transition-colors ${
                   isAlreadySaved
                     ? 'bg-ok-soft text-ok-ink border border-ok/30'
                     : 'btn-meadow'

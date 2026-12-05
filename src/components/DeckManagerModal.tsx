@@ -317,7 +317,7 @@ export const DeckManagerModal: React.FC<DeckManagerModalProps> = ({
             onDragEnd={(_, info) => {
               if (info.offset.y > 110 || info.velocity.y > 500) onClose();
             }}
-            className="relative z-10 w-full max-w-xl max-h-[88dvh] flex flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px] border border-rule bg-paper-2 surface-float"
+            className="relative z-10 w-full max-w-xl max-h-[88dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border border-rule bg-paper-2 surface-float"
           >
             {isMobile && (
               <div

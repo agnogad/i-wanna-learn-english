@@ -7,6 +7,7 @@ import { Layout } from './components/Layout';
 import { DashboardView } from './components/DashboardView';
 import { VocabularyView } from './components/VocabularyView';
 import { GrammarView } from './components/GrammarView';
+import type { RefTab } from './components/ReferenceDeskPanel';
 import { ShadowingView } from './components/ShadowingView';
 import { ExercisesView, type DrillType } from './components/ExercisesView';
 import { SettingsDrawer } from './components/SettingsDrawer';
@@ -42,6 +43,7 @@ export default function App() {
   const [presetLevel, setPresetLevel] = useState<Level | undefined>(undefined);
   const [presetLessonId, setPresetLessonId] = useState<string | undefined>(undefined);
   const [presetGrammarSection, setPresetGrammarSection] = useState<'curriculum' | 'reference'>('curriculum');
+  const [presetReferenceTab, setPresetReferenceTab] = useState<RefTab | undefined>(undefined);
   const [presetShadowingId, setPresetShadowingId] = useState<string | undefined>(undefined);
   const [presetDrillType, setPresetDrillType] = useState<DrillType>('listening');
   const [presetListeningVideoId, setPresetListeningVideoId] = useState<string | undefined>(undefined);
@@ -103,6 +105,15 @@ export default function App() {
   const handleJumpToReference = useCallback(() => {
     setPresetLevel(undefined);
     setPresetLessonId(undefined);
+    setPresetReferenceTab(undefined);
+    setPresetGrammarSection('reference');
+    activateTab('grammar');
+  }, [activateTab]);
+
+  const handleJumpToReferenceTab = useCallback((tab: RefTab) => {
+    setPresetLevel(undefined);
+    setPresetLessonId(undefined);
+    setPresetReferenceTab(tab);
     setPresetGrammarSection('reference');
     activateTab('grammar');
   }, [activateTab]);
@@ -168,6 +179,7 @@ export default function App() {
                 onNavigate={handleNavigate}
                 onJumpToGrammar={handleJumpToGrammar}
                 onJumpToReference={handleJumpToReference}
+                onJumpToReferenceTab={handleJumpToReferenceTab}
                 onJumpToPractice={handleJumpToPractice}
                 onOpenSettings={openSettings}
                 onOpenSearch={openSearch}
@@ -194,6 +206,7 @@ export default function App() {
                 initialLevel={presetLevel ?? 'all'}
                 initialLessonId={presetLessonId}
                 initialSection={presetGrammarSection}
+                initialReferenceTab={presetReferenceTab}
                 isActive={activeTab === 'grammar'}
                 modalOpen={anyModalOpen}
               />

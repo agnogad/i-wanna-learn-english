@@ -420,7 +420,7 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
               }
             }}
             style={{ willChange: 'transform' }}
-            className="relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] sm:rounded-[28px] border-t sm:border border-rule bg-paper surface-float p-5 sm:p-8 space-y-6 pb-safe"
+            className="relative z-10 w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl sm:rounded-2xl border-t sm:border border-rule bg-paper surface-float p-5 sm:p-8 space-y-6 pb-safe"
           >
             <div
               onPointerDown={(e) => {

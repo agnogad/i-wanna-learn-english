@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BookmarkPlus, Check, CheckCircle2, RotateCcw, Search, Volume2, XCircle } from 'lucide-react';
 import type { AppStore } from '../hooks/useAppStore';
 import type { Level } from '../types';
@@ -10,16 +10,27 @@ import {
 import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
 import { CONFUSABLE_PAIRS } from '../data/confusables';
+import { IPA_PHONEMES } from '../data/phoneticsLab';
+import { PhoneticsLabPanel } from './PhoneticsLabPanel';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
 import { motion } from 'motion/react';
 import { AudioWaveBars, CollapsePanel, NATIVE_SHEET_EASE, TAB_SPRING } from './MotionPrimitives';
 
+export type RefTab =
+  | 'irregular'
+  | 'phrasal'
+  | 'idioms'
+  | 'families'
+  | 'confusables'
+  | 'pronunciation'
+  | 'phonetics';
+
 interface ReferenceDeskPanelProps {
   store: AppStore;
+  initialTab?: RefTab;
 }
 
-type RefTab = 'irregular' | 'phrasal' | 'idioms' | 'families' | 'confusables' | 'pronunciation';
 type PatternFilter = 'all' | 'AAA' | 'ABB' | 'ABA' | 'ABC';
 type PronFilter = 'all' | 'Vowels' | 'Consonants' | 'Word Stress' | 'Traps';
 
@@ -38,11 +49,18 @@ function matchesVerbForm(input: string, expected: string): boolean {
   return accepted.includes(cleanInput);
 }
 
-export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store }) => {
+export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store, initialTab }) => {
   const { data, logActivity, addCustomVocab } = store;
-  const { t, levelLabel } = useI18n();
+  const { t, lang, levelLabel } = useI18n();
+  const isTr = lang === 'tr';
 
-  const [tab, setTab] = useState<RefTab>('irregular');
+  const [tab, setTab] = useState<RefTab>(initialTab ?? 'irregular');
+
+  useEffect(() => {
+    if (initialTab) {
+      setTab(initialTab);
+    }
+  }, [initialTab]);
   const [query, setQuery] = useState<string>('');
   const [patternFilter, setPatternFilter] = useState<PatternFilter>('all');
   const [pronFilter, setPronFilter] = useState<PronFilter>('all');
@@ -439,6 +457,10 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 id: 'pronunciation',
                 label: `${t('ref.pronunciation')} (${MINIMAL_PAIRS.length + PRONUNCIATION_TRAPS.length})`,
               },
+              {
+                id: 'phonetics',
+                label: `${isTr ? 'IPA & Konuşma' : 'IPA & Speech'} (${IPA_PHONEMES.length})`,
+              },
             ] as const
           ).map((item) => {
             const active = tab === item.id;
@@ -477,7 +499,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 key={code}
                 type="button"
                 onClick={() => setAccent(code)}
-                className={`px-2.5 py-1 text-xs font-semibold rounded-[7px] transition-colors min-h-[30px] ${
+                className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors min-h-[30px] ${
                   accent === code ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
                 }`}
               >
@@ -486,16 +508,18 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
             ))}
           </div>
 
-          <div className="relative flex-1 sm:w-56">
-            <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('ref.searchVerb')}
-              className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
-            />
-          </div>
+          {tab !== 'phonetics' && (
+            <div className="relative flex-1 sm:w-56">
+              <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('ref.searchVerb')}
+                className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -546,9 +570,8 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           <CollapsePanel open={drillOpen}>
             <form
               onSubmit={handleCheckDrill}
-              className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4"
+              className="relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4"
             >
-              <div className="theme-ribbon" aria-hidden="true" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs text-muted">
@@ -625,7 +648,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   </button>
                   <button
                     type="submit"
-                    className="btn-meadow rounded-full px-5 py-2 text-xs font-bold min-h-[40px]"
+                    className="btn-meadow rounded-xl px-5 py-2 text-xs font-bold min-h-[40px]"
                   >
                     {drillChecked ? 'Next Verb' : 'Check Forms'}
                   </button>
@@ -740,8 +763,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           </div>
 
           {exprQuizOpen && activeExprQuiz && (
-            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
-              <div className="theme-ribbon" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted capitalize">
@@ -811,7 +833,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     <button
                       type="button"
                       onClick={handleNextExprQuiz}
-                      className="btn-meadow rounded-full px-4 py-1.5 text-xs font-bold min-h-[36px]"
+                      className="btn-meadow rounded-xl px-4 py-1.5 text-xs font-bold min-h-[36px]"
                     >
                       Next Phrasal Verb
                     </button>
@@ -918,8 +940,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           </div>
 
           {exprQuizOpen && activeExprQuiz && (
-            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
-              <div className="theme-ribbon" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted capitalize">
@@ -989,7 +1010,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     <button
                       type="button"
                       onClick={handleNextExprQuiz}
-                      className="btn-meadow rounded-full px-4 py-1.5 text-xs font-bold min-h-[36px]"
+                      className="btn-meadow rounded-xl px-4 py-1.5 text-xs font-bold min-h-[36px]"
                     >
                       Next Idiom
                     </button>
@@ -1104,8 +1125,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           </div>
 
           {wfQuizOpen && (
-            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
-              <div className="theme-ribbon" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-xs text-muted">
@@ -1229,7 +1249,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       <button
                         type="button"
                         onClick={handleNextWfQuiz}
-                        className="btn-meadow rounded-full px-4 py-1.5 text-xs font-bold min-h-[36px]"
+                        className="btn-meadow rounded-xl px-4 py-1.5 text-xs font-bold min-h-[36px]"
                       >
                         Next Family
                       </button>
@@ -1334,8 +1354,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
 
           <CollapsePanel open={confQuizOpen}>
             {activeConfusableQuiz && (
-              <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
-                <div className="theme-ribbon" aria-hidden="true" />
+              <div className="relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-mono text-xs text-muted">
@@ -1566,8 +1585,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
 
           {/* Interactive Offline Minimal-Pair Ear-Training Quiz */}
           {earOpen && activeEarPair && (
-            <div className="relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
-              <div className="theme-ribbon" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs text-muted">
@@ -1794,6 +1812,9 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
           )}
         </div>
       )}
+
+      {/* TAB 7: 44-SOUND IPA PHONETICS, CONNECTED SPEECH & TONGUE TWISTERS LAB */}
+      {tab === 'phonetics' && <PhoneticsLabPanel store={store} accent={accent} />}
       </motion.div>
     </div>
   );

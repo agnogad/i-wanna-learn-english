@@ -395,7 +395,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
             )}
           </div>
 
-          <div className="rounded-xl border border-rule bg-paper p-4">
+          <div className="rounded-xl border border-rule/80 bg-paper/80 p-4">
             <p className="text-sm sm:text-[15px] text-ink leading-relaxed">
               {activePrompt.scenario}
             </p>
@@ -438,7 +438,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
                 if (savedNotice) setSavedNotice(null);
               }}
               placeholder={t('writing.placeholder')}
-              className="w-full rounded-xl border border-rule bg-paper p-4 text-sm sm:text-base text-ink leading-relaxed placeholder:text-muted focus:border-ink"
+              className="w-full rounded-xl border border-rule bg-paper p-4 text-sm sm:text-base text-ink leading-relaxed placeholder:text-muted focus:border-accent transition-colors"
             />
           </div>
 
@@ -535,7 +535,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
               type="button"
               onClick={handleCompleteDraft}
               disabled={analysis.wordCount < minNeededToComplete}
-              className="btn-meadow rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold min-h-[42px]"
+              className="btn-meadow rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold min-h-[42px]"
             >
               {t('writing.completeDraft')} (+20 XP)
             </button>
@@ -587,7 +587,7 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
         </div>
 
         {/* Right: Real-Time Offline Writing Analyzer */}
-        <aside className="lg:col-span-4 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
+        <aside className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
           <div>
             <h3 className="text-base font-bold text-ink">{t('writing.analyzerTitle')}</h3>
             <p className="text-xs text-muted mt-0.5">
@@ -627,35 +627,37 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
             <p className="text-xs text-muted tabular-nums">{lengthStatus}</p>
           </div>
 
-          {/* Structural Metrics */}
-          <div className="grid grid-cols-2 gap-3 pb-4 border-b border-rule">
-            <div className="rounded-xl border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">{t('writing.sentences')}</p>
-              <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
-                {analysis.sentenceCount}
-              </p>
-            </div>
-            <div className="rounded-xl border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">{t('writing.avgWords')}</p>
-              <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
-                {analysis.avgWordsPerSentence}
-              </p>
-            </div>
-            <div className="rounded-xl border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">{t('writing.lexicalVariety')}</p>
-              <p className="font-mono text-lg font-bold text-accent tabular-nums mt-0.5">
-                {analysis.lexicalVariety}%
-              </p>
-            </div>
-            <div className="rounded-xl border border-rule bg-paper p-3">
-              <p className="text-[11px] text-muted">{t('writing.weakFillers')}</p>
-              <p
-                className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${
-                  analysis.totalWeak > 3 ? 'text-warn' : 'text-ink'
-                }`}
-              >
-                {analysis.totalWeak}
-              </p>
+          {/* Structural Metrics — Crisp 2×2 Hairline Data Grid */}
+          <div className="pb-4 border-b border-rule">
+            <div className="grid grid-cols-2 gap-px rounded-xl border border-rule/80 bg-rule-2 overflow-hidden">
+              <div className="bg-paper/90 p-3">
+                <p className="text-[11px] text-muted">{t('writing.sentences')}</p>
+                <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
+                  {analysis.sentenceCount}
+                </p>
+              </div>
+              <div className="bg-paper/90 p-3">
+                <p className="text-[11px] text-muted">{t('writing.avgWords')}</p>
+                <p className="font-mono text-lg font-bold text-ink tabular-nums mt-0.5">
+                  {analysis.avgWordsPerSentence}
+                </p>
+              </div>
+              <div className="bg-paper/90 p-3">
+                <p className="text-[11px] text-muted">{t('writing.lexicalVariety')}</p>
+                <p className="font-mono text-lg font-bold text-accent tabular-nums mt-0.5">
+                  {analysis.lexicalVariety}%
+                </p>
+              </div>
+              <div className="bg-paper/90 p-3">
+                <p className="text-[11px] text-muted">{t('writing.weakFillers')}</p>
+                <p
+                  className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${
+                    analysis.totalWeak > 3 ? 'text-warn' : 'text-ink'
+                  }`}
+                >
+                  {analysis.totalWeak}
+                </p>
+              </div>
             </div>
           </div>
 
@@ -663,20 +665,18 @@ export const WritingLabPanel: React.FC<WritingLabPanelProps> = ({ store, level }
           <div className="space-y-2.5">
             <p className="text-xs font-semibold text-ink">{t('writing.styleNotes')}</p>
             {analysis.weakCounts.length > 0 ? (
-              <div className="rounded-xl border border-rule bg-paper p-3.5 space-y-2">
+              <div className="rounded-xl border border-rule/80 bg-paper/80 p-3.5 space-y-2">
                 <p className="text-xs text-ink-2">
                   Consider replacing generic fillers with sharper vocabulary:
                 </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {analysis.weakCounts.map((item) => (
-                    <span
-                      key={item.word}
-                      className="rounded-md border border-rule bg-paper-2 px-2 py-0.5 font-mono text-[11px] text-warn-ink"
-                    >
-                      “{item.word}” ×{item.count}
-                    </span>
+                <p className="font-mono text-xs text-warn-ink leading-relaxed tabular-nums">
+                  {analysis.weakCounts.map((item, idx) => (
+                    <React.Fragment key={item.word}>
+                      {idx > 0 && <span className="text-muted mx-1.5">·</span>}
+                      <span>“{item.word}” ×{item.count}</span>
+                    </React.Fragment>
                   ))}
-                </div>
+                </p>
               </div>
             ) : (
               <p className="text-xs text-muted leading-relaxed">

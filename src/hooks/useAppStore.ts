@@ -3,6 +3,7 @@ import type {
   AudioPreferences,
   ColorPalette,
   DailyActivity,
+  ExamAttemptRecord,
   PlacementResult,
   ReminderSettings,
   ShadowingLesson,
@@ -128,6 +129,9 @@ function createDefaultStore(): UserStoreData {
     listeningProgress: {},
     writingDrafts: {},
     placementResult: undefined,
+    activeStudyPlanId: 'b2-accelerator',
+    completedPlanTaskIds: [],
+    examHistory: [],
     dailyLog: {},
     reminder: {
       enabled: false,
@@ -200,6 +204,14 @@ function loadStore(): UserStoreData {
       listeningProgress: parsed.listeningProgress ?? {},
       writingDrafts: parsed.writingDrafts ?? {},
       placementResult: parsed.placementResult ?? undefined,
+      activeStudyPlanId:
+        typeof parsed.activeStudyPlanId === 'string' && parsed.activeStudyPlanId
+          ? parsed.activeStudyPlanId
+          : fallback.activeStudyPlanId,
+      completedPlanTaskIds: Array.isArray(parsed.completedPlanTaskIds)
+        ? parsed.completedPlanTaskIds
+        : [],
+      examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       dailyLog: parsed.dailyLog ?? {},
       reminder: {
         ...fallback.reminder,
@@ -884,6 +896,78 @@ export function useAppStore() {
     });
   }, []);
 
+  const setActiveStudyPlan = useCallback((planId: string) => {
+    setData((prev) => ({
+      ...prev,
+      activeStudyPlanId: planId,
+    }));
+  }, []);
+
+  const togglePlanTask = useCallback((taskId: string, xpReward = 10) => {
+    const today = getTodayKey();
+    setData((prev) => {
+      const exists = prev.completedPlanTaskIds.includes(taskId);
+      const nextTasks = exists
+        ? prev.completedPlanTaskIds.filter((id) => id !== taskId)
+        : [...prev.completedPlanTaskIds, taskId];
+      if (exists) {
+        return {
+          ...prev,
+          completedPlanTaskIds: nextTasks,
+        };
+      }
+      const todayEntry = prev.dailyLog[today] ?? {
+        date: today,
+        xp: 0,
+        minutes: 0,
+        vocabReviewed: 0,
+        questionsAnswered: 0,
+        shadowingLines: 0,
+      };
+      return {
+        ...prev,
+        completedPlanTaskIds: nextTasks,
+        dailyLog: {
+          ...prev.dailyLog,
+          [today]: {
+            ...todayEntry,
+            xp: todayEntry.xp + xpReward,
+            minutes: todayEntry.minutes + 2,
+          },
+        },
+      };
+    });
+  }, []);
+
+  const recordExamAttempt = useCallback((attempt: ExamAttemptRecord) => {
+    const today = getTodayKey();
+    setData((prev) => {
+      const todayEntry = prev.dailyLog[today] ?? {
+        date: today,
+        xp: 0,
+        minutes: 0,
+        vocabReviewed: 0,
+        questionsAnswered: 0,
+        shadowingLines: 0,
+      };
+      const earnedXp = Math.max(25, Math.round(attempt.overallPct * 0.6));
+      const earnedMin = Math.max(3, Math.round(attempt.durationSec / 60));
+      return {
+        ...prev,
+        examHistory: [attempt, ...prev.examHistory].slice(0, 20),
+        dailyLog: {
+          ...prev.dailyLog,
+          [today]: {
+            ...todayEntry,
+            xp: todayEntry.xp + earnedXp,
+            minutes: todayEntry.minutes + earnedMin,
+            questionsAnswered: todayEntry.questionsAnswered + attempt.totalQuestions,
+          },
+        },
+      };
+    });
+  }, []);
+
   const saveWritingDraft = useCallback(
     (promptId: string, text: string, markComplete = false) => {
       const today = getTodayKey();
@@ -1005,6 +1089,14 @@ export function useAppStore() {
           engine: parsed.audioPrefs?.engine === 'neural' ? 'neural' : 'browser',
         },
         listeningProgress: parsed.listeningProgress ?? {},
+        activeStudyPlanId:
+          typeof parsed.activeStudyPlanId === 'string' && parsed.activeStudyPlanId
+            ? parsed.activeStudyPlanId
+            : defaults.activeStudyPlanId,
+        completedPlanTaskIds: Array.isArray(parsed.completedPlanTaskIds)
+          ? parsed.completedPlanTaskIds
+          : [],
+        examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
         reminder: {
           ...defaults.reminder,
           ...(parsed.reminder ?? {}),
@@ -1368,6 +1460,9 @@ export function useAppStore() {
       recordListeningResult,
       saveWritingDraft,
       savePlacementResult,
+      setActiveStudyPlan,
+      togglePlanTask,
+      recordExamAttempt,
       useStreakFreeze,
       claimWeeklyQuest,
       updateReminder,
@@ -1407,6 +1502,9 @@ export function useAppStore() {
       recordListeningResult,
       saveWritingDraft,
       savePlacementResult,
+      setActiveStudyPlan,
+      togglePlanTask,
+      recordExamAttempt,
       useStreakFreeze,
       claimWeeklyQuest,
       updateReminder,

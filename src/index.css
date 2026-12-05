@@ -1698,12 +1698,13 @@
 
 [data-style="materialyou"] .rounded-2xl,
 [data-style="materialyou"] .rounded-\[24px\] {
-  border-radius: 26px;
+  border-radius: 24px;
 }
 
+[data-style="materialyou"] .rounded-3xl,
 [data-style="materialyou"] .rounded-\[28px\],
 [data-style="materialyou"] .rounded-\[30px\] {
-  border-radius: 32px;
+  border-radius: 30px;
 }
 
 [data-style="materialyou"] .forest-card {
@@ -1830,14 +1831,16 @@
   -webkit-backdrop-filter: blur(22px) saturate(190%);
 }
 
+[data-style="apple"] .rounded-3xl,
 [data-style="apple"] .rounded-\[28px\],
 [data-style="apple"] .rounded-\[30px\] {
   border-radius: 22px;
 }
 
+[data-style="apple"] .rounded-2xl,
 [data-style="apple"] .rounded-\[24px\],
 [data-style="apple"] .rounded-\[26px\] {
-  border-radius: 20px;
+  border-radius: 18px;
 }
 
 [data-style="apple"] .forest-card {

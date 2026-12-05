@@ -25,6 +25,7 @@ import { ReadingLabPanel } from './ReadingLabPanel';
 import { WritingLabPanel } from './WritingLabPanel';
 import { DialogueLabPanel } from './DialogueLabPanel';
 import { ListeningLabPanel } from './ListeningLabPanel';
+import { ExamSimulatorPanel } from './ExamSimulatorPanel';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
 import { AnimatePresence, motion } from 'motion/react';
@@ -45,7 +46,8 @@ export type DrillType =
   | 'dictation'
   | 'reading'
   | 'writing'
-  | 'dialogue';
+  | 'dialogue'
+  | 'exam';
 
 interface ExercisesViewProps {
   store: AppStore;
@@ -76,7 +78,8 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
   initialListeningVideoId,
 }) => {
   const { data, recordExerciseComplete } = store;
-  const { t, levelLabel } = useI18n();
+  const { t, lang, levelLabel } = useI18n();
+  const isTr = lang === 'tr';
 
   const [level, setLevel] = useState<Level>(initialLevel);
   const [drillType, setDrillType] = useState<DrillType>(initialDrillType);
@@ -385,6 +388,10 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         done: levelDialogues.filter((d) => data.completedDialogues.includes(d.id)).length,
         total: levelDialogues.length,
       },
+      exam: {
+        done: data.examHistory.length,
+        total: Math.max(4, data.examHistory.length),
+      },
     }),
     [
       allBuilderList,
@@ -394,6 +401,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       completedSet,
       data.completedDialogues,
       data.completedReadings,
+      data.examHistory.length,
       data.listeningProgress,
       data.writingDrafts,
       levelDialogues,
@@ -404,7 +412,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
   );
 
   const renderAllDoneCard = (categoryLabel: string) => (
-    <div className="max-w-3xl mx-auto rounded-xl border border-rule border-t-2 border-t-accent bg-paper-2 p-8 text-center space-y-3">
+    <div className="max-w-3xl mx-auto rounded-2xl border border-rule bg-paper-2 surface-card p-8 text-center space-y-3">
       <CheckCircle2 className="w-8 h-8 text-accent mx-auto" />
       <h2 className="text-lg font-bold text-ink">
         {t('practice.allDoneTitle', { category: categoryLabel, level: levelLabel(level) })}
@@ -416,7 +424,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         <button
           type="button"
           onClick={handleToggleHideCompleted}
-          className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
+          className="rounded-xl border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 min-h-[40px]"
         >
           {t('practice.showAllDrills')}
         </button>
@@ -493,10 +501,15 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         </div>
       </div>
 
-      {/* Exercise Mode Selector: horizontal snap strip on mobile, balanced 4×2 studio grid on desktop */}
-      <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+      {/* Exercise Mode Selector: horizontal snap strip on mobile, balanced 3×3 studio grid on desktop */}
+      <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
         {(
           [
+            {
+              id: 'exam',
+              title: isTr ? 'Sınav Simülatörü' : 'Exam Simulator',
+              desc: isTr ? 'Süreli IELTS · TOEFL · YDS denemesi' : 'Timed IELTS · TOEFL · YDS mocks',
+            },
             { id: 'listening', title: t('practice.modeListening'), desc: t('practice.modeListeningDesc') },
             { id: 'builder', title: t('practice.modeBuilder'), desc: t('practice.modeBuilderDesc') },
             { id: 'error', title: t('practice.modeError'), desc: t('practice.modeErrorDesc') },
@@ -515,7 +528,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setDrillType(tab.id)}
-              className={`no-press relative shrink-0 w-[196px] sm:w-auto snap-start rounded-[20px] border px-4 py-3.5 text-left transition-colors min-h-[82px] surface-interactive overflow-hidden flex flex-col justify-between ${
+              className={`no-press relative shrink-0 w-[196px] sm:w-auto snap-start rounded-2xl border px-4 py-3.5 text-left transition-colors min-h-[82px] surface-interactive overflow-hidden flex flex-col justify-between ${
                 active
                   ? 'border-accent/70 bg-accent-soft/70 ring-1 ring-accent/25'
                   : 'border-rule bg-paper-2 hover:border-accent/45'
@@ -561,7 +574,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       {/* DRILL 1: SENTENCE BUILDER */}
       {drillType === 'builder' &&
         (currentBuilder ? (
-          <div className="max-w-3xl mx-auto rounded-[24px] border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
+          <div className="max-w-3xl mx-auto rounded-2xl border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
                 <span className="font-mono">
@@ -680,7 +693,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   type="button"
                   disabled={chosenIndices.length !== currentBuilder.tokens.length}
                   onClick={handleCheckBuilder}
-                  className="btn-meadow rounded-full px-6 py-2.5 text-sm font-bold disabled:opacity-45 min-h-[44px]"
+                  className="btn-meadow rounded-xl px-6 py-2.5 text-sm font-bold disabled:opacity-45 min-h-[44px]"
                 >
                   {t('practice.checkSentence')}
                 </button>
@@ -732,7 +745,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                         setChosenIndices([]);
                         setBuilderChecked(false);
                       }}
-                      className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink min-h-[42px]"
+                      className="rounded-xl border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
                     >
                       {t('common.retry')}
                     </button>
@@ -740,7 +753,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   <button
                     type="button"
                     onClick={() => stepBuilder(1)}
-                    className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
+                    className="rounded-xl border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                   >
                     {t('practice.nextSentence')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                   </button>
@@ -755,7 +768,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       {/* DRILL 2: SPOT THE ERROR */}
       {drillType === 'error' &&
         (currentError ? (
-          <div className="max-w-3xl mx-auto rounded-[24px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
+          <div className="max-w-3xl mx-auto rounded-2xl border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
                 <span className="font-mono">
@@ -871,7 +884,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => stepError(1)}
-                  className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
+                  className="rounded-xl border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                 >
                   {t('practice.nextError')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                 </button>
@@ -885,7 +898,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       {/* DRILL 3: CONTEXT CLOZE PASSAGES */}
       {drillType === 'cloze' &&
         (currentCloze ? (
-          <div className="max-w-3xl mx-auto rounded-[24px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
+          <div className="max-w-3xl mx-auto rounded-2xl border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
                 <span className="font-mono">
@@ -947,7 +960,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                         onChange={(e) =>
                           setClozeSelections((prev) => ({ ...prev, [idx]: e.target.value }))
                         }
-                        className={`mx-1 inline-block rounded-[8px] border px-2.5 py-1 text-sm font-semibold ${
+                        className={`mx-1 inline-block rounded-lg border px-2.5 py-1 text-sm font-semibold ${
                           isCorrect
                             ? 'border-ok bg-ok-soft text-ok-ink'
                             : isWrong
@@ -974,13 +987,13 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   type="button"
                   disabled={Object.keys(clozeSelections).length < currentCloze.blanks.length}
                   onClick={handleCheckCloze}
-                  className="btn-meadow rounded-full px-6 py-2.5 text-sm font-bold min-h-[44px]"
+                  className="btn-meadow rounded-xl px-6 py-2.5 text-sm font-bold min-h-[44px]"
                 >
                   {t('practice.checkPassage')}
                 </button>
               </div>
             ) : (
-              <div className="rounded-[10px] border border-rule bg-paper p-4 space-y-3">
+              <div className="rounded-xl border border-rule bg-paper p-4 space-y-3">
                 <ul className="space-y-2 text-xs sm:text-sm">
                   {currentCloze.blanks.map((b, idx) => {
                     const ok = clozeSelections[idx] === b.answer;
@@ -1008,14 +1021,14 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                       setClozeSelections({});
                       setClozeChecked(false);
                     }}
-                    className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink min-h-[42px]"
+                    className="rounded-xl border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
                   >
                     {t('practice.retryPassage')}
                   </button>
                   <button
                     type="button"
                     onClick={() => stepCloze(1)}
-                    className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
+                    className="rounded-xl border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                   >
                     {t('practice.nextPassage')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                   </button>
@@ -1030,7 +1043,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       {/* DRILL 4: OFFLINE AUDIO DICTATION */}
       {drillType === 'dictation' &&
         (currentDict ? (
-          <div className="max-w-3xl mx-auto rounded-[24px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
+          <div className="max-w-3xl mx-auto rounded-2xl border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
                 <span className="font-mono">
@@ -1269,6 +1282,18 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
       {/* DRILL 7: REAL-LIFE DIALOGUE ROLEPLAY STUDIO */}
       {drillType === 'dialogue' && <DialogueLabPanel store={store} level={level} />}
+
+      {/* DRILL 8: TIMED MOCK EXAM SIMULATOR (IELTS / TOEFL / YDS) */}
+      {drillType === 'exam' && (
+        <ExamSimulatorPanel
+          store={store}
+          initialLevel={level}
+          onJumpToDrill={(mode, nextLevel) => {
+            setLevel(nextLevel);
+            setDrillType(mode);
+          }}
+        />
+      )}
       </motion.div>
     </div>
   );

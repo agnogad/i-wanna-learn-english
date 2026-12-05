@@ -847,7 +847,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                   <button
                     type="button"
                     onClick={handleTestActiveVoice}
-                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[36px] shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[36px] shrink-0"
                   >
                     {isTestingActive ? (
                       <>
@@ -869,7 +869,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                     type="button"
                     onClick={() => handleSwitchEngine('browser')}
                     aria-pressed={activeEngine === 'browser'}
-                    className={`flex flex-col items-center justify-center rounded-[9px] py-2 px-2 transition-colors min-h-[52px] ${
+                    className={`flex flex-col items-center justify-center rounded-lg py-2 px-2 transition-colors min-h-[52px] ${
                       activeEngine === 'browser'
                         ? 'bg-ink text-paper'
                         : 'text-muted hover:text-ink'
@@ -892,7 +892,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                     onClick={() => handleSwitchEngine('neural')}
                     aria-pressed={activeEngine === 'neural'}
                     disabled={!neuralSupported}
-                    className={`flex flex-col items-center justify-center rounded-[9px] py-2 px-2 transition-colors min-h-[52px] disabled:opacity-50 ${
+                    className={`flex flex-col items-center justify-center rounded-lg py-2 px-2 transition-colors min-h-[52px] disabled:opacity-50 ${
                       activeEngine === 'neural'
                         ? 'bg-ink text-paper'
                         : 'text-muted hover:text-ink'
@@ -932,7 +932,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                           key={tab.id}
                           type="button"
                           onClick={() => setNeuralAccentFilter(tab.id)}
-                          className={`rounded-[10px] border py-1.5 text-[11px] font-semibold transition-colors min-h-[36px] ${
+                          className={`rounded-xl border py-1.5 text-[11px] font-semibold transition-colors min-h-[36px] ${
                             neuralAccentFilter === tab.id
                               ? 'border-accent bg-accent-soft text-accent-soft-ink'
                               : 'border-rule bg-paper-2 text-muted hover:text-ink'
@@ -955,9 +955,9 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                         return (
                           <div
                             key={model.id}
-                            className={`rounded-2xl border p-3 transition-colors ${
+                            className={`rounded-2xl border p-3.5 transition-colors ${
                               isActive
-                                ? 'border-accent bg-accent-soft/65 ring-1 ring-accent'
+                                ? 'border-accent bg-accent-soft/55'
                                 : 'border-rule bg-paper-2'
                             }`}
                           >
@@ -966,13 +966,13 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className="text-sm font-bold text-ink">{model.name}</span>
                                   {model.recommended && !isActive && (
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
+                                    <span className="text-[11px] font-semibold text-accent">
                                       · {t('settings.recommended')}
                                     </span>
                                   )}
                                   {isActive && (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-accent">
-                                      <Check className="w-3 h-3 stroke-[2.8]" aria-hidden="true" />
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent">
+                                      <Check className="w-3 h-3 stroke-[2.6]" aria-hidden="true" />
                                       {t('settings.active')}
                                     </span>
                                   )}
@@ -1028,7 +1028,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                                     setTtsFeedback(null);
                                   }}
                                   disabled={isActive}
-                                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-semibold transition-colors min-h-[38px] ${
+                                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors min-h-[38px] ${
                                     isActive
                                       ? 'border-accent bg-accent text-accent-ink'
                                       : 'border-rule bg-paper text-ink hover:border-ink/40'
@@ -1047,7 +1047,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                                   type="button"
                                   onClick={() => handlePreviewNeuralModel(model.id)}
                                   aria-label={`${t('settings.preview')} ${model.name}`}
-                                  className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[38px]"
+                                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[38px]"
                                 >
                                   {isPreviewing ? (
                                     <>
@@ -1065,7 +1065,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                                   type="button"
                                   onClick={() => void handleRemoveModel(model.id)}
                                   aria-label={`Remove ${model.name}`}
-                                  className="inline-flex items-center justify-center rounded-[10px] border border-rule bg-paper px-2.5 py-1.5 text-muted hover:text-err hover:border-err/40 transition-colors min-h-[38px] min-w-[38px]"
+                                  className="inline-flex items-center justify-center rounded-xl border border-rule bg-paper px-2.5 py-1.5 text-muted hover:text-err hover:border-err/40 transition-colors min-h-[38px] min-w-[38px]"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
@@ -1076,7 +1076,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                                   type="button"
                                   onClick={() => void handleDownloadModel(model.id)}
                                   disabled={Boolean(downloadingId) || loadingStored}
-                                  className="w-full inline-flex items-center justify-center gap-2 rounded-[10px] border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent transition-colors min-h-[40px] disabled:opacity-50"
+                                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rule bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent transition-colors min-h-[40px] disabled:opacity-50"
                                 >
                                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                                   <span>{t('settings.downloadModel', { size: model.sizeLabel })}</span>
@@ -1135,7 +1135,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                             onClick={() =>
                               updateAudioPrefs({ accent: opt.id, browserVoiceName: '' })
                             }
-                            className={`rounded-[10px] border py-2 text-xs font-semibold transition-colors min-h-[40px] ${
+                            className={`rounded-xl border py-2 text-xs font-semibold transition-colors min-h-[40px] ${
                               data.audioPrefs.accent === opt.id
                                 ? 'bg-ink text-paper border-ink'
                                 : 'bg-paper-2 text-ink-2 border-rule hover:border-ink/40'
@@ -1170,7 +1170,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                             accent: inferredAccent,
                           });
                         }}
-                        className="w-full rounded-[10px] border border-rule bg-paper-2 px-3 py-2.5 text-xs text-ink min-h-[42px]"
+                        className="w-full rounded-xl border border-rule bg-paper-2 px-3 py-2.5 text-xs text-ink min-h-[42px]"
                       >
                         <option value="">
                           {t('settings.autoNaturalVoice')}
@@ -1200,7 +1200,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
 
                 {ttsFeedback && (
                   <p
-                    className={`text-xs rounded-[10px] px-3 py-2 leading-relaxed ${
+                    className={`text-xs rounded-xl px-3 py-2 leading-relaxed ${
                       ttsFeedback.type === 'ok'
                         ? 'bg-accent-soft text-accent-soft-ink'
                         : 'bg-err-soft text-err-ink'
@@ -1221,7 +1221,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                         key={spd}
                         type="button"
                         onClick={() => updateAudioPrefs({ rate: spd })}
-                        className={`rounded-[10px] border py-2 text-xs font-semibold font-mono tabular-nums transition-colors min-h-[40px] ${
+                        className={`rounded-xl border py-2 text-xs font-semibold font-mono tabular-nums transition-colors min-h-[40px] ${
                           data.audioPrefs.rate === spd
                             ? 'border-accent bg-accent-soft text-accent-soft-ink'
                             : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -1279,7 +1279,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                   type="time"
                   value={data.reminder.time}
                   onChange={(e) => updateReminder({ time: e.target.value, lastNotifiedDate: undefined })}
-                  className="w-full rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2.5 text-sm text-ink font-mono tabular-nums min-h-[44px]"
+                  className="w-full rounded-xl border border-rule bg-paper-2 px-3.5 py-2.5 text-sm text-ink font-mono tabular-nums min-h-[44px]"
                 />
               </div>
 
@@ -1295,7 +1295,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                         key={dayId}
                         type="button"
                         onClick={() => handleToggleDay(dayId)}
-                        className={`min-w-0 rounded-[10px] py-2 px-0.5 text-[11px] sm:text-xs font-semibold border transition-colors min-h-[40px] truncate ${
+                        className={`min-w-0 rounded-xl py-2 px-0.5 text-[11px] sm:text-xs font-semibold border transition-colors min-h-[40px] truncate ${
                           active
                             ? 'bg-ink text-paper border-ink'
                             : 'bg-paper-2 text-muted border-rule hover:text-ink'
@@ -1320,7 +1320,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                         key={xp}
                         type="button"
                         onClick={() => updateReminder({ dailyGoalXp: xp })}
-                        className={`min-w-0 rounded-[10px] border py-2 px-1 text-[11px] sm:text-xs font-semibold font-mono tabular-nums transition-colors min-h-[40px] ${
+                        className={`min-w-0 rounded-xl border py-2 px-1 text-[11px] sm:text-xs font-semibold font-mono tabular-nums transition-colors min-h-[40px] ${
                           active
                             ? 'border-accent bg-accent-soft text-accent-soft-ink'
                             : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -1340,7 +1340,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                 <button
                   type="button"
                   onClick={() => void handleSendTestNotification()}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[40px]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-3 py-2 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[40px]"
                 >
                   <Bell className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                   <span>{t('settings.sendTestNotif')}</span>
@@ -1348,7 +1348,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
               </div>
 
               {notifFeedback && (
-                <p className="text-xs text-accent-soft-ink bg-accent-soft rounded-[10px] px-3 py-2 leading-relaxed">
+                <p className="text-xs text-accent-soft-ink bg-accent-soft rounded-xl px-3 py-2 leading-relaxed">
                   {notifFeedback}
                 </p>
               )}
@@ -1380,7 +1380,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
               <button
                 type="button"
                 onClick={handleDownloadBackup}
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
               >
                 <Download className="w-4 h-4 text-muted" aria-hidden="true" />
                 <span>{t('settings.exportJson')}</span>
@@ -1388,7 +1388,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
               >
                 <Upload className="w-4 h-4 text-muted" aria-hidden="true" />
                 <span>{t('settings.importJson')}</span>
@@ -1405,7 +1405,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
             <button
               type="button"
               onClick={handleDownloadVocabCsv}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
             >
               <FileSpreadsheet className="w-4 h-4 text-accent" aria-hidden="true" />
               <span>{t('settings.exportCsv')}</span>
@@ -1414,7 +1414,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
             <button
               type="button"
               onClick={handleDownloadStudyNotebook}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-[10px] border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rule bg-paper-2 px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 transition-colors min-h-[44px]"
             >
               <BookText className="w-4 h-4 text-accent" aria-hidden="true" />
               <span>{t('settings.exportNotebook')}</span>
@@ -1454,14 +1454,14 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                         setConfirmReset(false);
                         setBackupFeedback({ type: 'ok', text: t('settings.backupCleared') });
                       }}
-                      className="rounded-[10px] border border-err bg-err px-3 py-1.5 text-xs font-semibold text-accent-ink hover:opacity-90 min-h-[36px]"
+                      className="rounded-xl border border-err bg-paper px-3 py-1.5 text-xs font-bold text-err-ink hover:bg-err-soft min-h-[36px]"
                     >
                       {t('settings.resetConfirmBtn')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
-                      className="rounded-[10px] border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink min-h-[36px]"
+                      className="rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink min-h-[36px]"
                     >
                       {t('common.cancel')}
                     </button>

@@ -273,7 +273,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
           <button
             type="button"
             onClick={handleToggleSummaryAudio}
-            className="inline-flex items-center gap-2 rounded-full bg-accent text-accent-ink px-4 py-2 text-xs font-bold min-h-[40px]"
+            className="inline-flex items-center gap-2 rounded-xl bg-accent text-accent-ink px-4 py-2 text-xs font-bold min-h-[40px]"
           >
             {isSpeakingSummary ? (
               <>
@@ -300,7 +300,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
               setAutoplay(false);
             }}
             aria-pressed={captionsOn}
-            className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 font-semibold transition-colors min-h-[36px] ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-semibold transition-colors min-h-[36px] ${
               captionsOn
                 ? 'border-accent bg-accent-soft text-accent-soft-ink'
                 : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
@@ -313,7 +313,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
           <button
             type="button"
             onClick={handleToggleSummaryAudio}
-            className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 font-semibold transition-colors min-h-[36px] ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-semibold transition-colors min-h-[36px] ${
               isSpeakingSummary
                 ? 'border-accent bg-accent-soft text-accent-soft-ink'
                 : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
@@ -349,7 +349,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
       {/* Left Column: Curated Video Playlist (10 per level, 30 total) */}
-      <aside className="lg:col-span-4 space-y-3">
+      <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-3">
         <div className="space-y-2 px-0.5">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -421,7 +421,11 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                   }`}
                 >
                   {/* Thumbnail with resilient offline fallback */}
-                  <div className="relative w-24 h-16 rounded-xl overflow-hidden shrink-0 bg-paper-3 border border-rule/60 flex items-center justify-center">
+                  <div
+                    className={`relative w-24 h-16 rounded-xl overflow-hidden shrink-0 bg-paper-3 border flex items-center justify-center ${
+                      isSelected ? 'border-accent/60' : 'border-rule/60'
+                    }`}
+                  >
                     {!thumbFailed && isOnline ? (
                       <img
                         src={`https://i.ytimg.com/vi/${video.youtubeId}/mqdefault.jpg`}
@@ -438,6 +442,14 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                         <Play className="w-4 h-4 text-accent" aria-hidden="true" />
                         <span className="font-mono text-[10px] mt-0.5">{video.cefr}</span>
                       </div>
+                    )}
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1 left-1 w-5 h-5 rounded-md bg-accent text-accent-ink flex items-center justify-center shadow-xs"
+                      >
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                      </span>
                     )}
                     <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white tabular-nums leading-none">
                       {video.durationLabel}
@@ -562,7 +574,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <div className="rounded-2xl border border-rule bg-paper p-4 space-y-1.5">
+                <div className="rounded-xl border border-rule/80 bg-paper/80 p-4 space-y-1.5">
                   <h3 className="text-xs font-bold text-ink">{t('listen.whatCovers')}</h3>
                   <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                     <InteractiveText
@@ -579,7 +591,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                     />
                   </p>
                 </div>
-                <div className="rounded-2xl border border-rule bg-paper p-4 space-y-1.5">
+                <div className="rounded-xl border border-rule/80 bg-paper/80 p-4 space-y-1.5">
                   <h3 className="text-xs font-bold text-accent">{t('listen.focusTip')}</h3>
                   <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                     <InteractiveText
@@ -612,7 +624,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                   return (
                     <div
                       key={item.term}
-                      className="rounded-2xl border border-rule bg-paper p-3.5 flex flex-col justify-between gap-2.5"
+                      className="rounded-xl border border-rule/80 bg-paper/80 p-3.5 flex flex-col justify-between gap-2.5"
                     >
                       <div className="space-y-1">
                         <p className="text-sm font-bold text-ink">
@@ -696,7 +708,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
               <button
                 type="button"
                 onClick={handleStartQuiz}
-                className="btn-meadow inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold min-h-[46px] shrink-0"
+                className="btn-meadow inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold min-h-[46px] shrink-0"
               >
                 <span>{t('listen.startQuiz')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -741,7 +753,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 return (
                   <div
                     key={q.id}
-                    className="rounded-2xl border border-rule bg-paper p-4 sm:p-5 space-y-3.5"
+                    className="rounded-xl border border-rule/80 bg-paper/80 p-4 sm:p-5 space-y-3.5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm sm:text-base font-bold text-ink leading-snug">
@@ -793,11 +805,17 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                             }
                             className={`w-full rounded-xl border px-3.5 py-3 text-left text-xs sm:text-sm transition-colors min-h-[46px] flex items-center justify-between gap-3 ${style}`}
                           >
-                            <span className="leading-snug">
-                              <span className="font-mono text-xs opacity-70 mr-2">
-                                {String.fromCharCode(65 + optIdx)}.
+                            <span className="flex items-center gap-2.5 leading-snug">
+                              <span
+                                className={`inline-flex items-center justify-center w-6 h-6 rounded-md font-mono text-[11px] font-bold shrink-0 ${
+                                  !submitted && isSelected
+                                    ? 'bg-accent text-accent-ink'
+                                    : 'bg-paper border border-rule text-muted'
+                                }`}
+                              >
+                                {String.fromCharCode(65 + optIdx)}
                               </span>
-                              {opt}
+                              <span>{opt}</span>
                             </span>
                             {submitted && optIdx === q.answerIndex && (
                               <CheckCircle2
@@ -854,7 +872,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                   type="button"
                   disabled={!allAnswered}
                   onClick={handleSubmitQuiz}
-                  className="btn-meadow inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold min-h-[46px] disabled:opacity-45"
+                  className="btn-meadow inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold min-h-[46px] disabled:opacity-45"
                 >
                   <span>{t('listen.checkAnswers')}</span>
                 </button>
@@ -864,7 +882,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                 initial={{ opacity: 0, scale: 0.97, y: 8 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-                className="relative overflow-hidden rounded-2xl border border-rule bg-paper p-5 space-y-4"
+                className="relative overflow-hidden rounded-xl border border-rule bg-paper p-5 space-y-4"
               >
                 <CelebrationBurst active={scorePct >= 75} />
                 <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
@@ -890,7 +908,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                   <button
                     type="button"
                     onClick={handleRetryQuiz}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-bold text-ink hover:border-ink/40 min-h-[42px]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-4 py-2 text-xs font-bold text-ink hover:border-ink/40 min-h-[42px]"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t('listen.retryQuiz')}</span>
@@ -898,7 +916,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setStage('watch')}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper-2 px-4 py-2 text-xs font-bold text-ink hover:border-ink/40 min-h-[42px]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper-2 px-4 py-2 text-xs font-bold text-ink hover:border-ink/40 min-h-[42px]"
                   >
                     <span>{t('listen.backToVideo')}</span>
                   </button>
@@ -906,7 +924,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSelectVideo(nextVideo.id)}
-                      className="btn-meadow ml-auto inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-bold min-h-[42px]"
+                      className="btn-meadow ml-auto inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs sm:text-sm font-bold min-h-[42px]"
                     >
                       <span>{t('listen.nextVideo')}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

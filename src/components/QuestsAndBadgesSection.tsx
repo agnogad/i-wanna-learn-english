@@ -87,7 +87,7 @@ export const QuestsAndBadgesSection: React.FC<QuestsAndBadgesSectionProps> = ({ 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
       {/* Weekly Quests & Streak Freeze Card */}
-      <div className="lg:col-span-7 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+      <div className="lg:col-span-7 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-5">
         <div className="space-y-4">
           <div className="flex items-baseline justify-between gap-3">
             <div>
@@ -187,7 +187,7 @@ export const QuestsAndBadgesSection: React.FC<QuestsAndBadgesSectionProps> = ({ 
       </div>
 
       {/* Achievements / Badges Grid */}
-      <div className="lg:col-span-5 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
+      <div className="lg:col-span-5 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Award className="w-4 h-4 text-accent" aria-hidden="true" />
