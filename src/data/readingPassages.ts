@@ -3,6 +3,8 @@ import { EXTRA_READING_PASSAGES } from './readingPassagesExtra';
 import { MASTER_READING_PASSAGES } from './readingPassagesMaster';
 import { SUPREME_READING_PASSAGES } from './readingPassagesSupreme';
 import { PLUS_READING_PASSAGES } from './readingPassagesPlus';
+import { ULTRA_READING_PASSAGES } from './readingPassagesUltra';
+import { APEX_READING_PASSAGES } from './readingPassagesApex';
 
 export const READING_PASSAGES: ReadingPassage[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -1204,4 +1206,6 @@ export const READING_PASSAGES: ReadingPassage[] = [
   ...MASTER_READING_PASSAGES,
   ...SUPREME_READING_PASSAGES,
   ...PLUS_READING_PASSAGES,
+  ...ULTRA_READING_PASSAGES,
+  ...APEX_READING_PASSAGES,
 ];

@@ -442,7 +442,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
               dialogues: DIALOGUE_SCENARIOS.length,
             })}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
             {t('practice.title')}
           </h1>
         </div>
@@ -453,7 +453,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
             type="button"
             onClick={handleToggleHideCompleted}
             aria-pressed={hideCompleted}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap min-h-[40px] ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap min-h-[38px] ${
               hideCompleted
                 ? 'border-accent bg-accent-soft text-accent-soft-ink'
                 : 'border-rule bg-paper-2 text-ink-2 hover:border-accent/50'
@@ -463,7 +463,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
           </button>
 
           {/* Level Segmented Tabs */}
-          <div className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 overflow-x-auto no-scrollbar max-w-full surface-card">
+          <div className="inline-flex items-center p-1 rounded-xl border border-rule/75 bg-paper-3/65 overflow-x-auto no-scrollbar max-w-full">
             {(
               [
                 { id: 'beginner', label: 'A1–A2' },
@@ -475,15 +475,15 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 key={lvl.id}
                 type="button"
                 onClick={() => handleChangeLevel(lvl.id)}
-                className={`no-press relative px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[36px] ${
-                  level === lvl.id ? 'text-accent-ink font-bold' : 'text-muted hover:text-ink'
+                className={`no-press relative px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[32px] ${
+                  level === lvl.id ? 'text-accent-ink font-semibold' : 'text-muted hover:text-ink'
                 }`}
               >
                 {level === lvl.id && (
                   <motion.span
                     layoutId="practice-level-pill"
                     transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-xl bg-accent shadow-xs"
+                    className="absolute inset-0 rounded-lg bg-accent shadow-xs"
                   />
                 )}
                 <span className="relative z-10">{lvl.label}</span>
@@ -493,8 +493,8 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
         </div>
       </div>
 
-      {/* Exercise Mode Selector: horizontal snap strip on mobile, responsive grid on tablet/desktop */}
-      <div className="flex sm:grid sm:grid-cols-4 lg:grid-cols-8 gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-3.5 px-3.5 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+      {/* Exercise Mode Selector: horizontal snap strip on mobile, balanced 4×2 studio grid on desktop */}
+      <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
         {(
           [
             { id: 'listening', title: t('practice.modeListening'), desc: t('practice.modeListeningDesc') },
@@ -511,16 +511,13 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
           const stat = drillStats[tab.id];
           const pct = stat.total > 0 ? Math.min(100, Math.round((stat.done / stat.total) * 100)) : 0;
           return (
-            <motion.button
+            <button
               key={tab.id}
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              transition={SNAPPY_SPRING}
               onClick={() => setDrillType(tab.id)}
-              className={`no-press relative shrink-0 w-[164px] sm:w-auto snap-start rounded-[20px] border p-3.5 pb-4 text-left transition-colors min-h-[84px] surface-card overflow-hidden flex flex-col justify-between ${
+              className={`no-press relative shrink-0 w-[196px] sm:w-auto snap-start rounded-[20px] border px-4 py-3.5 text-left transition-colors min-h-[82px] surface-interactive overflow-hidden flex flex-col justify-between ${
                 active
-                  ? 'border-accent bg-accent-soft/80 ring-1 ring-accent/30'
+                  ? 'border-accent/70 bg-accent-soft/70 ring-1 ring-accent/25'
                   : 'border-rule bg-paper-2 hover:border-accent/45'
               }`}
             >
@@ -528,21 +525,21 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <motion.span
                   layoutId="practice-mode-bar"
                   transition={TAB_SPRING}
-                  className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-accent"
+                  className="absolute inset-x-4 top-0 h-[2.5px] rounded-b-full bg-accent"
                 />
               )}
-              <div>
+              <div className="space-y-0.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className={`text-xs sm:text-sm font-bold leading-snug ${active ? 'text-accent-soft-ink' : 'text-ink'}`}>
+                  <p className={`text-sm font-semibold leading-snug truncate ${active ? 'text-accent-soft-ink' : 'text-ink'}`}>
                     {tab.title}
                   </p>
-                  <span className="font-mono text-[11px] text-muted tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] font-medium text-muted tabular-nums shrink-0">
                     {stat.done}/{stat.total}
                   </span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-muted mt-1">{tab.desc}</p>
+                <p className="text-xs text-muted line-clamp-1">{tab.desc}</p>
               </div>
-              <div className="mt-2.5 h-1 w-full rounded-full bg-paper-3 overflow-hidden">
+              <div className="mt-3 h-1 w-full rounded-full bg-paper-3 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-[width] duration-200 ease-out ${
                     pct >= 100 ? 'bg-ok' : 'bg-accent'
@@ -550,7 +547,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   style={{ width: `${pct}%` }}
                 />
               </div>
-            </motion.button>
+            </button>
           );
         })}
       </div>
@@ -564,7 +561,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
       {/* DRILL 1: SENTENCE BUILDER */}
       {drillType === 'builder' &&
         (currentBuilder ? (
-          <div className="max-w-3xl mx-auto rounded-[24px] border border-rule border-t-2 border-t-accent bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
+          <div className="max-w-3xl mx-auto rounded-[24px] border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted tabular-nums">
               <div className="flex items-center gap-2">
                 <span className="font-mono">
@@ -1126,13 +1123,13 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
               <div className="flex items-center gap-2">
                 {/* US/UK Voice Toggle */}
-                <div className="inline-flex items-center p-0.5 rounded-[8px] border border-rule bg-paper">
+                <div className="inline-flex items-center p-0.5 rounded-xl border border-rule bg-paper">
                   {(['en-US', 'en-GB'] as const).map((a) => (
                     <button
                       key={a}
                       type="button"
                       onClick={() => setDictAccent(a)}
-                      className={`px-2.5 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
+                      className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                         dictAccent === a ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
                       }`}
                     >
@@ -1145,7 +1142,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowDictHint((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-2 text-xs font-semibold transition-colors min-h-[38px] ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors min-h-[38px] ${
                     showDictHint
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
                       : 'border-rule bg-paper text-ink-2 hover:border-ink/40'
@@ -1180,7 +1177,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                   }
                 }}
                 placeholder={t('practice.dictationPlaceholder')}
-                className="w-full rounded-[10px] border border-rule bg-paper p-4 text-base text-ink placeholder:text-muted"
+                className="w-full rounded-xl border border-rule bg-paper p-4 text-base text-ink placeholder:text-muted"
               />
             </div>
 
@@ -1197,7 +1194,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
               </div>
             ) : (
               dictationDiff && (
-                <div className="rounded-[10px] border border-rule bg-paper p-4 space-y-3">
+                <div className="rounded-xl border border-rule bg-paper p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-xs font-semibold tabular-nums ${
@@ -1234,14 +1231,14 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
                         setDictInput('');
                         setDictChecked(false);
                       }}
-                      className="rounded-[10px] border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink min-h-[42px]"
+                      className="rounded-xl border border-rule bg-paper-2 px-4 py-2 text-xs font-semibold text-ink min-h-[42px]"
                     >
                       {t('common.retry')}
                     </button>
                     <button
                       type="button"
                       onClick={() => stepDict(1)}
-                      className="rounded-[10px] border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
+                      className="rounded-xl border border-ink bg-ink px-5 py-2 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                     >
                       {t('practice.nextDictation')} <span className="font-mono text-[11px] opacity-75 ml-1">↵</span>
                     </button>

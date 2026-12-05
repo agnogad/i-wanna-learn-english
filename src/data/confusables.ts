@@ -1,4 +1,6 @@
 import type { ConfusablePairEntry } from '../types';
+import { ULTRA_CONFUSABLE_PAIRS } from './referenceUltra';
+import { APEX_CONFUSABLE_PAIRS } from './referenceApex';
 
 export const CONFUSABLE_PAIRS: ConfusablePairEntry[] = [
   // ===================== BEGINNER (A1–A2) =====================
@@ -474,4 +476,6 @@ export const CONFUSABLE_PAIRS: ConfusablePairEntry[] = [
     answer: 'A',
     explanation: 'Both British and American English spell the noun with a "c": "practice" (like "advice").',
   },
+  ...ULTRA_CONFUSABLE_PAIRS,
+  ...APEX_CONFUSABLE_PAIRS,
 ];

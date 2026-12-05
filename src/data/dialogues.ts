@@ -3,6 +3,8 @@ import { EXTRA_DIALOGUE_SCENARIOS } from './dialoguesExtra';
 import { MASTER_DIALOGUE_SCENARIOS } from './dialoguesMaster';
 import { SUPREME_DIALOGUE_SCENARIOS } from './dialoguesSupreme';
 import { PLUS_DIALOGUE_SCENARIOS } from './dialoguesPlus';
+import { ULTRA_DIALOGUE_SCENARIOS } from './dialoguesUltra';
+import { APEX_DIALOGUE_SCENARIOS } from './dialoguesApex';
 
 export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   // ================= BEGINNER (A1–A2) =================
@@ -1406,4 +1408,6 @@ export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   ...MASTER_DIALOGUE_SCENARIOS,
   ...SUPREME_DIALOGUE_SCENARIOS,
   ...PLUS_DIALOGUE_SCENARIOS,
+  ...ULTRA_DIALOGUE_SCENARIOS,
+  ...APEX_DIALOGUE_SCENARIOS,
 ];

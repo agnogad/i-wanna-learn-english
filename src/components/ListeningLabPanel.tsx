@@ -30,7 +30,6 @@ import {
   CollapsePanel,
   EASE_OUT_EXPO,
   NATIVE_SHEET_EASE,
-  SNAPPY_SPRING,
   TAB_SPRING,
 } from './MotionPrimitives';
 import { InteractiveText } from './InteractiveText';
@@ -351,18 +350,26 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
       {/* Left Column: Curated Video Playlist (10 per level, 30 total) */}
       <aside className="lg:col-span-4 space-y-3">
-        <div className="flex items-center justify-between gap-2 px-0.5">
-          <div>
-            <h2 className="font-display text-base font-bold text-ink">
-              {t('listen.library', { count: levelVideos.length })}
-            </h2>
-            <p className="text-xs text-muted tabular-nums">
-              {t('listen.completedInTier', { done: levelCompletedCount, total: levelVideos.length })}
-            </p>
+        <div className="space-y-2 px-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-bold text-ink">
+                {t('listen.library', { count: levelVideos.length })}
+              </h2>
+              <p className="text-xs text-muted tabular-nums">
+                {t('listen.completedInTier', { done: levelCompletedCount, total: levelVideos.length })}
+              </p>
+            </div>
+            <span className="font-mono text-[11px] text-muted tabular-nums">
+              {t('listen.totalCount', { count: LISTENING_VIDEOS.length })}
+            </span>
           </div>
-          <span className="font-mono text-[11px] text-muted tabular-nums">
-            {t('listen.totalCount', { count: LISTENING_VIDEOS.length })}
-          </span>
+          <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-accent transition-[width] duration-300"
+              style={{ width: `${Math.round((levelCompletedCount / Math.max(1, levelVideos.length)) * 100)}%` }}
+            />
+          </div>
         </div>
 
         <div className="relative">
@@ -403,16 +410,13 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
               const thumbFailed = Boolean(failedThumbs[video.id]);
 
               return (
-                <motion.button
+                <button
                   key={video.id}
                   type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={SNAPPY_SPRING}
                   onClick={() => handleSelectVideo(video.id)}
-                  className={`no-press group shrink-0 w-[256px] lg:w-full snap-start rounded-2xl border p-2.5 text-left transition-colors flex gap-3 items-start ${
+                  className={`group shrink-0 w-[256px] lg:w-full snap-start rounded-2xl border p-2.5 text-left transition-[border-color,background-color,transform] duration-150 surface-interactive flex gap-3 items-start ${
                     isSelected
-                      ? 'border-accent bg-accent-soft/75 ring-1 ring-accent/40 shadow-xs'
+                      ? 'border-accent bg-accent-soft/45'
                       : 'border-rule bg-paper-2 hover:border-accent/50'
                   }`}
                 >
@@ -462,7 +466,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
                       {prog ? ` · ${t('common.best')} ${prog.bestScore}%` : ''}
                     </p>
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </div>
@@ -472,7 +476,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
       {/* Right Column: Interactive Video Player & Comprehension Quiz Stage */}
       <div
         ref={stageTopRef}
-        className="lg:col-span-8 rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 md:p-7 space-y-6"
+        className="lg:col-span-8 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 md:p-7 space-y-6"
       >
         {/* Video Title & Two-Step Switcher */}
         <div className="space-y-4">
@@ -768,7 +772,7 @@ export const ListeningLabPanel: React.FC<ListeningLabPanelProps> = ({
 
                         if (!submitted && isSelected) {
                           style =
-                            'border-accent bg-accent-soft text-accent-soft-ink font-semibold ring-1 ring-accent/35';
+                            'border-accent bg-accent-soft text-accent-soft-ink font-semibold';
                         } else if (submitted) {
                           if (optIdx === q.answerIndex) {
                             style = 'border-ok bg-ok-soft text-ok-ink font-semibold animate-pop-success';

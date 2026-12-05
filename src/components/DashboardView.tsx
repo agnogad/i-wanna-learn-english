@@ -52,7 +52,6 @@ import {
   CelebrationBurst,
   CollapsePanel,
   EASE_OUT_EXPO,
-  SNAPPY_SPRING,
   StaggerItem,
   StaggerList,
 } from './MotionPrimitives';
@@ -532,16 +531,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               const active = data.palette === pal.id;
               return (
                 <StaggerItem key={pal.id}>
-                  <motion.button
+                  <button
                     type="button"
-                    whileHover={{ y: -3 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={SNAPPY_SPRING}
                     onClick={() => setPalette(pal.id)}
                     aria-pressed={active}
-                    className={`w-full rounded-2xl border p-3 flex flex-col items-center text-center gap-1.5 transition-colors min-h-[112px] ${
+                    className={`w-full rounded-2xl border p-3 flex flex-col items-center text-center gap-1.5 transition-[border-color,background-color,transform] duration-150 surface-interactive min-h-[112px] ${
                       active
-                        ? 'border-accent bg-accent-soft/80 ring-2 ring-accent/35 shadow-sm'
+                        ? 'border-accent bg-accent-soft/55'
                         : 'border-rule bg-paper hover:border-accent/60'
                     }`}
                   >
@@ -561,7 +557,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <span className="text-[11px] text-muted leading-tight">
                       {pal.companion} · {pal.species}
                     </span>
-                  </motion.button>
+                  </button>
                 </StaggerItem>
               );
             })}
@@ -581,17 +577,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {UI_STYLES.map((st) => {
                 const active = (data.uiStyle ?? 'default') === st.id;
                 return (
-                  <motion.button
+                  <button
                     key={st.id}
                     type="button"
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={SNAPPY_SPRING}
                     onClick={() => setUiStyle(st.id)}
                     aria-pressed={active}
-                    className={`w-full rounded-2xl border p-2.5 flex flex-col items-start text-left gap-1.5 transition-colors min-h-[104px] ${
+                    className={`w-full rounded-2xl border p-2.5 flex flex-col items-start text-left gap-1.5 transition-[border-color,background-color,transform] duration-150 surface-interactive min-h-[104px] ${
                       active
-                        ? 'border-accent bg-accent-soft/80 ring-2 ring-accent/35 shadow-sm'
+                        ? 'border-accent bg-accent-soft/55'
                         : 'border-rule bg-paper hover:border-accent/60'
                     }`}
                   >
@@ -600,7 +593,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <span className="text-xs font-bold text-ink truncate">{st.name}</span>
                       <span className="text-[10px] font-mono text-muted shrink-0">{st.tagline}</span>
                     </div>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -690,7 +683,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="relative z-10 flex items-end justify-between gap-3">
               <div className="space-y-4 flex-1 min-w-0 max-w-md">
                 <div>
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--hero-kicker)]">
+                  <p className="text-xs font-semibold text-[var(--hero-kicker)]">
                     {t('dash.continueLearning')}
                   </p>
                   <h2 className="font-display text-xl sm:text-2xl font-bold text-white leading-snug mt-1.5">
@@ -936,7 +929,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <Zap className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 space-y-0.5">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent tabular-nums">
+                    <p className="font-mono text-[11px] font-semibold text-accent tabular-nums">
                       {t('mix.badge')} · ~5 {t('common.min')}
                     </p>
                     <p className="font-display text-base font-extrabold text-ink leading-snug group-hover:text-accent transition-colors">
@@ -1075,7 +1068,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-6 relative overflow-hidden rounded-[24px] border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-rule-2">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-accent">
+              <span className="text-xs font-semibold text-accent">
                 {t('dash.wordOfDay')}
               </span>
               <span className="font-mono text-[11px] text-muted">

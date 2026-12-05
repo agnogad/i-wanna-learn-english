@@ -270,10 +270,10 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
             exit={{ opacity: 0, y: -8, scale: 0.985 }}
             transition={SNAPPY_SPRING}
             style={{ willChange: 'transform, opacity' }}
-            className="relative z-10 w-full max-w-2xl rounded-[24px] border border-rule bg-paper surface-float overflow-hidden flex flex-col max-h-[82vh] sm:max-h-[78vh]"
+            className="relative z-10 w-full max-w-2xl rounded-[22px] border border-rule bg-paper-2 surface-float overflow-hidden flex flex-col max-h-[82vh] sm:max-h-[78vh]"
           >
         {/* Search Bar */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-rule bg-paper">
+        <div className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-rule/80 bg-paper-2">
           <Search className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -283,20 +283,21 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
             placeholder={t('search.placeholder')}
             className="flex-1 bg-transparent text-base sm:text-sm text-ink placeholder:text-muted outline-none"
           />
+          <kbd className="kbd-cap hidden sm:inline-flex">ESC</kbd>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-paper-3/70 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Results */}
-        <div className="overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-6">
+        <div className="overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-6 bg-paper">
           {!hasAny ? (
-            <p className="text-sm text-muted text-center py-8">
+            <p className="text-sm text-muted text-center py-10">
               {t('search.noMatch', { query })}
             </p>
           ) : (
@@ -304,10 +305,10 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {/* Grammar Units */}
               {results.grammar.length > 0 && (
                 <section className="space-y-2">
-                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                  <h3 className="text-xs font-semibold text-muted px-1">
                     {t('search.grammarUnits')}
                   </h3>
-                  <div className="divide-y divide-rule border-t border-rule">
+                  <div className="rounded-2xl border border-rule/80 bg-paper-2 divide-y divide-rule/70 overflow-hidden">
                     {results.grammar.map((g) => (
                       <button
                         key={g.id}
@@ -316,7 +317,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           onJumpToGrammar(g.id);
                           onClose();
                         }}
-                        className="w-full py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 text-left hover:bg-paper-2 transition-colors"
+                        className="group w-full py-2.5 px-3.5 flex items-center justify-between gap-3 text-left hover:bg-paper/75 transition-colors"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">
@@ -329,7 +330,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                             {g.cefr} · {g.category} · {g.questions.length} Qs
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-muted shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-[color,transform] shrink-0" />
                       </button>
                     ))}
                   </div>
@@ -339,8 +340,8 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
               {/* Vocabulary Entries */}
               {results.vocab.length > 0 && (
                 <section className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                  <div className="flex items-center justify-between px-1">
+                    <h3 className="text-xs font-semibold text-muted">
                       {t('search.vocabBank')}
                     </h3>
                     <button
@@ -349,20 +350,20 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                         onNavigate('vocabulary');
                         onClose();
                       }}
-                      className="text-xs font-semibold text-ink underline decoration-rule hover:decoration-accent underline-offset-4"
+                      className="text-xs font-semibold text-accent hover:underline underline-offset-4"
                     >
                       {t('search.openVocab')}
                     </button>
                   </div>
-                  <div className="divide-y divide-rule border-t border-rule">
+                  <div className="rounded-2xl border border-rule/80 bg-paper-2 divide-y divide-rule/70 overflow-hidden">
                     {results.vocab.map((v) => (
                       <div
                         key={v.id}
-                        className="py-2.5 flex items-start justify-between gap-3"
+                        className="py-2.5 px-3.5 flex items-start justify-between gap-3 hover:bg-paper/65 transition-colors"
                       >
                         <div className="min-w-0">
                           <div className="flex items-baseline gap-2 flex-wrap">
-                            <span className="text-sm font-bold text-ink">{v.word}</span>
+                            <span className="text-sm font-semibold text-ink">{v.word}</span>
                             <span className="font-mono text-xs text-muted">{v.ipa}</span>
                             <span className="text-[11px] text-muted capitalize">
                               {v.pos} · {v.level}
@@ -376,7 +377,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                           type="button"
                           onClick={() => speakText(`${v.word}. ${v.example}`, { rate: 0.92 })}
                           aria-label={`Pronounce ${v.word}`}
-                          className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-rule bg-paper-2 text-muted hover:text-accent shrink-0"
+                          className="min-h-[34px] min-w-[34px] flex items-center justify-center rounded-xl border border-rule bg-paper text-muted hover:text-accent hover:border-accent/60 transition-colors shrink-0"
                         >
                           <Volume2 className="w-4 h-4" />
                         </button>

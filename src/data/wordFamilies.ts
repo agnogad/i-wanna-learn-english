@@ -1,4 +1,6 @@
 import type { WordFamilyEntry } from '../types';
+import { ULTRA_WORD_FAMILIES } from './referenceUltra';
+import { APEX_WORD_FAMILIES } from './referenceApex';
 
 export const WORD_FAMILIES: WordFamilyEntry[] = [
   // BEGINNER (A2) — 15 foundational high-frequency families
@@ -1143,4 +1145,6 @@ export const WORD_FAMILIES: WordFamilyEntry[] = [
     targetPos: 'Verb',
     explanation: 'After "helps learners", the bare infinitive verb "discern" (perceive clearly) fits.',
   },
+  ...ULTRA_WORD_FAMILIES,
+  ...APEX_WORD_FAMILIES,
 ];

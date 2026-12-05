@@ -7,6 +7,8 @@ import { VOCAB_EXPANSION } from './vocabExpansion';
 import { VOCAB_PLUS } from './vocabPlus';
 import { VOCAB_MASTER } from './vocabMaster';
 import { VOCAB_SUPREME } from './vocabSupreme';
+import { VOCAB_ULTRA } from './vocabUltra';
+import { VOCAB_APEX } from './vocabApex';
 
 // Combine and deduplicate by normalized word while preserving level ordering
 function buildUniqueVocab(): VocabItem[] {
@@ -20,6 +22,8 @@ function buildUniqueVocab(): VocabItem[] {
     ...VOCAB_PLUS,
     ...VOCAB_MASTER,
     ...VOCAB_SUPREME,
+    ...VOCAB_ULTRA,
+    ...VOCAB_APEX,
   ];
   const unique: VocabItem[] = [];
 

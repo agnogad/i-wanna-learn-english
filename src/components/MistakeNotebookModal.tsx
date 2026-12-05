@@ -337,7 +337,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
             {/* Header */}
             <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-rule flex items-start justify-between gap-3 shrink-0">
               <div className="space-y-1 min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-warn font-bold">
+                <div className="inline-flex items-center gap-1.5 text-xs text-warn font-semibold">
                   <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t('mistakes.badge')}</span>
                 </div>

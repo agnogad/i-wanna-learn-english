@@ -142,25 +142,27 @@ export const WordLookupModal: React.FC<WordLookupModalProps> = ({ active, onClos
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
-                    <BookOpen className="w-3 h-3" aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="inline-flex items-center gap-1 font-semibold text-accent">
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t('dict.title')}</span>
                   </span>
                   {result.found && (
-                    <span className="rounded-full bg-paper-2 border border-rule px-2 py-0.5 font-mono text-[10px] font-semibold text-muted">
-                      {levelLabel(result.level)} · {result.pos}
+                    <span className="font-mono text-[11px] text-muted">
+                      · {levelLabel(result.level)} · {result.pos}
                     </span>
                   )}
                 </div>
-                <h3 className="font-display text-2xl font-extrabold text-ink tracking-tight break-words">
-                  {result.word}
-                </h3>
-                {result.ipa && (
-                  <p className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-xs text-accent-soft-ink">
-                    {result.ipa}
-                  </p>
-                )}
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <h3 className="font-display text-2xl font-extrabold text-ink tracking-tight break-words">
+                    {result.word}
+                  </h3>
+                  {result.ipa && (
+                    <span className="font-mono text-xs text-muted">
+                      {result.ipa}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
@@ -203,7 +205,7 @@ export const WordLookupModal: React.FC<WordLookupModalProps> = ({ active, onClos
                   {t('dict.notInBank')}
                 </p>
                 {active.contextSentence && (
-                  <p className="text-xs text-ink-2 italic leading-relaxed border-l-2 border-accent pl-3">
+                  <p className="text-xs text-ink-2 italic leading-relaxed rounded-xl bg-paper px-3 py-2 border border-rule-2">
                     “{active.contextSentence}”
                   </p>
                 )}

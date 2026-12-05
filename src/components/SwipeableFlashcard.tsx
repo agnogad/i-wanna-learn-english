@@ -138,12 +138,12 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
             opacity: nextCardOpacity,
             transformOrigin: 'center bottom',
           }}
-          className="pointer-events-none absolute inset-x-3 top-3 bottom-0 rounded-[28px] border border-rule bg-paper-2/90 p-7 sm:p-11 flex flex-col justify-center items-center text-center"
+          className="pointer-events-none absolute inset-x-4 top-3.5 -bottom-1.5 rounded-[24px] border border-rule/80 bg-paper-3/65 p-7 sm:p-11 flex flex-col justify-center items-center text-center"
         >
-          <span className="font-mono text-[10px] uppercase tracking-wider text-muted mb-2">
+          <span className="font-mono text-[11px] text-muted mb-2">
             {t('vocab.nextUp')}
           </span>
-          <p className="font-display text-2xl sm:text-3xl font-bold text-ink/55">
+          <p className="font-display text-2xl sm:text-3xl font-bold text-ink/45">
             {nextCard.word}
           </p>
         </motion.div>
@@ -171,22 +171,22 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
           }}
           className="relative cursor-grab active:cursor-grabbing"
         >
-          {/* Live Swipe Stamp Overlays (Emerald Right = Mastered, Amber Left = Review Again) */}
+          {/* Live Swipe Stamp Overlays (Mastered / Review Again) */}
           <motion.div
             aria-hidden="true"
             style={{ opacity: rightStampOpacity }}
-            className="pointer-events-none absolute top-5 left-5 z-30 inline-flex items-center gap-1.5 rounded-full border-2 border-ok bg-ok-soft px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-ok-ink shadow-sm -rotate-6"
+            className="pointer-events-none absolute top-5 left-5 z-30 inline-flex items-center gap-1.5 rounded-xl border-2 border-ok bg-ok-soft px-3.5 py-1.5 text-xs font-bold text-ok-ink shadow-sm -rotate-6"
           >
-            <Check className="w-4 h-4 stroke-[3]" />
+            <Check className="w-4 h-4 stroke-[2.8]" />
             <span>{t('vocab.swipeMastered')}</span>
           </motion.div>
 
           <motion.div
             aria-hidden="true"
             style={{ opacity: leftStampOpacity }}
-            className="pointer-events-none absolute top-5 right-5 z-30 inline-flex items-center gap-1.5 rounded-full border-2 border-warn bg-warn-soft px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-warn-ink shadow-sm rotate-6"
+            className="pointer-events-none absolute top-5 right-5 z-30 inline-flex items-center gap-1.5 rounded-xl border-2 border-warn bg-warn-soft px-3.5 py-1.5 text-xs font-bold text-warn-ink shadow-sm rotate-6"
           >
-            <RotateCcw className="w-3.5 h-3.5 stroke-[2.6]" />
+            <RotateCcw className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>{t('vocab.swipeAgain')}</span>
           </motion.div>
 
@@ -205,16 +205,14 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
               }
             }}
             animate={{ rotateY: flipped ? 180 : 0 }}
-            transition={{ duration: 0.36, ease: NATIVE_SHEET_EASE }}
+            transition={{ duration: 0.28, ease: NATIVE_SHEET_EASE }}
             style={{ willChange: 'transform' }}
             className="no-press preserve-3d grid w-full cursor-pointer"
           >
             {/* FRONT FACE */}
-            <div className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-[28px] border border-rule bg-paper-2 p-6 sm:p-11 flex flex-col justify-between hover:border-accent/60 transition-colors">
-              <div aria-hidden="true" className="theme-ribbon absolute inset-x-0 top-0 h-1.5" />
-
+            <div className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-[24px] border border-rule bg-paper-2 p-6 sm:p-10 flex flex-col justify-between hover:border-accent/55 transition-colors">
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-rule-2">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted truncate">
+                <span className="font-mono text-xs text-muted truncate capitalize">
                   {levelLabel(card.level)} · {card.category} · {card.pos}
                 </span>
                 <button
@@ -231,10 +229,10 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
                     });
                   }}
                   aria-label="Pronounce flashcard"
-                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors min-h-[40px] ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors min-h-[38px] ${
                     isSpeaking
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                      : 'border-rule bg-paper text-ink hover:border-accent'
+                      : 'border-rule bg-paper text-ink hover:border-accent/60'
                   }`}
                 >
                   {isSpeaking ? <AudioWaveBars active className="text-accent" /> : <Volume2 className="w-3.5 h-3.5 text-accent" />}
@@ -243,14 +241,14 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
               </div>
 
               <div className="my-6 text-center space-y-2.5">
-                <h2 className="font-display text-4xl sm:text-5xl font-extrabold text-ink tracking-tight break-words">
+                <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink tracking-tight break-words">
                   {card.word}
                 </h2>
                 <p className="font-mono text-sm sm:text-base text-accent font-medium">
                   {card.ipa}
                 </p>
-                <div className="pt-4 space-y-2.5">
-                  <div className="w-10 h-0.5 rounded-full bg-rule mx-auto" aria-hidden="true" />
+                <div className="pt-4 space-y-2">
+                  <div className="w-8 h-px bg-rule mx-auto" aria-hidden="true" />
                   <p className="text-xs text-muted">{t('vocab.tapToFlip')}</p>
                 </div>
               </div>
@@ -263,12 +261,10 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
             {/* BACK FACE */}
             <div
               style={{ transform: 'rotateY(180deg)' }}
-              className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-[28px] border border-accent/40 bg-paper-2 p-6 sm:p-11 flex flex-col justify-between"
+              className="backface-hidden col-start-1 row-start-1 relative min-h-[360px] overflow-hidden surface-float rounded-[24px] border border-accent/45 bg-paper-2 p-6 sm:p-10 flex flex-col justify-between"
             >
-              <div aria-hidden="true" className="theme-ribbon absolute inset-x-0 top-0 h-1.5" />
-
               <div className="flex items-center justify-between gap-3 pb-4 border-b border-rule-2">
-                <span className="font-mono text-xs font-bold text-accent truncate">
+                <span className="font-mono text-xs font-semibold text-accent truncate">
                   {card.word} · {card.ipa}
                 </span>
                 <button
@@ -285,10 +281,10 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
                     });
                   }}
                   aria-label="Pronounce example"
-                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors min-h-[40px] ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors min-h-[38px] ${
                     isSpeaking
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                      : 'border-rule bg-paper text-ink hover:border-accent'
+                      : 'border-rule bg-paper text-ink hover:border-accent/60'
                   }`}
                 >
                   {isSpeaking ? <AudioWaveBars active className="text-accent" /> : <Volume2 className="w-3.5 h-3.5 text-accent" />}

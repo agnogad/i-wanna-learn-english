@@ -1,4 +1,12 @@
 import type { MinimalPairEntry, PronunciationTrapEntry } from '../types';
+import {
+  ULTRA_MINIMAL_PAIRS,
+  ULTRA_PRONUNCIATION_TRAPS,
+} from './referenceUltra';
+import {
+  APEX_MINIMAL_PAIRS,
+  APEX_PRONUNCIATION_TRAPS,
+} from './referenceApex';
 
 export const MINIMAL_PAIRS: MinimalPairEntry[] = [
   // VOWELS
@@ -540,6 +548,8 @@ export const MINIMAL_PAIRS: MinimalPairEntry[] = [
     tip: 'Goods shipped abroad are an "EXport"; the act of shipping them is to "exPORT".',
     sentence: 'Local roasters exPORT small-batch beans as a prized regional EXport.',
   },
+  ...ULTRA_MINIMAL_PAIRS,
+  ...APEX_MINIMAL_PAIRS,
 ];
 
 export const PRONUNCIATION_TRAPS: PronunciationTrapEntry[] = [
@@ -872,4 +882,6 @@ export const PRONUNCIATION_TRAPS: PronunciationTrapEntry[] = [
     tip: 'Two syllables with voiced /ð/: "RITH-um" (never hard /t/).',
     example: 'Matching stress and weak vowels unlocks natural English rhythm.',
   },
+  ...ULTRA_PRONUNCIATION_TRAPS,
+  ...APEX_PRONUNCIATION_TRAPS,
 ];

@@ -1,4 +1,14 @@
 import type { IdiomEntry, IrregularVerbEntry, PhrasalVerbEntry } from '../types';
+import {
+  ULTRA_IDIOMS,
+  ULTRA_IRREGULAR_VERBS,
+  ULTRA_PHRASAL_VERBS,
+} from './referenceUltra';
+import {
+  APEX_IDIOMS,
+  APEX_IRREGULAR_VERBS,
+  APEX_PHRASAL_VERBS,
+} from './referenceApex';
 
 export const IRREGULAR_VERBS: IrregularVerbEntry[] = [
   { base: 'arise', past: 'arose', participle: 'arisen', pattern: 'ABC', meaning: 'come into existence or occur', example: 'Several thoughtful questions have arisen during the review.' },
@@ -132,6 +142,8 @@ export const IRREGULAR_VERBS: IrregularVerbEntry[] = [
   { base: 'undergo', past: 'underwent', participle: 'undergone', pattern: 'ABC', meaning: 'experience a transformation, check, or renovation', example: 'The old ferry terminal has undergone a thoughtful restoration.' },
   { base: 'undertake', past: 'undertook', participle: 'undertaken', pattern: 'ABC', meaning: 'commit to and begin a demanding responsibility or study', example: 'The city undertook a three-year acoustic study of downtown plazas.' },
   { base: 'weave', past: 'wove', participle: 'woven', pattern: 'ABC', meaning: 'interlace threads or blend ideas smoothly together', example: 'She wove vivid everyday stories smoothly into her keynote speech.' },
+  ...ULTRA_IRREGULAR_VERBS,
+  ...APEX_IRREGULAR_VERBS,
 ];
 
 export const PHRASAL_VERBS: PhrasalVerbEntry[] = [
@@ -233,6 +245,8 @@ export const PHRASAL_VERBS: PhrasalVerbEntry[] = [
   { verb: 'pull off', level: 'advanced', separable: true, meaning: 'succeed in accomplishing something difficult or ambitious', example: 'With calm preparation, the small team pulled off a spotless live launch.' },
   { verb: 'step up', level: 'intermediate', separable: false, meaning: 'increase effort or take responsibility when a situation requires it', example: 'Local volunteers stepped up to keep the weekend repair café running.' },
   { verb: 'wear off', level: 'advanced', separable: false, meaning: 'gradually lose strength or effect over time', example: 'Initial novelty wears off quickly, which is why tiny habits matter most.' },
+  ...ULTRA_PHRASAL_VERBS,
+  ...APEX_PHRASAL_VERBS,
 ];
 
 export const IDIOMS_AND_COLLOCATIONS: IdiomEntry[] = [
@@ -324,4 +338,6 @@ export const IDIOMS_AND_COLLOCATIONS: IdiomEntry[] = [
   { expression: 'in no uncertain terms', level: 'advanced', register: 'Workplace', meaning: 'stated directly, unambiguously, and with complete clarity', example: 'The audit board stated in no uncertain terms that privacy safeguards come first.' },
   { expression: 'read between the lines', level: 'advanced', register: 'Everyday', meaning: 'perceive subtle implied meaning that is not stated explicitly', example: 'Diplomatic British speech often rewards listeners who read between the lines.' },
   { expression: 'tip of the iceberg', level: 'advanced', register: 'Academic', meaning: 'only a tiny visible surface of a much larger underlying reality', example: 'Silent letters are just the tip of the iceberg in English spelling history.' },
+  ...ULTRA_IDIOMS,
+  ...APEX_IDIOMS,
 ];

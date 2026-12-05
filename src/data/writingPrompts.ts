@@ -2,6 +2,8 @@ import type { WritingPrompt } from '../types';
 import { EXTRA_WRITING_PROMPTS } from './writingPromptsExtra';
 import { SUPREME_WRITING_PROMPTS } from './writingPromptsSupreme';
 import { PLUS_WRITING_PROMPTS } from './writingPromptsPlus';
+import { ULTRA_WRITING_PROMPTS } from './writingPromptsUltra';
+import { APEX_WRITING_PROMPTS } from './writingPromptsApex';
 
 export const WRITING_PROMPTS: WritingPrompt[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -492,4 +494,6 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
   ...EXTRA_WRITING_PROMPTS,
   ...SUPREME_WRITING_PROMPTS,
   ...PLUS_WRITING_PROMPTS,
+  ...ULTRA_WRITING_PROMPTS,
+  ...APEX_WRITING_PROMPTS,
 ];

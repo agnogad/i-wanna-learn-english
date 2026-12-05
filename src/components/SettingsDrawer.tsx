@@ -425,10 +425,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
           onPointerDown={(e) => {
             if (isMobile) dragControls.start(e);
           }}
-          className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-rule bg-paper touch-none sm:touch-auto"
+          className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-rule/80 bg-paper/92 backdrop-blur-md touch-none sm:touch-auto"
         >
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-bold text-ink truncate">{t('settings.title')}</h2>
+            <h2 className="font-display text-lg sm:text-xl font-bold text-ink truncate">{t('settings.title')}</h2>
             <p className="text-xs text-muted mt-0.5 truncate">
               {t('settings.subtitle')}
             </p>
@@ -438,7 +438,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
             onPointerDown={(e) => e.stopPropagation()}
             onClick={onClose}
             aria-label={t('settings.closeAria')}
-            className="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center rounded-full text-muted hover:bg-paper-2 hover:text-ink transition-colors"
+            className="min-h-[40px] min-w-[40px] shrink-0 flex items-center justify-center rounded-xl text-muted hover:bg-paper-2 hover:text-ink transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -513,29 +513,29 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
           {/* Appearance & Companion World */}
           <section className="space-y-4">
             <h3 className="text-sm font-bold text-ink">{t('settings.appearance')}</h3>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl border border-rule bg-paper-2">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-rule/75 bg-paper-3/65">
               <button
                 type="button"
                 onClick={() => setTheme('light')}
-                className={`flex items-center justify-center gap-2 rounded-[9px] py-2.5 text-sm font-semibold transition-colors min-h-[44px] ${
+                className={`flex items-center justify-center gap-2 rounded-lg py-2 text-xs sm:text-sm font-semibold transition-colors min-h-[40px] ${
                   data.theme === 'light'
-                    ? 'bg-ink text-paper'
-                    : 'text-muted hover:text-ink'
+                    ? 'bg-paper-2 text-ink border border-rule/85 shadow-xs'
+                    : 'text-muted hover:text-ink border border-transparent'
                 }`}
               >
-                <Sun className="w-4 h-4" aria-hidden="true" />
+                <Sun className={`w-4 h-4 ${data.theme === 'light' ? 'text-accent' : ''}`} aria-hidden="true" />
                 <span>{t('common.light')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
-                className={`flex items-center justify-center gap-2 rounded-[9px] py-2.5 text-sm font-semibold transition-colors min-h-[44px] ${
+                className={`flex items-center justify-center gap-2 rounded-lg py-2 text-xs sm:text-sm font-semibold transition-colors min-h-[40px] ${
                   data.theme === 'dark'
-                    ? 'bg-ink text-paper'
-                    : 'text-muted hover:text-ink'
+                    ? 'bg-paper-2 text-ink border border-rule/85 shadow-xs'
+                    : 'text-muted hover:text-ink border border-transparent'
                 }`}
               >
-                <Moon className="w-4 h-4" aria-hidden="true" />
+                <Moon className={`w-4 h-4 ${data.theme === 'dark' ? 'text-accent' : ''}`} aria-hidden="true" />
                 <span>{t('common.dark')}</span>
               </button>
             </div>
@@ -610,10 +610,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                           : 'border-rule bg-paper-2 hover:border-accent/55'
                       }`}
                     >
-                      <span
-                        className="w-12 h-11 rounded-xl flex items-center justify-center shrink-0 border border-black/5 dark:border-white/10"
-                        style={{ backgroundColor: pal.swatchSoft }}
-                      >
+                      <span className="w-12 h-11 rounded-xl bg-paper border border-rule-2 flex items-center justify-center shrink-0">
                         <IwleMascot palette={pal.id} mood={active ? 'cheer' : 'peek'} className="w-11 h-10" />
                       </span>
                       <div className="min-w-0 flex-1">

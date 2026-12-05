@@ -471,7 +471,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 rounded-[10px] border border-rule bg-paper-2">
+          <div className="inline-flex items-center p-1 rounded-xl border border-rule bg-paper-2">
             {(['en-US', 'en-GB'] as const).map((code) => (
               <button
                 key={code}
@@ -493,7 +493,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('ref.searchVerb')}
-              className="w-full rounded-[10px] border border-rule bg-paper-2 pl-9 pr-3 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
+              className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
             />
           </div>
         </div>
@@ -523,7 +523,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   key={pat.id}
                   type="button"
                   onClick={() => setPatternFilter(pat.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-[9px] border transition-colors min-h-[34px] ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors min-h-[34px] ${
                     patternFilter === pat.id
                       ? 'border-accent bg-accent-soft text-accent-soft-ink font-semibold'
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -537,7 +537,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
             <button
               type="button"
               onClick={() => setDrillOpen((v) => !v)}
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
+              className="rounded-xl border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
               {drillOpen ? t('ref.hideDrill') : t('ref.quickDrill')}
             </button>
@@ -576,7 +576,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     value={pastInput}
                     onChange={(e) => setPastInput(e.target.value)}
                     placeholder="e.g., wrote"
-                    className="w-full rounded-[10px] border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted min-h-[42px]"
+                    className="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted min-h-[42px]"
                   />
                   {drillChecked && (
                     <p className={`mt-1 text-xs font-semibold flex items-center gap-1 ${pastOk ? 'text-ok' : 'text-err'}`}>
@@ -597,7 +597,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     value={participleInput}
                     onChange={(e) => setParticipleInput(e.target.value)}
                     placeholder="e.g., written"
-                    className="w-full rounded-[10px] border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted min-h-[42px]"
+                    className="w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted min-h-[42px]"
                   />
                   {drillChecked && (
                     <p className={`mt-1 text-xs font-semibold flex items-center gap-1 ${partOk ? 'text-ok' : 'text-err'}`}>
@@ -618,7 +618,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   <button
                     type="button"
                     onClick={handleNextDrill}
-                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[40px]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink hover:border-ink/40 min-h-[40px]"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Skip</span>
@@ -674,7 +674,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                           )
                         }
                         aria-label={`Pronounce ${v.base} forms`}
-                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-accent/50 transition-colors"
+                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-accent/50 transition-colors"
                       >
                         {speakingKey === `irr-${v.base}` ? (
                           <AudioWaveBars active className="text-accent" />
@@ -716,7 +716,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   key={lvl}
                   type="button"
                   onClick={() => setLevelFilter(lvl)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-[9px] border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
                     levelFilter === lvl
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -733,7 +733,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 setExprQuizOpen((v) => !v);
                 setExprPicked(null);
               }}
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
+              className="rounded-xl border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
               {exprQuizOpen ? t('ref.hideDrill') : t('ref.quickDrill')}
             </button>
@@ -775,7 +775,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       type="button"
                       disabled={answered}
                       onClick={() => handlePickExprOption(idx)}
-                      className={`rounded-[10px] border px-3.5 py-3 text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2 ${style}`}
+                      className={`rounded-xl border px-3.5 py-3 text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2 ${style}`}
                     >
                       <span>{opt.meaning}</span>
                       {answered && idx === activeExprQuiz.answerIndex && (
@@ -790,7 +790,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               </div>
 
               {exprPicked !== null && (
-                <div className="rounded-[10px] border border-rule bg-paper p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-xl border border-rule bg-paper p-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="font-display italic text-sm text-ink-2">
                     “{activeExprQuiz.target.example}”
                   </p>
@@ -803,7 +803,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                           rate: 0.92,
                         })
                       }
-                      className="inline-flex items-center gap-1 rounded-[9px] border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink"
+                      className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink"
                     >
                       <Volume2 className="w-3.5 h-3.5 text-accent" />
                       <span>Hear</span>
@@ -859,7 +859,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                         )
                       }
                       aria-label={saved ? 'Saved in deck' : `Save ${item.verb} to personal deck`}
-                      className={`inline-flex items-center gap-1 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold min-h-[36px] transition-colors ${
+                      className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold min-h-[36px] transition-colors ${
                         saved
                           ? 'border-accent/35 bg-accent-soft text-accent-soft-ink'
                           : 'border-rule bg-paper-2 text-ink hover:border-ink/40'
@@ -872,7 +872,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       type="button"
                       onClick={() => speakText(`${item.verb}. ${item.example}`, { accent, rate: 0.92 })}
                       aria-label={`Pronounce ${item.verb}`}
-                      className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
+                      className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
@@ -894,7 +894,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   key={lvl}
                   type="button"
                   onClick={() => setLevelFilter(lvl)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-[9px] border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
                     levelFilter === lvl
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -911,7 +911,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 setExprQuizOpen((v) => !v);
                 setExprPicked(null);
               }}
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
+              className="rounded-xl border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
               {exprQuizOpen ? t('ref.hideDrill') : t('ref.quickDrill')}
             </button>
@@ -953,7 +953,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       type="button"
                       disabled={answered}
                       onClick={() => handlePickExprOption(idx)}
-                      className={`rounded-[10px] border px-3.5 py-3 text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2 ${style}`}
+                      className={`rounded-xl border px-3.5 py-3 text-left text-xs sm:text-sm transition-colors flex items-center justify-between gap-2 ${style}`}
                     >
                       <span>{opt.meaning}</span>
                       {answered && idx === activeExprQuiz.answerIndex && (
@@ -968,7 +968,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               </div>
 
               {exprPicked !== null && (
-                <div className="rounded-[10px] border border-rule bg-paper p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-xl border border-rule bg-paper p-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="font-display italic text-sm text-ink-2">
                     “{activeExprQuiz.target.example}”
                   </p>
@@ -981,7 +981,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                           rate: 0.92,
                         })
                       }
-                      className="inline-flex items-center gap-1 rounded-[9px] border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink"
+                      className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink"
                     >
                       <Volume2 className="w-3.5 h-3.5 text-accent" />
                       <span>Hear</span>
@@ -1037,7 +1037,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                         )
                       }
                       aria-label={saved ? 'Saved in deck' : `Save ${item.expression} to personal deck`}
-                      className={`inline-flex items-center gap-1 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold min-h-[36px] transition-colors ${
+                      className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold min-h-[36px] transition-colors ${
                         saved
                           ? 'border-accent/35 bg-accent-soft text-accent-soft-ink'
                           : 'border-rule bg-paper-2 text-ink hover:border-ink/40'
@@ -1050,7 +1050,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       type="button"
                       onClick={() => speakText(`${item.expression}. ${item.example}`, { accent, rate: 0.92 })}
                       aria-label={`Pronounce ${item.expression}`}
-                      className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
+                      className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
@@ -1078,7 +1078,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     setWfTyped('');
                     setWfChecked(false);
                   }}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-[9px] border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
                     levelFilter === lvl
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -1097,7 +1097,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 setWfTyped('');
                 setWfChecked(false);
               }}
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
+              className="rounded-xl border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
               {wfQuizOpen ? t('ref.hideDrill') : t('ref.wordFormationQuiz')}
             </button>
@@ -1118,7 +1118,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   </h3>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <div className="inline-flex items-center p-1 rounded-[9px] border border-rule bg-paper">
+                  <div className="inline-flex items-center p-1 rounded-lg border border-rule bg-paper">
                     {(
                       [
                         { id: 'choice', label: 'Choose' },
@@ -1134,7 +1134,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                           setWfTyped('');
                           setWfChecked(false);
                         }}
-                        className={`px-2.5 py-1 text-xs font-semibold rounded-[6px] transition-colors ${
+                        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
                           wfMode === m.id ? 'bg-ink text-paper' : 'text-muted hover:text-ink'
                         }`}
                       >
@@ -1169,7 +1169,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                         type="button"
                         disabled={wfChecked}
                         onClick={() => handlePickWfOption(opt)}
-                        className={`rounded-[10px] border px-3.5 py-3 text-left text-sm transition-colors flex items-center justify-between gap-2 min-h-[44px] ${style}`}
+                        className={`rounded-xl border px-3.5 py-3 text-left text-sm transition-colors flex items-center justify-between gap-2 min-h-[44px] ${style}`}
                       >
                         <span>{opt}</span>
                         {wfChecked && isAnswer && <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />}
@@ -1188,12 +1188,12 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     value={wfTyped}
                     onChange={(e) => setWfTyped(e.target.value)}
                     placeholder={`Type the ${activeWordFamilyQuiz.entry.targetPos.toLowerCase()} form of "${activeWordFamilyQuiz.entry.root}"...`}
-                    className="flex-1 rounded-[10px] border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted min-h-[44px]"
+                    className="flex-1 rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted min-h-[44px]"
                   />
                   {!wfChecked && (
                     <button
                       type="submit"
-                      className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[44px] whitespace-nowrap"
+                      className="rounded-xl border border-ink bg-ink px-5 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[44px] whitespace-nowrap"
                     >
                       Check Answer
                     </button>
@@ -1202,7 +1202,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               )}
 
               {wfChecked && (
-                <div className="rounded-[10px] border border-rule bg-paper p-4 space-y-2.5">
+                <div className="rounded-xl border border-rule bg-paper p-4 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className={`text-xs font-semibold ${wfIsCorrect ? 'text-ok' : 'text-err'}`}>
                       {wfIsCorrect
@@ -1221,7 +1221,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                             { accent, rate: 0.92 }
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded-[9px] border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink"
+                        className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-accent" />
                         <span>Hear Sentence</span>
@@ -1282,7 +1282,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                           speakText(`${spokenForms}. ${wf.example}`, { accent, rate: 0.9 });
                         }}
                         aria-label={`Pronounce ${wf.root} word family`}
-                        className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
+                        className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
@@ -1309,7 +1309,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                     setConfSeed(0);
                     setConfPicked(null);
                   }}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-[9px] border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border capitalize transition-colors whitespace-nowrap min-h-[34px] ${
                     levelFilter === lvl
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -1326,7 +1326,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 setConfQuizOpen((v) => !v);
                 setConfPicked(null);
               }}
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
+              className="rounded-xl border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
               {confQuizOpen ? t('ref.hideDrill') : t('ref.confusableQuiz')}
             </button>
@@ -1503,7 +1503,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                         )
                       }
                       aria-label={`Pronounce ${pair.wordA} versus ${pair.wordB}`}
-                      className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-accent/50 transition-colors"
+                      className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-accent/50 transition-colors"
                     >
                       {speakingKey === `conf-${pair.id}` ? (
                         <AudioWaveBars active className="text-accent" />
@@ -1537,7 +1537,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   key={cat.id}
                   type="button"
                   onClick={() => setPronFilter(cat.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-[9px] border transition-colors min-h-[34px] ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors min-h-[34px] ${
                     pronFilter === cat.id
                       ? 'border-accent bg-accent-soft text-accent-soft-ink font-semibold'
                       : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
@@ -1558,7 +1558,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                   handlePlayEarTarget(0.88);
                 }
               }}
-              className="rounded-[10px] border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
+              className="rounded-xl border border-ink bg-ink px-4 py-2 text-xs font-semibold text-paper hover:opacity-90 transition-opacity min-h-[38px]"
             >
               {earOpen ? 'Hide Ear Trainer' : 'Minimal-Pair Ear Trainer'}
             </button>
@@ -1586,7 +1586,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 <button
                   type="button"
                   onClick={() => handlePlayEarTarget(0.88)}
-                  className="inline-flex items-center gap-2 rounded-[10px] border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 min-h-[42px]"
                 >
                   <Volume2 className="w-4 h-4" />
                   <span>Play Word</span>
@@ -1594,7 +1594,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                 <button
                   type="button"
                   onClick={() => handlePlayEarTarget(0.65)}
-                  className="rounded-[10px] border border-rule bg-paper px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
+                  className="rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-xs font-semibold text-ink hover:border-ink/40 min-h-[42px]"
                 >
                   Play Slowly (0.65x)
                 </button>
@@ -1624,7 +1624,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       type="button"
                       disabled={answered}
                       onClick={() => handlePickEarSide(choice.side)}
-                      className={`rounded-[10px] border px-4 py-4 text-left transition-colors min-h-[56px] flex items-center justify-between gap-3 ${style}`}
+                      className={`rounded-xl border px-4 py-4 text-left transition-colors min-h-[56px] flex items-center justify-between gap-3 ${style}`}
                     >
                       <div>
                         <p className="text-base font-bold">{choice.word}</p>
@@ -1644,7 +1644,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
               </div>
 
               {earPicked !== null && (
-                <div className="rounded-[10px] border border-rule bg-paper p-4 space-y-3">
+                <div className="rounded-xl border border-rule bg-paper p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`text-xs font-semibold ${
@@ -1709,7 +1709,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       <button
                         type="button"
                         onClick={() => speakText(stripParens(pair.wordA), { accent, rate: 0.88 })}
-                        className="inline-flex items-center gap-2 rounded-[9px] border border-rule bg-paper-2 px-3 py-1.5 text-left hover:border-ink/40 transition-colors"
+                        className="inline-flex items-center gap-2 rounded-lg border border-rule bg-paper-2 px-3 py-1.5 text-left hover:border-ink/40 transition-colors"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-accent shrink-0" />
                         <span>
@@ -1720,7 +1720,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                       <button
                         type="button"
                         onClick={() => speakText(stripParens(pair.wordB), { accent, rate: 0.88 })}
-                        className="inline-flex items-center gap-2 rounded-[9px] border border-rule bg-paper-2 px-3 py-1.5 text-left hover:border-ink/40 transition-colors"
+                        className="inline-flex items-center gap-2 rounded-lg border border-rule bg-paper-2 px-3 py-1.5 text-left hover:border-ink/40 transition-colors"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-accent shrink-0" />
                         <span>
@@ -1740,7 +1740,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                         type="button"
                         onClick={() => speakText(pair.sentence, { accent, rate: 0.9 })}
                         aria-label={`Hear contrast sentence for ${pair.wordA} and ${pair.wordB}`}
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
+                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
@@ -1782,7 +1782,7 @@ export const ReferenceDeskPanel: React.FC<ReferenceDeskPanelProps> = ({ store })
                         type="button"
                         onClick={() => speakText(`${item.word}. ${item.example}`, { accent, rate: 0.9 })}
                         aria-label={`Pronounce ${item.word}`}
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
+                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>

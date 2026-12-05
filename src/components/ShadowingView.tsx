@@ -654,16 +654,16 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
       {/* Level Filter Strip + Search + Talk Catalogue */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
             {(['all', 'beginner', 'intermediate', 'advanced'] as const).map((lvl) => (
               <button
                 key={lvl}
                 type="button"
                 onClick={() => setLevelFilter(lvl)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-[10px] border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
                   levelFilter === lvl
-                    ? 'bg-ink text-paper border-ink'
-                    : 'bg-paper-2 border-rule text-ink-2 hover:border-ink/40'
+                    ? 'bg-accent text-accent-ink border-accent'
+                    : 'bg-paper-2 border-rule text-ink-2 hover:border-accent/50'
                 }`}
               >
                 {lvl === 'all' ? t('shadow.allTalks', { count: allSessions.length }) : levelLabel(lvl)}
@@ -682,14 +682,14 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('shadow.searchPlaceholder')}
               aria-label={t('shadow.searchPlaceholder')}
-              className="w-full rounded-[10px] border border-rule bg-paper-2 pl-9 pr-3 py-2 text-xs sm:text-sm text-ink placeholder:text-muted min-h-[40px]"
+              className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3 py-2 text-xs sm:text-sm text-ink placeholder:text-muted min-h-[38px]"
             />
           </div>
         </div>
 
         {/* Talk Selector Grid */}
         {filteredSessions.length === 0 ? (
-          <div className="rounded-xl border border-rule bg-paper-2 p-6 text-center text-sm text-muted">
+          <div className="rounded-2xl border border-rule bg-paper-2 p-6 text-center text-sm text-muted">
             No shadowing talks match “{searchQuery}”.
           </div>
         ) : (
@@ -698,11 +698,8 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
               const active = session.id === activeSession.id;
               const done = data.completedShadowing.includes(session.id);
               return (
-                <motion.div
+                <div
                   key={session.id}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={SNAPPY_SPRING}
                   onClick={() => {
                     stopAutoPlay();
                     setSelectedId(session.id);
@@ -720,14 +717,14 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                       setPeekedLines({});
                     }
                   }}
-                  className={`rounded-2xl border p-4 text-left cursor-pointer transition-colors surface-card ${
+                  className={`rounded-2xl border p-4 text-left cursor-pointer surface-interactive ${
                     active
-                      ? 'border-accent bg-accent-soft/65 ring-1 ring-accent/30'
+                      ? 'border-accent/70 bg-accent-soft/65 ring-1 ring-accent/25'
                       : 'border-rule bg-paper-2 hover:border-accent/45'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                    <span className="capitalize truncate font-mono">
+                    <span className="capitalize truncate font-mono text-[11px]">
                       {session.level} · {session.cefr} · {session.durationLabel}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -747,13 +744,13 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                       )}
                     </div>
                   </div>
-                  <h3 className="mt-1.5 text-sm font-bold text-ink line-clamp-1">
+                  <h3 className="mt-1.5 text-sm font-semibold text-ink line-clamp-1">
                     {session.title}
                   </h3>
                   <p className="mt-0.5 text-xs text-muted truncate">
                     {session.speaker} · {session.topic}
                   </p>
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -767,19 +764,19 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
           <div className="rounded-[22px] border border-rule bg-paper-2 surface-card overflow-hidden">
             {/* Player Mode Header */}
             <div className="px-4 sm:px-5 py-3.5 border-b border-rule flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center p-1 rounded-xl border border-rule bg-paper">
+              <div className="inline-flex items-center p-1 rounded-xl border border-rule/75 bg-paper-3/65">
                 <button
                   type="button"
                   onClick={() => setPlayerMode('youtube')}
                   className={`no-press relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                    playerMode === 'youtube' ? 'text-paper font-bold' : 'text-muted hover:text-ink'
+                    playerMode === 'youtube' ? 'text-ink font-semibold' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {playerMode === 'youtube' && (
                     <motion.span
                       layoutId="shadow-mode-pill"
                       transition={TAB_SPRING}
-                      className="absolute inset-0 rounded-lg bg-ink shadow-xs"
+                      className="absolute inset-0 rounded-lg bg-paper-2 border border-rule/80 shadow-xs"
                     />
                   )}
                   <span className="relative z-10">{t('shadow.modeYoutube')}</span>
@@ -788,14 +785,14 @@ export const ShadowingView: React.FC<ShadowingViewProps> = ({
                   type="button"
                   onClick={() => setPlayerMode('offline')}
                   className={`no-press relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                    playerMode === 'offline' ? 'text-paper font-bold' : 'text-muted hover:text-ink'
+                    playerMode === 'offline' ? 'text-ink font-semibold' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {playerMode === 'offline' && (
                     <motion.span
                       layoutId="shadow-mode-pill"
                       transition={TAB_SPRING}
-                      className="absolute inset-0 rounded-lg bg-ink shadow-xs"
+                      className="absolute inset-0 rounded-lg bg-paper-2 border border-rule/80 shadow-xs"
                     />
                   )}
                   <span className="relative z-10">{t('shadow.modeOffline')}</span>

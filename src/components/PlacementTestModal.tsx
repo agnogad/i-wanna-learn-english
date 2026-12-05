@@ -413,7 +413,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
         {/* Top bar */}
         <div className="flex items-start justify-between gap-4 border-b border-rule pb-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
+            <p className="text-xs font-semibold text-accent">
               {t('placement.offlineBadge')}
             </p>
             <h2 className="font-display text-2xl font-bold text-ink mt-0.5">
@@ -519,7 +519,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
                       speakText(spoken, { rate: 0.92 });
                     }}
                     aria-label="Hear sentence read aloud"
-                    className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-[10px] border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors shrink-0"
+                    className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-rule bg-paper-2 text-muted hover:text-accent hover:border-ink/40 transition-colors shrink-0"
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
@@ -602,7 +602,7 @@ export const PlacementTestModal: React.FC<PlacementTestModalProps> = ({
             <div className="relative rounded-2xl border border-rule bg-paper-2 surface-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden">
               <CelebrationBurst active />
               <div className="relative z-10">
-                <p className="text-xs font-mono text-muted uppercase tracking-wider">
+                <p className="text-xs font-mono text-muted">
                   {t('placement.yourResult')} · {result.takenAt}
                 </p>
                 <p className="font-display text-5xl font-bold text-accent mt-1 leading-none">

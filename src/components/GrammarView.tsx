@@ -345,7 +345,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
         </button>
 
         {mixedDone ? (
-          <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-8 text-center space-y-5">
+          <div className="rounded-2xl border border-rule bg-paper-2 surface-card p-8 text-center space-y-5">
             <p className="text-xs font-semibold text-muted capitalize">
               {mixedExamMode === 'mistakes'
                 ? 'Mistake Review Session Complete'
@@ -367,7 +367,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   <button
                     type="button"
                     onClick={startMistakeReview}
-                    className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                    className="rounded-xl border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                   >
                     Review Remaining ({data.missedGrammarIds.length})
                   </button>
@@ -376,7 +376,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 <button
                   type="button"
                   onClick={() => startMixedExam()}
-                  className="rounded-[10px] border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                  className="rounded-xl border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                 >
                   New {mixedExamSize}-Question Exam
                 </button>
@@ -384,14 +384,14 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMixedExam(null)}
-                className="rounded-[10px] border border-rule bg-paper px-5 py-2.5 text-sm font-semibold text-ink hover:border-ink/40 min-h-[44px]"
+                className="rounded-xl border border-rule bg-paper px-5 py-2.5 text-sm font-semibold text-ink hover:border-ink/40 min-h-[44px]"
               >
                 Return to Lessons
               </button>
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-rule border-t-2 border-t-ink bg-paper-2 p-6 sm:p-8 space-y-6">
+          <div className="rounded-2xl border border-rule bg-paper-2 surface-card p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted tabular-nums">
               <span>
                 Question {mixedIdx + 1} of {mixedExam.length} · {current.cefr} · {current.lessonTitle}
@@ -443,7 +443,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                     type="button"
                     disabled={answered}
                     onClick={() => handleMixedAnswer(idx)}
-                    className={`w-full flex items-center justify-between gap-3 rounded-[10px] border px-4 py-3.5 text-left text-sm transition-colors min-h-[48px] ${style}`}
+                    className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-sm transition-colors min-h-[48px] ${style}`}
                   >
                     <span className="flex items-baseline gap-2.5">
                       <span className="font-mono text-xs text-muted">{idx + 1}.</span>
@@ -461,7 +461,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             </div>
 
             {answered && (
-              <div className="rounded-[10px] border border-rule bg-paper p-4 space-y-3">
+              <div className="rounded-xl border border-rule bg-paper p-4 space-y-3">
                 <p className={`text-xs font-semibold ${isRight ? 'text-ok' : 'text-err'}`}>
                   {isRight ? 'Correct' : 'Explanation'}
                 </p>
@@ -469,7 +469,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 <button
                   type="button"
                   onClick={handleMixedNext}
-                  className="w-full rounded-[10px] border border-ink bg-ink py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
+                  className="w-full rounded-xl border border-ink bg-ink py-2.5 text-sm font-semibold text-paper hover:opacity-90 min-h-[44px]"
                 >
                   {mixedIdx + 1 >= mixedExam.length ? 'Finish Assessment' : 'Next Question'}
                 </button>
@@ -934,7 +934,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
   return (
     <div className="space-y-5 md:space-y-7">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 pb-5 border-b border-rule/80">
         <div className="space-y-1">
           <p className="font-mono text-[11px] sm:text-xs text-muted tabular-nums">
             {t('grammar.metaBar', {
@@ -943,19 +943,19 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
               ref: totalReferenceItems,
             })}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ink tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
             {t('grammar.tabCurriculum')}
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 surface-card">
+          <div className="inline-flex items-center p-1 rounded-xl border border-rule/75 bg-paper-3/65">
             <button
               type="button"
               onClick={() => setSectionTab('curriculum')}
-              className={`no-press relative px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+              className={`no-press relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[32px] ${
                 sectionTab === 'curriculum'
-                  ? 'text-accent-ink font-bold'
+                  ? 'text-accent-ink font-semibold'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -963,7 +963,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 <motion.span
                   layoutId="grammar-section-pill"
                   transition={TAB_SPRING}
-                  className="absolute inset-0 rounded-xl bg-accent shadow-xs"
+                  className="absolute inset-0 rounded-lg bg-accent shadow-xs"
                 />
               )}
               <span className="relative z-10">
@@ -973,9 +973,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             <button
               type="button"
               onClick={() => setSectionTab('reference')}
-              className={`no-press relative px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+              className={`no-press relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[32px] ${
                 sectionTab === 'reference'
-                  ? 'text-accent-ink font-bold'
+                  ? 'text-accent-ink font-semibold'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -983,7 +983,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 <motion.span
                   layoutId="grammar-section-pill"
                   transition={TAB_SPRING}
-                  className="absolute inset-0 rounded-xl bg-accent shadow-xs"
+                  className="absolute inset-0 rounded-lg bg-accent shadow-xs"
                 />
               )}
               <span className="relative z-10">
@@ -996,15 +996,15 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             <div
               role="group"
               aria-label="Curriculum layout"
-              className="inline-flex items-center p-1 rounded-2xl border border-rule bg-paper-2 surface-card"
+              className="inline-flex items-center p-1 rounded-xl border border-rule/75 bg-paper-3/65"
             >
               <button
                 type="button"
                 onClick={() => setCurriculumLayout('path')}
                 aria-pressed={curriculumLayout === 'path'}
-                className={`no-press relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+                className={`no-press relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[32px] ${
                   curriculumLayout === 'path'
-                    ? 'text-paper font-bold'
+                    ? 'text-ink font-semibold'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -1012,7 +1012,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   <motion.span
                     layoutId="grammar-layout-pill"
                     transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-xl bg-ink shadow-xs"
+                    className="absolute inset-0 rounded-lg bg-paper-2 border border-rule/80 shadow-xs"
                   />
                 )}
                 <Map className="w-3.5 h-3.5 relative z-10" aria-hidden="true" />
@@ -1022,9 +1022,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 type="button"
                 onClick={() => setCurriculumLayout('list')}
                 aria-pressed={curriculumLayout === 'list'}
-                className={`no-press relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors min-h-[36px] ${
+                className={`no-press relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[32px] ${
                   curriculumLayout === 'list'
-                    ? 'text-paper font-bold'
+                    ? 'text-ink font-semibold'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -1032,7 +1032,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   <motion.span
                     layoutId="grammar-layout-pill"
                     transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-xl bg-ink shadow-xs"
+                    className="absolute inset-0 rounded-lg bg-paper-2 border border-rule/80 shadow-xs"
                   />
                 )}
                 <List className="w-3.5 h-3.5 relative z-10" aria-hidden="true" />
@@ -1045,9 +1045,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
 
       <motion.div
         key={sectionTab}
-        initial={{ opacity: 0.01, y: 6 }}
+        initial={{ opacity: 0.25, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.18, ease: NATIVE_SHEET_EASE }}
+        transition={{ duration: 0.14, ease: NATIVE_SHEET_EASE }}
         className="space-y-5 md:space-y-7"
       >
       {sectionTab === 'reference' ? (
@@ -1094,15 +1094,16 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
               </div>
 
               {activePathLesson && (
-                <div className="border-l border-dashed border-white/25 pl-3.5 sm:pl-5 shrink-0 flex items-center gap-2.5">
+                <div className="border-l border-white/18 pl-3.5 sm:pl-5 shrink-0 flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => openLesson(activePathLesson, false)}
                     aria-label={`${t('common.unit')} ${activePathLesson.order}: ${activePathLesson.title}`}
                     title={t('grammar.lessonGuide')}
-                    className="w-12 h-12 rounded-2xl bg-white text-[var(--color-forest)] flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-transform"
+                    className="h-11 px-3.5 rounded-xl bg-white/14 hover:bg-white/22 border border-white/20 text-white inline-flex items-center gap-2 text-xs font-semibold transition-colors"
                   >
-                    <ClipboardList className="w-5 h-5" aria-hidden="true" />
+                    <ClipboardList className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t('grammar.lessonGuide')}</span>
                   </button>
                 </div>
               )}
@@ -1124,9 +1125,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   key={lvl.id}
                   type="button"
                   onClick={() => setLevelFilter(lvl.id)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
                     levelFilter === lvl.id
-                      ? 'bg-accent text-accent-ink border-accent shadow-xs'
+                      ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-paper-2 border-rule text-ink-2 hover:border-accent/50'
                   }`}
                 >
@@ -1141,10 +1142,10 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   type="button"
                   onClick={() => setOnlyWithNotes((v) => !v)}
                   aria-pressed={onlyWithNotes}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-full border transition-colors whitespace-nowrap shrink-0 min-h-[40px] ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
                     onlyWithNotes
                       ? 'border-accent bg-accent-soft text-accent-soft-ink'
-                      : 'border-rule bg-paper-2 text-ink-2 hover:border-ink/40'
+                      : 'border-rule bg-paper-2 text-ink-2 hover:border-accent/50'
                   }`}
                 >
                   <PenLine className="w-3.5 h-3.5" />
@@ -1153,13 +1154,13 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
               )}
 
               <div className="relative flex-1 sm:w-60">
-                <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t('grammar.searchPlaceholder')}
-                  className="w-full rounded-full border border-rule bg-paper-2 pl-9 pr-3.5 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[40px]"
+                  className="w-full rounded-xl border border-rule bg-paper-2 pl-9 pr-3.5 py-2 text-sm sm:text-xs text-ink placeholder:text-muted min-h-[38px]"
                 />
               </div>
             </div>

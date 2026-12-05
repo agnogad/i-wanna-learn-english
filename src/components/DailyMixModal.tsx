@@ -436,7 +436,7 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-accent">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t('mix.badge')}</span>
                   </p>
