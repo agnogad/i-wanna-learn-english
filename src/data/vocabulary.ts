@@ -9,6 +9,35 @@ import { VOCAB_MASTER } from './vocabMaster';
 import { VOCAB_SUPREME } from './vocabSupreme';
 import { VOCAB_ULTRA } from './vocabUltra';
 import { VOCAB_APEX } from './vocabApex';
+import { VOCAB_HORIZON } from './vocabHorizon';
+import { VOCAB_ATLAS_BEGINNER_A } from './vocabAtlasBeginnerA';
+import { VOCAB_ATLAS_BEGINNER_B } from './vocabAtlasBeginnerB';
+import { VOCAB_ATLAS_INTERMEDIATE_A } from './vocabAtlasIntermediateA';
+import { VOCAB_ATLAS_INTERMEDIATE_B } from './vocabAtlasIntermediateB';
+import { VOCAB_ATLAS_ADVANCED_A } from './vocabAtlasAdvancedA';
+import { VOCAB_ATLAS_ADVANCED_B } from './vocabAtlasAdvancedB';
+import { VOCAB_ATLAS_TOPUP } from './vocabAtlasTopUp';
+import { VOCAB_MERIDIAN_BEGINNER_A } from './vocabMeridianBeginnerA';
+import { VOCAB_MERIDIAN_BEGINNER_B } from './vocabMeridianBeginnerB';
+import { VOCAB_MERIDIAN_BEGINNER_C } from './vocabMeridianBeginnerC';
+import { VOCAB_MERIDIAN_BEGINNER_D } from './vocabMeridianBeginnerD';
+import { VOCAB_MERIDIAN_BEGINNER_E } from './vocabMeridianBeginnerE';
+import { VOCAB_MERIDIAN_INTERMEDIATE_A } from './vocabMeridianIntermediateA';
+import { VOCAB_MERIDIAN_INTERMEDIATE_B } from './vocabMeridianIntermediateB';
+import { VOCAB_MERIDIAN_INTERMEDIATE_C } from './vocabMeridianIntermediateC';
+import { VOCAB_MERIDIAN_INTERMEDIATE_D } from './vocabMeridianIntermediateD';
+import { VOCAB_MERIDIAN_INTERMEDIATE_E } from './vocabMeridianIntermediateE';
+import { VOCAB_MERIDIAN_ADVANCED_A } from './vocabMeridianAdvancedA';
+import { VOCAB_MERIDIAN_ADVANCED_B } from './vocabMeridianAdvancedB';
+import { VOCAB_MERIDIAN_ADVANCED_C } from './vocabMeridianAdvancedC';
+import { VOCAB_MERIDIAN_ADVANCED_D } from './vocabMeridianAdvancedD';
+import { VOCAB_MERIDIAN_TOPUP_BEGINNER } from './vocabMeridianTopUpBeginner';
+import { VOCAB_MERIDIAN_TOPUP_INTERMEDIATE_A } from './vocabMeridianTopUpIntermediateA';
+import { VOCAB_MERIDIAN_TOPUP_INTERMEDIATE_B } from './vocabMeridianTopUpIntermediateB';
+import { VOCAB_MERIDIAN_TOPUP_ADVANCED } from './vocabMeridianTopUpAdvanced';
+import { VOCAB_MERIDIAN_TOPUP_FINAL_A } from './vocabMeridianTopUpFinalA';
+import { VOCAB_MERIDIAN_TOPUP_FINAL_B } from './vocabMeridianTopUpFinalB';
+import { VOCAB_MERIDIAN_TOPUP_FINAL_C } from './vocabMeridianTopUpFinalC';
 
 // Combine and deduplicate by normalized word while preserving level ordering
 function buildUniqueVocab(): VocabItem[] {
@@ -24,6 +53,35 @@ function buildUniqueVocab(): VocabItem[] {
     ...VOCAB_SUPREME,
     ...VOCAB_ULTRA,
     ...VOCAB_APEX,
+    ...VOCAB_HORIZON,
+    ...VOCAB_ATLAS_BEGINNER_A,
+    ...VOCAB_ATLAS_BEGINNER_B,
+    ...VOCAB_ATLAS_INTERMEDIATE_A,
+    ...VOCAB_ATLAS_INTERMEDIATE_B,
+    ...VOCAB_ATLAS_ADVANCED_A,
+    ...VOCAB_ATLAS_ADVANCED_B,
+    ...VOCAB_ATLAS_TOPUP,
+    ...VOCAB_MERIDIAN_BEGINNER_A,
+    ...VOCAB_MERIDIAN_BEGINNER_B,
+    ...VOCAB_MERIDIAN_BEGINNER_C,
+    ...VOCAB_MERIDIAN_BEGINNER_D,
+    ...VOCAB_MERIDIAN_BEGINNER_E,
+    ...VOCAB_MERIDIAN_INTERMEDIATE_A,
+    ...VOCAB_MERIDIAN_INTERMEDIATE_B,
+    ...VOCAB_MERIDIAN_INTERMEDIATE_C,
+    ...VOCAB_MERIDIAN_INTERMEDIATE_D,
+    ...VOCAB_MERIDIAN_INTERMEDIATE_E,
+    ...VOCAB_MERIDIAN_ADVANCED_A,
+    ...VOCAB_MERIDIAN_ADVANCED_B,
+    ...VOCAB_MERIDIAN_ADVANCED_C,
+    ...VOCAB_MERIDIAN_ADVANCED_D,
+    ...VOCAB_MERIDIAN_TOPUP_BEGINNER,
+    ...VOCAB_MERIDIAN_TOPUP_INTERMEDIATE_A,
+    ...VOCAB_MERIDIAN_TOPUP_INTERMEDIATE_B,
+    ...VOCAB_MERIDIAN_TOPUP_ADVANCED,
+    ...VOCAB_MERIDIAN_TOPUP_FINAL_A,
+    ...VOCAB_MERIDIAN_TOPUP_FINAL_B,
+    ...VOCAB_MERIDIAN_TOPUP_FINAL_C,
   ];
   const unique: VocabItem[] = [];
 

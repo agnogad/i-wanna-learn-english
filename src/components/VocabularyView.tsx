@@ -7,10 +7,15 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  Headphones,
   Layers,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   Search,
+  SkipBack,
+  SkipForward,
   Trash2,
   Volume2,
   X,
@@ -26,7 +31,7 @@ import {
   type GeneratedVocabQuestion,
   type VocabQuizMode,
 } from '../data/vocabulary';
-import { speakText } from '../utils/speech';
+import { speakText, stopSpeaking } from '../utils/speech';
 import { useI18n } from '../i18n';
 import { motion } from 'motion/react';
 import {
@@ -68,7 +73,8 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({
   modalOpen = false,
 }) => {
   const { data, stats, updateVocabProgress, addCustomVocab, removeCustomVocab } = store;
-  const { t, levelLabel } = useI18n();
+  const { t, lang, levelLabel } = useI18n();
+  const isTr = lang === 'tr';
   const today = getTodayKey();
 
   const [subView, setSubView] = useState<VocabSubView>('bank');
@@ -102,6 +108,14 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({
   const [cardFlipped, setCardFlipped] = useState<boolean>(false);
   const [flashcardSlow, setFlashcardSlow] = useState<boolean>(false);
   const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
+
+  // Hands-Free Audio Study Playlist state
+  const [playlistPlaying, setPlaylistPlaying] = useState<boolean>(false);
+  const [playlistIdx, setPlaylistIdx] = useState<number>(0);
+  const [playlistIncludeExample, setPlaylistIncludeExample] = useState<boolean>(true);
+  const [playlistRate, setPlaylistRate] = useState<number>(0.94);
+  const playlistGenRef = useRef<number>(0);
+  const playlistTimerRef = useRef<number | null>(null);
 
   // Quiz state
   const [quizMode, setQuizMode] = useState<VocabQuizMode | 'mixed' | 'typing'>('mixed');
@@ -199,6 +213,91 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({
 
   const activeCard: VocabItem | undefined =
     flashcardDeck.length > 0 ? flashcardDeck[cardIndex % flashcardDeck.length] : undefined;
+
+  const playlistRateRef = useRef<number>(playlistRate);
+  const playlistIncludeExampleRef = useRef<boolean>(playlistIncludeExample);
+  playlistRateRef.current = playlistRate;
+  playlistIncludeExampleRef.current = playlistIncludeExample;
+
+  const stopAudioPlaylist = () => {
+    playlistGenRef.current += 1;
+    if (playlistTimerRef.current !== null) {
+      window.clearTimeout(playlistTimerRef.current);
+      playlistTimerRef.current = null;
+    }
+    stopSpeaking();
+    setPlaylistPlaying(false);
+    setSpeakingWordId(null);
+  };
+
+  const playPlaylistFrom = (startIndex: number) => {
+    if (filteredWords.length === 0) return;
+    const bounded = ((startIndex % filteredWords.length) + filteredWords.length) % filteredWords.length;
+    playlistGenRef.current += 1;
+    const myGen = playlistGenRef.current;
+    if (playlistTimerRef.current !== null) {
+      window.clearTimeout(playlistTimerRef.current);
+      playlistTimerRef.current = null;
+    }
+
+    const item = filteredWords[bounded];
+    setPlaylistPlaying(true);
+    setPlaylistIdx(bounded);
+    setSpeakingWordId(item.id);
+    const targetPage = Math.floor(bounded / PAGE_SIZE) + 1;
+    setPage(targetPage);
+
+    const script = playlistIncludeExampleRef.current
+      ? `${item.word}. ${item.definition} Example: ${item.example}`
+      : `${item.word}. ${item.definition}`;
+
+    speakText(script, {
+      accent,
+      rate: playlistRateRef.current,
+      onEnd: () => {
+        if (playlistGenRef.current !== myGen) return;
+        const nextIdx = bounded + 1;
+        if (nextIdx >= filteredWords.length) {
+          setPlaylistPlaying(false);
+          setSpeakingWordId(null);
+          return;
+        }
+        playlistTimerRef.current = window.setTimeout(() => {
+          if (playlistGenRef.current !== myGen) return;
+          playPlaylistFrom(nextIdx);
+        }, 850);
+      },
+      onError: () => {
+        if (playlistGenRef.current !== myGen) return;
+        setPlaylistPlaying(false);
+        setSpeakingWordId(null);
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (!isActive || subView !== 'bank') {
+      stopAudioPlaylist();
+    }
+  }, [isActive, subView]);
+
+  useEffect(() => {
+    stopAudioPlaylist();
+    setPlaylistIdx(0);
+  }, [levelFilter, categoryFilter, statusFilter, deferredSearchQuery]);
+
+  useEffect(() => {
+    return () => {
+      playlistGenRef.current += 1;
+      if (playlistTimerRef.current !== null) {
+        window.clearTimeout(playlistTimerRef.current);
+      }
+      stopSpeaking();
+    };
+  }, []);
+
+  const currentPlaylistWord: VocabItem | undefined =
+    filteredWords.length > 0 ? filteredWords[playlistIdx % filteredWords.length] : undefined;
 
   const handleCycleStatus = (wordId: string) => {
     const current = data.vocabProgress[wordId]?.status ?? 'new';
@@ -794,6 +893,101 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({
             )}
           </div>
 
+          {/* Hands-Free Audio Study Playlist Strip */}
+          {filteredWords.length > 0 && (
+            <div className="rounded-2xl border border-rule bg-paper-2 surface-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (playlistPlaying) {
+                      stopAudioPlaylist();
+                    } else {
+                      playPlaylistFrom(playlistIdx);
+                    }
+                  }}
+                  aria-label={playlistPlaying ? 'Pause audio study playlist' : 'Play audio study playlist'}
+                  className="btn-meadow shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
+                >
+                  {playlistPlaying ? (
+                    <Pause className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Play className="w-4 h-4 translate-x-[1px]" aria-hidden="true" />
+                  )}
+                </button>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <Headphones className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+                    <span className="font-semibold text-ink truncate">
+                      {playlistPlaying && currentPlaylistWord
+                        ? currentPlaylistWord.word
+                        : isTr
+                          ? 'Eller Serbest Sesli Dinleme'
+                          : 'Hands-Free Audio Playlist'}
+                    </span>
+                    {playlistPlaying && currentPlaylistWord && (
+                      <span className="font-mono text-[11px] text-accent truncate hidden sm:inline">
+                        {currentPlaylistWord.ipa}
+                      </span>
+                    )}
+                    <span className="font-mono text-[11px] text-muted tabular-nums shrink-0">
+                      · {Math.min(playlistIdx + 1, filteredWords.length)}/{filteredWords.length}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted truncate mt-0.5">
+                    {playlistPlaying && currentPlaylistWord
+                      ? currentPlaylistWord.definition
+                      : isTr
+                        ? 'Filtrelenen tüm kelimeleri arka arkaya sesli dinle (yolculuk ve tekrar için ideal).'
+                        : 'Listen sequentially through your filtered word list—ideal for commutes & passive review.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0 flex-wrap sm:flex-nowrap">
+                {playlistPlaying && (
+                  <span className="mr-1 hidden md:inline-flex">
+                    <AudioWaveBars active className="text-accent" />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => playPlaylistFrom(playlistIdx - 1)}
+                  aria-label={isTr ? 'Önceki kelime' : 'Previous word'}
+                  className="w-9 h-9 rounded-xl border border-rule bg-paper text-ink-2 hover:text-ink hover:border-accent/50 flex items-center justify-center transition-colors"
+                >
+                  <SkipBack className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => playPlaylistFrom(playlistIdx + 1)}
+                  aria-label={isTr ? 'Sonraki kelime' : 'Next word'}
+                  className="w-9 h-9 rounded-xl border border-rule bg-paper text-ink-2 hover:text-ink hover:border-accent/50 flex items-center justify-center transition-colors"
+                >
+                  <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlaylistRate((r) => (r < 0.9 ? 0.94 : 0.76))}
+                  className="rounded-xl border border-rule bg-paper px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink hover:border-accent/50 min-h-[36px] tabular-nums whitespace-nowrap shrink-0"
+                >
+                  {playlistRate < 0.9 ? '0.8×' : '1.0×'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlaylistIncludeExample((v) => !v)}
+                  className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold min-h-[36px] whitespace-nowrap shrink-0 transition-colors ${
+                    playlistIncludeExample
+                      ? 'border-accent/40 bg-accent-soft text-accent-soft-ink'
+                      : 'border-rule bg-paper text-muted hover:text-ink'
+                  }`}
+                >
+                  {isTr ? (playlistIncludeExample ? 'Örnek: Açık' : 'Örnek: Kapalı') : (playlistIncludeExample ? 'Examples: On' : 'Examples: Off')}
+                </button>
+              </div>
+            </div>
+          )}
+
           {paginatedWords.length === 0 ? (
             <div className="rounded-xl border border-rule bg-paper-2 p-10 text-center space-y-3">
               <p className="text-sm font-semibold text-ink">
@@ -818,11 +1012,14 @@ export const VocabularyView: React.FC<VocabularyViewProps> = ({
                 const prog = data.vocabProgress[item.id];
                 const status: VocabStatus = prog?.status ?? 'new';
                 const bookmarked = Boolean(prog?.bookmarked);
+                const isNowPlaying = playlistPlaying && speakingWordId === item.id;
 
                 return (
                   <article
                     key={item.id}
-                    className="vocab-row p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start hover:bg-paper/65 transition-colors"
+                    className={`vocab-row p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start transition-colors ${
+                      isNowPlaying ? 'bg-accent-soft/35' : 'hover:bg-paper/65'
+                    }`}
                   >
                     {/* Headword + IPA + Meta */}
                     <div className="lg:col-span-3 space-y-1">

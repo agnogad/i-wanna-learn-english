@@ -154,7 +154,7 @@ export const WordLookupModal: React.FC<WordLookupModalProps> = ({ active, onClos
                   )}
                 </div>
                 <div className="flex items-baseline gap-2.5 flex-wrap">
-                  <h3 className="font-display text-2xl font-extrabold text-ink tracking-tight break-words">
+                  <h3 className="font-display text-2xl font-semibold text-ink tracking-tight break-words">
                     {result.word}
                   </h3>
                   {result.ipa && (

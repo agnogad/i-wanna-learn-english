@@ -38,9 +38,7 @@ import {
 import { PWAInstallButton } from './PWAInstallButton';
 import { speakText } from '../utils/speech';
 import {
-  ConversationSceneSvg,
-  GoalRewardBoxSvg,
-  IwleMascot,
+  PaletteSwatchGraphic,
   QuickPracticeTileArt,
   UiStylePreview,
 } from './IwleIllustrations';
@@ -98,6 +96,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [selectedHeatmapIdx, setSelectedHeatmapIdx] = useState<number | null>(null);
   const [showTimerPanel, setShowTimerPanel] = useState<boolean>(false);
   const [showThemePicker, setShowThemePicker] = useState<boolean>(false);
+  const [masteryTab, setMasteryTab] = useState<'cefr' | 'skills'>('cefr');
   const [wotdPlaying, setWotdPlaying] = useState<'normal' | 'slow' | null>(null);
   const activePaletteMeta = getPaletteMeta(data.palette);
   const activeStyleMeta = getUiStyleMeta(data.uiStyle);
@@ -185,6 +184,91 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return { name: t('dash.leagueSprout'), sub: t('dash.leagueSproutSub') };
   }, [stats.totalXp, t]);
   const dailyGoalReached = stats.todayActivity.xp >= data.reminder.dailyGoalXp;
+
+  // 7-Skill Studio Atlas (exact mastery across every learning dimension)
+  const skillAtlas = useMemo(() => {
+    const vocabMastered = ALL_VOCABULARY.filter(
+      (v) => data.vocabProgress[v.id]?.status === 'mastered'
+    ).length;
+    const grammarDone = ALL_GRAMMAR_LESSONS.filter(
+      (g) => data.grammarProgress[g.id]?.completed
+    ).length;
+    const listeningDone = LISTENING_VIDEOS.filter(
+      (v) => data.listeningProgress[v.id]?.completed
+    ).length;
+    const writingDone = WRITING_PROMPTS.filter(
+      (w) => data.writingDrafts[w.id]?.completed
+    ).length;
+
+    const rows = [
+      {
+        id: 'vocab',
+        label: isTr ? 'Kelime Hazinesi' : 'Vocabulary',
+        done: vocabMastered,
+        total: ALL_VOCABULARY.length,
+        onClick: () => onNavigate('vocabulary', preferredLevel),
+      },
+      {
+        id: 'grammar',
+        label: isTr ? 'Dilbilgisi' : 'Grammar',
+        done: grammarDone,
+        total: ALL_GRAMMAR_LESSONS.length,
+        onClick: () => onNavigate('grammar', preferredLevel),
+      },
+      {
+        id: 'reading',
+        label: isTr ? 'Okuma' : 'Reading',
+        done: data.completedReadings.length,
+        total: READING_PASSAGES.length,
+        onClick: () => onJumpToPractice('reading', preferredLevel),
+      },
+      {
+        id: 'listening',
+        label: isTr ? 'Dinleme' : 'Listening',
+        done: listeningDone,
+        total: LISTENING_VIDEOS.length,
+        onClick: () => onJumpToPractice('listening', preferredLevel),
+      },
+      {
+        id: 'dialogue',
+        label: isTr ? 'Diyalog Rolleri' : 'Roleplay Dialogues',
+        done: data.completedDialogues.length,
+        total: DIALOGUE_SCENARIOS.length,
+        onClick: () => onJumpToPractice('dialogue', preferredLevel),
+      },
+      {
+        id: 'writing',
+        label: isTr ? 'Yazma Atölyesi' : 'Writing Studio',
+        done: writingDone,
+        total: WRITING_PROMPTS.length,
+        onClick: () => onJumpToPractice('writing', preferredLevel),
+      },
+      {
+        id: 'shadowing',
+        label: isTr ? 'Gölgeleme' : 'Shadowing',
+        done: data.completedShadowing.length,
+        total: CURATED_SHADOWING.length,
+        onClick: () => onNavigate('shadowing', preferredLevel),
+      },
+    ];
+
+    return rows.map((r) => ({
+      ...r,
+      pct: Math.min(100, Math.round((r.done / Math.max(1, r.total)) * 100)),
+    }));
+  }, [
+    data.vocabProgress,
+    data.grammarProgress,
+    data.listeningProgress,
+    data.writingDrafts,
+    data.completedReadings.length,
+    data.completedDialogues.length,
+    data.completedShadowing.length,
+    isTr,
+    onNavigate,
+    onJumpToPractice,
+    preferredLevel,
+  ]);
 
   // Locally computed Focus & Weak-Spot Radar
   const focusRadar = useMemo(() => {
@@ -414,31 +498,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-6 md:space-y-8">
-      {/* Top Greeting + Peeking Mascot + Quick Utility Row */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="flex items-end justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink tracking-tight">
-              {greetingText}
-            </h1>
-            <p className="text-sm sm:text-base text-muted font-medium">
-              {stats.streak > 0 ? t('dash.subStreak') : t('dash.subFresh')}
-            </p>
-          </div>
-          {/* Mobile Mascot Peek (tapping opens companion theme switcher) */}
-          <button
-            type="button"
-            onClick={() => setShowThemePicker((v) => !v)}
-            aria-label={`${activePaletteMeta.companion} (${activePaletteMeta.name})`}
-            title={`${activePaletteMeta.companion} · ${activePaletteMeta.name}`}
-            className="md:hidden -mb-4 shrink-0 rounded-2xl focus-visible:outline-none"
-          >
-            <IwleMascot
-              palette={data.palette}
-              className="w-[74px] h-[68px]"
-              mood={dailyGoalReached ? 'cheer' : 'peek'}
-            />
-          </button>
+      {/* Top Editorial Masthead + Quick Utility Row */}
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-rule/75">
+        <div className="space-y-1.5">
+          <p className="eyebrow-label text-muted">
+            {new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : lang === 'ru' ? 'ru-RU' : 'en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            }).format(new Date())}
+            {' · '}
+            <span className="text-accent">
+              {data.placementResult ? `CEFR ${data.placementResult.cefr}` : levelLabel(preferredLevel)}
+            </span>
+          </p>
+          <h1 className="font-display text-3xl sm:text-[40px] font-semibold text-ink tracking-tight leading-[1.1]">
+            {greetingText}
+          </h1>
+          <p className="text-sm sm:text-[15px] text-muted">
+            {stats.streak > 0 ? t('dash.subStreak') : t('dash.subFresh')}
+          </p>
         </div>
 
         {/* Clean Single-Line Quick Utilities */}
@@ -528,28 +607,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     type="button"
                     onClick={() => setPalette(pal.id)}
                     aria-pressed={active}
-                    className={`w-full rounded-2xl border p-3 flex flex-col items-center text-center gap-1.5 transition-[border-color,background-color,transform] duration-150 surface-interactive min-h-[112px] ${
+                    className={`w-full rounded-xl border p-2.5 flex flex-col items-start text-left gap-2 transition-[border-color,background-color,transform] duration-150 surface-interactive min-h-[100px] ${
                       active
                         ? 'border-accent bg-accent-soft/55'
                         : 'border-rule bg-paper hover:border-accent/60'
                     }`}
                   >
-                    <IwleMascot
-                      palette={pal.id}
-                      mood={active ? 'cheer' : 'peek'}
-                      className="w-14 h-12"
+                    <PaletteSwatchGraphic
+                      surfaceSwatch={pal.surfaceSwatch}
+                      swatchSoft={pal.swatchSoft}
+                      swatch={pal.swatch}
+                      heroSwatch={pal.heroSwatch}
+                      className="w-full h-10"
                     />
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-ink/20"
-                        style={{ backgroundColor: pal.swatch }}
-                        aria-hidden="true"
-                      />
-                      <span className="text-xs font-bold text-ink">{pal.name}</span>
+                    <div className="w-full px-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0 ring-1 ring-ink/15"
+                          style={{ backgroundColor: pal.swatch }}
+                          aria-hidden="true"
+                        />
+                        <span className="text-xs font-semibold text-ink truncate">{pal.name}</span>
+                      </div>
+                      <span className="block text-[11px] text-muted leading-tight mt-0.5 truncate">
+                        {pal.subtitle}
+                      </span>
                     </div>
-                    <span className="text-[11px] text-muted leading-tight">
-                      {pal.companion} · {pal.species}
-                    </span>
                   </button>
                 </StaggerItem>
               );
@@ -596,129 +679,99 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Main Above-the-Fold Grid: Mobile Vertical Stack / Desktop 12-Col Split */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-start">
-        {/* Left/Primary Column (7 cols on Desktop): 3-Card Stat Strip + Deep Hero */}
+        {/* Left/Primary Column (7 cols on Desktop): 3-Card Metric Strip + Deep Editorial Hero */}
         <div className="lg:col-span-7 space-y-5">
-          {/* 3-Card Compact Stat Strip (Streak · XP · Level/League) */}
-          <div className="relative">
-            {/* Desktop Mascot peeking right above the third card (click to switch buddy/theme) */}
-            <button
-              type="button"
-              onClick={() => setShowThemePicker((v) => !v)}
-              aria-label={`Active companion: ${activePaletteMeta.companion} (${activePaletteMeta.name} theme). Click to switch color theme.`}
-              title={`${activePaletteMeta.companion} (${activePaletteMeta.name}) · Click to switch theme`}
-              className="hidden md:block absolute -top-[54px] right-6 hover:-translate-y-1 transition-transform rounded-2xl focus-visible:outline-none"
-            >
-              <IwleMascot
-                palette={data.palette}
-                className="w-[78px] h-[72px]"
-                mood={dailyGoalReached ? 'cheer' : 'peek'}
-              />
-            </button>
-
-            <StaggerList stagger={0.015} className="grid grid-cols-3 gap-3 sm:gap-4">
-              {/* Streak Card */}
-              <StaggerItem className="group rounded-2xl border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
-                <span className="w-10 h-10 rounded-xl bg-paper flex items-center justify-center mb-2">
-                  <Flame className="w-5 h-5 text-accent" aria-hidden="true" />
-                </span>
+          {/* 3-Card Editorial KPI Metric Strip (Streak · XP · CEFR / Standing) */}
+          <StaggerList stagger={0.015} className="grid grid-cols-3 gap-3 sm:gap-4">
+            {/* Streak Card */}
+            <StaggerItem className="group rounded-2xl border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] sm:text-xs font-medium text-muted">{t('dash.streak')}</span>
-                <span className="font-display text-2xl sm:text-[28px] font-bold text-ink tabular-nums leading-tight mt-0.5">
+                <Flame className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              </div>
+              <div className="mt-2.5">
+                <span className="font-display text-2xl sm:text-[30px] font-semibold text-ink tabular-nums leading-none block">
                   <AnimatedNumber value={stats.streak} />
                 </span>
-                <span className="text-[11px] text-muted">
+                <span className="text-[11px] text-muted mt-1 block">
                   {stats.streak === 1 ? t('dash.day') : t('dash.days')}
                 </span>
-              </StaggerItem>
+              </div>
+            </StaggerItem>
 
-              {/* XP Card */}
-              <StaggerItem className="group rounded-2xl border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col items-center text-center">
-                <span className="w-10 h-10 rounded-xl bg-paper flex items-center justify-center mb-2">
-                  <Zap className="w-5 h-5 text-ink-2" aria-hidden="true" />
-                </span>
+            {/* XP Card */}
+            <StaggerItem className="group rounded-2xl border border-rule bg-paper-2 surface-card p-3.5 sm:p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] sm:text-xs font-medium text-muted">XP</span>
-                <span className="font-display text-2xl sm:text-[28px] font-bold text-ink tabular-nums leading-tight mt-0.5">
+                <Zap className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+              </div>
+              <div className="mt-2.5">
+                <span className="font-display text-2xl sm:text-[30px] font-semibold text-ink tabular-nums leading-none block">
                   <AnimatedNumber value={stats.totalXp} />
                 </span>
-                <span className="text-[11px] text-muted">{t('dash.totalXp')}</span>
-              </StaggerItem>
+                <span className="text-[11px] text-muted mt-1 block">{t('dash.totalXp')}</span>
+              </div>
+            </StaggerItem>
 
-              {/* League / CEFR Card (Interactive -> Placement Test) */}
-              <StaggerItem className="h-full">
-                <button
-                  type="button"
-                  onClick={onOpenPlacement}
-                  className="group w-full h-full rounded-2xl border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col items-center text-center hover:border-accent/60"
-                >
-                  <span className="w-10 h-10 rounded-xl bg-accent-soft flex items-center justify-center mb-2">
-                    <Trophy className="w-5 h-5 text-accent" aria-hidden="true" />
-                  </span>
+            {/* CEFR / Standing Card (Interactive -> Placement Test) */}
+            <StaggerItem className="h-full">
+              <button
+                type="button"
+                onClick={onOpenPlacement}
+                className="group w-full h-full rounded-2xl border border-rule bg-paper-2 surface-interactive p-3.5 sm:p-5 flex flex-col justify-between text-left hover:border-accent/60"
+              >
+                <div className="w-full flex items-center justify-between gap-2">
                   <span className="text-[11px] sm:text-xs font-medium text-muted">
                     {data.placementResult ? 'CEFR' : t('dash.league')}
                   </span>
-                  <span className="font-display text-2xl sm:text-[28px] font-bold text-ink leading-tight mt-0.5">
+                  <Trophy className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                </div>
+                <div className="mt-2.5">
+                  <span className="font-display text-2xl sm:text-[30px] font-semibold text-ink leading-none block truncate">
                     {data.placementResult ? data.placementResult.cefr : league.name}
                   </span>
-                  <span className="text-[11px] text-accent font-semibold">
+                  <span className="text-[11px] text-accent font-medium mt-1 block truncate">
                     {data.placementResult ? t('dash.retakeCheck') : league.sub}
                   </span>
-                </button>
-              </StaggerItem>
-            </StaggerList>
-          </div>
+                </div>
+              </button>
+            </StaggerItem>
+          </StaggerList>
 
-          {/* Dominant Visual Anchor: Deep Palette Hero "Continue Learning" Card */}
+          {/* Dominant Visual Anchor: Deep Palette Editorial "Continue Learning" Card */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.34, delay: 0.08, ease: EASE_OUT_EXPO }}
-            className="forest-card relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7"
+            transition={{ duration: 0.3, delay: 0.06, ease: EASE_OUT_EXPO }}
+            className="forest-card relative overflow-hidden rounded-2xl p-5 sm:p-7"
           >
-            <div className="relative z-10 flex items-end justify-between gap-3">
-              <div className="space-y-4 flex-1 min-w-0 max-w-md">
+            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-5 items-end">
+              <div className="sm:col-span-7 space-y-4 min-w-0">
                 <div>
-                  <p className="text-xs font-semibold text-[var(--hero-kicker)]">
-                    {t('dash.continueLearning')}
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--hero-kicker)]">
+                    {t('dash.continueLearning')} · {continueTarget.lesson.cefr}
                   </p>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-white leading-snug mt-1.5">
+                  <h2 className="font-display text-2xl sm:text-[26px] font-semibold text-white leading-snug mt-1.5">
                     {continueTarget.lesson.title}
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/75 mt-1">
-                    {t('common.unit')} {continueTarget.lesson.order} · {continueTarget.lesson.cefr} · {continueTarget.lesson.questions.length} {t('common.questions')}
+                  <p className="text-xs sm:text-sm text-white/75 mt-1.5">
+                    {t('common.unit')} {continueTarget.lesson.order} · {continueTarget.lesson.questions.length} {t('common.questions')}
                   </p>
                 </div>
 
-                {/* Theme-Adaptive Animated Progress Bar with Inline Percentage Thumb Badge */}
-                <div className="space-y-2 max-w-xs pt-1">
-                  <div className="relative h-3.5 w-full rounded-full bg-white/18 p-0.5 flex items-center">
-                    {continueTarget.progressPct > 0 && (
-                      <div className="h-full w-full rounded-full overflow-hidden">
-                        <AnimatedProgressFill
-                          percent={continueTarget.progressPct}
-                          className="hero-progress-bar"
-                        />
-                      </div>
-                    )}
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.35, delay: 0.16, ease: EASE_OUT_EXPO }}
-                      style={
-                        continueTarget.progressPct <= 8
-                          ? { left: '0%' }
-                          : continueTarget.progressPct >= 92
-                            ? { right: '0%' }
-                            : { left: `${continueTarget.progressPct}%`, transform: 'translateX(-50%)' }
-                      }
-                      className="hero-progress-thumb absolute px-2 py-0.5 rounded-full text-[10px] font-display font-extrabold text-white shadow-sm tabular-nums leading-none"
-                    >
-                      {continueTarget.progressPct}%
-                    </motion.span>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-white/75 tabular-nums">
+                {/* Clean Architectural Progress Track */}
+                <div className="space-y-1.5 max-w-sm pt-0.5">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-white/80 tabular-nums">
                     <span>{t('dash.trackMastery')}</span>
                     <span>
-                      {continueTarget.completedInTrack}/{continueTarget.totalInTrack} {t('common.units')}
+                      {continueTarget.completedInTrack}/{continueTarget.totalInTrack} {t('common.units')} · {continueTarget.progressPct}%
                     </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
+                    <AnimatedProgressFill
+                      percent={continueTarget.progressPct}
+                      className="hero-progress-bar"
+                    />
                   </div>
                 </div>
 
@@ -726,24 +779,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onJumpToGrammar(continueTarget.lesson.id)}
-                    className="group btn-meadow inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold min-h-[44px]"
+                    className="group btn-meadow inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold min-h-[44px]"
                   >
                     <span>{t('dash.continueBtn')}</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('grammar', preferredLevel)}
-                    className="inline-flex items-center justify-center rounded-full bg-white/12 hover:bg-white/20 border border-white/15 px-4 py-2.5 text-xs font-semibold text-white transition-colors min-h-[44px]"
+                    className="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/18 border border-white/15 px-4 py-2.5 text-xs font-medium text-white transition-colors min-h-[44px]"
                   >
                     {t('dash.viewPath')}
                   </button>
                 </div>
               </div>
 
-              {/* Conversation Illustration on bottom-right */}
-              <div className="shrink-0 -mr-2 -mb-5 sm:-mb-7">
-                <ConversationSceneSvg palette={data.palette} className="w-28 h-24 sm:w-44 sm:h-36" />
+              {/* Editorial Unit Formula & Focus Brief (Replaces cartoon illustration) */}
+              <div className="hidden sm:flex sm:col-span-5 flex-col justify-between gap-2.5 rounded-xl bg-white/[0.06] border border-white/12 p-4 backdrop-blur-[2px]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-white/60">
+                  {t('common.unit')} {String(continueTarget.lesson.order).padStart(2, '0')} · {continueTarget.lesson.category}
+                </span>
+                <p className="font-mono text-xs text-[var(--hero-kicker)] leading-relaxed">
+                  {continueTarget.lesson.formula}
+                </p>
+                <p className="text-xs text-white/70 leading-relaxed line-clamp-3">
+                  {continueTarget.lesson.summary}
+                </p>
               </div>
             </div>
           </motion.div>
@@ -794,7 +855,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       className="goal-ring-fill"
                     />
                   </svg>
-                  <span className="absolute font-mono text-[11px] font-extrabold text-ink tabular-nums">
+                  <span className="absolute font-mono text-[11px] font-semibold text-ink tabular-nums">
                     {stats.dailyGoalPct}%
                   </span>
                 </div>
@@ -825,11 +886,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="relative flex flex-col items-center shrink-0">
+              <div className="relative flex flex-col items-end shrink-0">
                 <CelebrationBurst active={dailyGoalReached} />
-                <GoalRewardBoxSvg palette={data.palette} className="w-12 h-12" reached={dailyGoalReached} />
-                <span className="font-mono text-[10px] font-semibold text-muted tabular-nums -mt-1">
-                  +{data.reminder.dailyGoalXp} XP
+                <span className="font-mono text-xs font-semibold text-ink tabular-nums">
+                  {stats.todayActivity.xp} / {data.reminder.dailyGoalXp}
+                </span>
+                <span className="font-mono text-[10px] text-muted uppercase tracking-wide mt-0.5">
+                  XP
                 </span>
               </div>
             </div>
@@ -840,7 +903,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowTimerPanel((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-ink hover:text-accent transition-colors min-h-[36px]"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-accent transition-colors min-h-[36px]"
                 >
                   <Timer className={`w-4 h-4 text-accent ${sprintRunning ? 'animate-spin' : ''}`} style={sprintRunning ? { animationDuration: '8s' } : undefined} aria-hidden="true" />
                   <span>{t('dash.focusTimer')}</span>
@@ -854,7 +917,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       setSprintNotice(null);
                       setSprintRunning((r) => !r);
                     }}
-                    className="inline-flex items-center gap-1 rounded-full bg-accent-soft text-accent-soft-ink px-3 py-1.5 text-xs font-bold hover:opacity-90 min-h-[36px]"
+                    className="inline-flex items-center gap-1 rounded-xl bg-accent-soft text-accent-soft-ink px-3 py-1.5 text-xs font-semibold hover:opacity-90 min-h-[36px]"
                   >
                     {sprintRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     <span>{sprintRunning ? t('common.pause') : t('common.start')}</span>
@@ -924,7 +987,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <p className="font-mono text-[11px] font-semibold text-accent tabular-nums">
                       {t('mix.badge')} · ~5 {t('common.min')}
                     </p>
-                    <p className="font-display text-base font-extrabold text-ink leading-snug group-hover:text-accent transition-colors">
+                    <p className="font-display text-base font-semibold text-ink leading-snug group-hover:text-accent transition-colors">
                       {t('mix.title')}
                     </p>
                     <p className="text-xs text-muted leading-relaxed">
@@ -1068,16 +1131,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onJumpToPractice('exam', preferredLevel)}
-          className="group rounded-2xl border border-rule bg-paper-2 surface-interactive p-5 text-left flex items-center justify-between gap-4 hover:border-accent/60"
+          className="group rounded-2xl border border-rule bg-paper-2 surface-interactive p-5 sm:p-6 text-left flex items-center justify-between gap-4 hover:border-accent/60"
         >
-          <div className="space-y-1 min-w-0">
-            <p className="text-xs font-semibold text-accent">
+          <div className="space-y-1.5 min-w-0">
+            <p className="eyebrow-label text-accent">
               {isTr ? 'IELTS · TOEFL · YDS Deneme Modu' : 'IELTS · TOEFL · YDS Mock Mode'}
             </p>
-            <h3 className="font-display text-base sm:text-lg font-bold text-ink group-hover:text-accent transition-colors">
+            <h3 className="font-display text-lg sm:text-xl font-semibold text-ink group-hover:text-accent transition-colors leading-snug">
               {isTr ? 'Süreli Sınav Simülatörü' : 'Timed Exam Simulator'}
             </h3>
-            <p className="text-xs text-muted leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-muted leading-relaxed">
               {data.examHistory.length > 0
                 ? isTr
                   ? `Son skor: IELTS ${data.examHistory[0].ieltsBand.toFixed(1)} · YDS ${data.examHistory[0].ydsScore}/100 · CEFR ${data.examHistory[0].cefr}`
@@ -1087,7 +1150,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : 'Test Vocabulary, Grammar, Reading & Listening for an instant band scorecard.'}
             </p>
           </div>
-          <span className="shrink-0 w-10 h-10 rounded-xl bg-accent-soft text-accent-soft-ink flex items-center justify-center group-hover:bg-accent group-hover:text-accent-ink transition-colors">
+          <span className="shrink-0 w-10 h-10 rounded-xl border border-rule/80 bg-paper text-ink-2 flex items-center justify-center group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink transition-colors">
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </span>
         </button>
@@ -1095,22 +1158,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onJumpToReferenceTab('phonetics')}
-          className="group rounded-2xl border border-rule bg-paper-2 surface-interactive p-5 text-left flex items-center justify-between gap-4 hover:border-accent/60"
+          className="group rounded-2xl border border-rule bg-paper-2 surface-interactive p-5 sm:p-6 text-left flex items-center justify-between gap-4 hover:border-accent/60"
         >
-          <div className="space-y-1 min-w-0">
-            <p className="text-xs font-semibold text-accent">
-              {isTr ? '44 IPA Sesi · Bağlantılı Konuşma · Tekerlemeler' : '44 IPA Sounds · Connected Speech · Twisters'}
+          <div className="space-y-1.5 min-w-0">
+            <p className="eyebrow-label text-accent">
+              {isTr ? '44 IPA Sesi · Bağlantılı Konuşma' : '44 IPA Sounds · Connected Speech'}
             </p>
-            <h3 className="font-display text-base sm:text-lg font-bold text-ink group-hover:text-accent transition-colors">
+            <h3 className="font-display text-lg sm:text-xl font-semibold text-ink group-hover:text-accent transition-colors leading-snug">
               {isTr ? 'İnteraktif IPA Fonetik Stüdyosu' : 'Interactive IPA Phonetics Lab'}
             </h3>
-            <p className="text-xs text-muted leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-muted leading-relaxed">
               {isTr
                 ? 'Ağız-dil ipuçları, gonna/wanna doğal konuşma akışı ve sesli kulak testi.'
                 : 'Mouth placement tips, natural speech reductions (gonna/wanna), and ear quiz.'}
             </p>
           </div>
-          <span className="shrink-0 w-10 h-10 rounded-xl bg-accent-soft text-accent-soft-ink flex items-center justify-center group-hover:bg-accent group-hover:text-accent-ink transition-colors">
+          <span className="shrink-0 w-10 h-10 rounded-xl border border-rule/80 bg-paper text-ink-2 flex items-center justify-center group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink transition-colors">
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </span>
         </button>
@@ -1120,9 +1183,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
         {/* Word of the Day — Editorial Lexicon Plate */}
         <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-rule-2">
-              <span className="text-xs font-semibold text-accent">
+              <span className="eyebrow-label text-accent">
                 {t('dash.wordOfDay')}
               </span>
               <span className="font-mono text-[11px] text-muted">
@@ -1131,10 +1194,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <div className="flex items-baseline gap-3 flex-wrap pt-0.5">
-              <h3 className="font-display text-3xl sm:text-[34px] font-extrabold text-ink tracking-tight leading-none">
+              <h3 className="font-display text-3xl sm:text-[38px] font-semibold text-ink tracking-tight leading-none">
                 {wordOfTheDay.word}
               </h3>
-              <span className="font-mono text-xs sm:text-sm text-muted">
+              <span className="font-mono text-xs sm:text-sm text-accent">
                 {wordOfTheDay.ipa}
               </span>
             </div>
@@ -1142,9 +1205,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <p className="text-sm sm:text-[15px] text-ink-2 leading-relaxed">
               {wordOfTheDay.definition}
             </p>
-            <p className="text-sm italic text-muted border-t border-rule-2 pt-3 leading-relaxed">
+            <blockquote className="rounded-xl border border-rule-2 bg-paper px-4 py-3 text-sm sm:text-[15px] italic text-ink-2 leading-relaxed">
               “{wordOfTheDay.example}”
-            </p>
+            </blockquote>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1158,7 +1221,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onError: () => setWotdPlaying(null),
                 });
               }}
-              className="btn-meadow inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold min-h-[42px]"
+              className="btn-meadow inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold min-h-[42px]"
             >
               {wotdPlaying === 'normal' ? <AudioWaveBars active /> : <Volume2 className="w-4 h-4" />}
               <span>{t('common.listen')}</span>
@@ -1387,52 +1450,114 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* CEFR Proficiency Breakdown */}
+        {/* CEFR Proficiency Breakdown / 7-Skill Studio Atlas */}
         <div className="lg:col-span-5 rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div>
-            <h2 className="font-display text-lg font-bold text-ink">{t('dash.cefrMastery')}</h2>
-            <p className="text-xs text-muted mt-0.5">
-              {t('dash.cefrMasterySub')}
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="font-display text-lg font-bold text-ink">
+                {masteryTab === 'cefr'
+                  ? t('dash.cefrMastery')
+                  : isTr
+                    ? '7 Beceri Haritası'
+                    : '7-Skill Studio Atlas'}
+              </h2>
+              <p className="text-xs text-muted mt-0.5">
+                {masteryTab === 'cefr'
+                  ? t('dash.cefrMasterySub')
+                  : isTr
+                    ? 'Tüm stüdyolardaki tamamlanma durumun'
+                    : 'Completion across every study studio'}
+              </p>
+            </div>
+
+            <div className="inline-flex items-center rounded-xl border border-rule bg-paper p-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setMasteryTab('cefr')}
+                className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  masteryTab === 'cefr'
+                    ? 'bg-accent text-accent-ink'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                CEFR
+              </button>
+              <button
+                type="button"
+                onClick={() => setMasteryTab('skills')}
+                className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  masteryTab === 'skills'
+                    ? 'bg-accent text-accent-ink'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                {isTr ? '7 Beceri' : '7 Skills'}
+              </button>
+            </div>
           </div>
 
-          <div className="divide-y divide-rule-2">
-            {levelBreakdown.map((tier) => (
-              <div key={tier.key} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
-                <div className="flex items-baseline justify-between gap-2">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-sm font-bold text-ink">{tier.label}</span>
-                    <span className="font-mono text-xs text-muted">{tier.cefr}</span>
+          {masteryTab === 'cefr' ? (
+            <div className="divide-y divide-rule-2">
+              {levelBreakdown.map((tier) => (
+                <div key={tier.key} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-sm font-bold text-ink">{tier.label}</span>
+                      <span className="font-mono text-xs text-muted">{tier.cefr}</span>
+                    </div>
+                    <span className="font-mono text-sm font-bold text-accent tabular-nums">
+                      <AnimatedNumber value={tier.overallPct} format={(v) => `${v}%`} />
+                    </span>
                   </div>
-                  <span className="font-mono text-sm font-bold text-accent tabular-nums">
-                    <AnimatedNumber value={tier.overallPct} format={(v) => `${v}%`} />
-                  </span>
-                </div>
 
-                <div className="h-2 w-full rounded-full bg-paper-3 overflow-hidden">
-                  <AnimatedProgressFill percent={tier.overallPct} className="bg-accent" />
-                </div>
+                  <div className="h-2 w-full rounded-full bg-paper-3 overflow-hidden">
+                    <AnimatedProgressFill percent={tier.overallPct} className="bg-accent" />
+                  </div>
 
-                <div className="flex items-center justify-between text-[11px] text-muted tabular-nums">
-                  <span>
-                    {t('dash.tierCounts', {
-                      wordsDone: tier.wordsMastered,
-                      wordsTotal: tier.totalWords,
-                      grammarDone: tier.grammarDone,
-                      grammarTotal: tier.totalGrammar,
-                    })}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('grammar', tier.key)}
-                    className="font-bold text-accent hover:underline"
-                  >
-                    {t('common.open')}
-                  </button>
+                  <div className="flex items-center justify-between text-[11px] text-muted tabular-nums">
+                    <span>
+                      {t('dash.tierCounts', {
+                        wordsDone: tier.wordsMastered,
+                        wordsTotal: tier.totalWords,
+                        grammarDone: tier.grammarDone,
+                        grammarTotal: tier.totalGrammar,
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('grammar', tier.key)}
+                      className="font-bold text-accent hover:underline"
+                    >
+                      {t('common.open')}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="divide-y divide-rule-2">
+              {skillAtlas.map((row) => (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={row.onClick}
+                  className="group w-full py-2.5 first:pt-0 last:pb-0 text-left space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-ink group-hover:text-accent transition-colors">
+                      {row.label}
+                    </span>
+                    <span className="font-mono text-[11px] text-muted tabular-nums">
+                      {row.done}/{row.total} · {row.pct}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-paper-3 overflow-hidden">
+                    <AnimatedProgressFill percent={row.pct} className="bg-accent" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

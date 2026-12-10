@@ -3,6 +3,10 @@ import { EXTRA_SHADOWING } from './shadowingExtra';
 import { SUPREME_SHADOWING } from './shadowingSupreme';
 import { ULTRA_SHADOWING } from './shadowingUltra';
 import { APEX_SHADOWING } from './shadowingApex';
+import { HORIZON_SHADOWING } from './shadowingHorizon';
+import { ATLAS_SHADOWING } from './shadowingAtlas';
+import { MERIDIAN_SHADOWING_A } from './shadowingMeridianA';
+import { MERIDIAN_SHADOWING_B } from './shadowingMeridianB';
 
 export const CURATED_SHADOWING: ShadowingLesson[] = [
   // BEGINNER (A1-A2)
@@ -377,6 +381,10 @@ export const CURATED_SHADOWING: ShadowingLesson[] = [
   ...SUPREME_SHADOWING,
   ...ULTRA_SHADOWING,
   ...APEX_SHADOWING,
+  ...HORIZON_SHADOWING,
+  ...ATLAS_SHADOWING,
+  ...MERIDIAN_SHADOWING_A,
+  ...MERIDIAN_SHADOWING_B,
 ];
 
 /** Extracts an 11-char YouTube video ID from standard URLs, shorts, embeds, or raw IDs */

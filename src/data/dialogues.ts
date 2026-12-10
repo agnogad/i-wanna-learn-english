@@ -5,6 +5,16 @@ import { SUPREME_DIALOGUE_SCENARIOS } from './dialoguesSupreme';
 import { PLUS_DIALOGUE_SCENARIOS } from './dialoguesPlus';
 import { ULTRA_DIALOGUE_SCENARIOS } from './dialoguesUltra';
 import { APEX_DIALOGUE_SCENARIOS } from './dialoguesApex';
+import { HORIZON_DIALOGUE_SCENARIOS } from './dialoguesHorizon';
+import { ATLAS_BEGINNER_DIALOGUES } from './dialoguesAtlasBeginner';
+import { ATLAS_INTERMEDIATE_DIALOGUES } from './dialoguesAtlasIntermediate';
+import { ATLAS_ADVANCED_DIALOGUES } from './dialoguesAtlasAdvanced';
+import { MERIDIAN_BEGINNER_DIALOGUES_A } from './dialoguesMeridianBeginnerA';
+import { MERIDIAN_BEGINNER_DIALOGUES_B } from './dialoguesMeridianBeginnerB';
+import { MERIDIAN_INTERMEDIATE_DIALOGUES_A } from './dialoguesMeridianIntermediateA';
+import { MERIDIAN_INTERMEDIATE_DIALOGUES_B } from './dialoguesMeridianIntermediateB';
+import { MERIDIAN_ADVANCED_DIALOGUES_A } from './dialoguesMeridianAdvancedA';
+import { MERIDIAN_ADVANCED_DIALOGUES_B } from './dialoguesMeridianAdvancedB';
 
 export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   // ================= BEGINNER (A1–A2) =================
@@ -1410,4 +1420,14 @@ export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   ...PLUS_DIALOGUE_SCENARIOS,
   ...ULTRA_DIALOGUE_SCENARIOS,
   ...APEX_DIALOGUE_SCENARIOS,
+  ...HORIZON_DIALOGUE_SCENARIOS,
+  ...ATLAS_BEGINNER_DIALOGUES,
+  ...ATLAS_INTERMEDIATE_DIALOGUES,
+  ...ATLAS_ADVANCED_DIALOGUES,
+  ...MERIDIAN_BEGINNER_DIALOGUES_A,
+  ...MERIDIAN_BEGINNER_DIALOGUES_B,
+  ...MERIDIAN_INTERMEDIATE_DIALOGUES_A,
+  ...MERIDIAN_INTERMEDIATE_DIALOGUES_B,
+  ...MERIDIAN_ADVANCED_DIALOGUES_A,
+  ...MERIDIAN_ADVANCED_DIALOGUES_B,
 ];

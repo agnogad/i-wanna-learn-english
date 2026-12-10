@@ -294,20 +294,8 @@ export const AudioWaveBars: React.FC<{ active?: boolean; className?: string }> =
 );
 
 /**
- * Tasteful theme-colored micro celebration burst for completed quizzes, streaks, and milestones.
+ * Tasteful, restrained accent ring pulse for completed quizzes, streaks, and milestones.
  */
-const BURST_PARTICLES = [
-  { x: -44, y: -32, r: -25, delay: 0, size: 7, color: 'var(--color-accent)' },
-  { x: -22, y: -48, r: 18, delay: 0.02, size: 6, color: '#fbbf24' },
-  { x: 0, y: -52, r: -10, delay: 0.015, size: 8, color: 'var(--hero-bar-to)' },
-  { x: 24, y: -46, r: 30, delay: 0.03, size: 6, color: '#fb7185' },
-  { x: 46, y: -30, r: -35, delay: 0.01, size: 7, color: 'var(--color-accent)' },
-  { x: -48, y: -4, r: 45, delay: 0.04, size: 5, color: '#38bdf8' },
-  { x: 48, y: -4, r: -40, delay: 0.03, size: 5, color: '#fbbf24' },
-  { x: -32, y: 18, r: 22, delay: 0.045, size: 6, color: 'var(--hero-bar-to)' },
-  { x: 34, y: 16, r: -22, delay: 0.04, size: 6, color: '#a78bfa' },
-];
-
 export const CelebrationBurst: React.FC<{ active: boolean; className?: string }> = ({
   active,
   className = '',
@@ -318,31 +306,13 @@ export const CelebrationBurst: React.FC<{ active: boolean; className?: string }>
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible ${className}`}
       >
-        {BURST_PARTICLES.map((p, i) => (
-          <motion.span
-            key={i}
-            initial={{ opacity: 0, scale: 0, x: 0, y: 0, rotate: 0 }}
-            animate={{
-              opacity: [0, 1, 1, 0],
-              scale: [0.3, 1.15, 0.9, 0.4],
-              x: p.x,
-              y: p.y,
-              rotate: p.r,
-            }}
-            exit={{ opacity: 0 }}
-            transition={{
-              duration: 0.78,
-              delay: p.delay,
-              ease: EASE_OUT_EXPO,
-            }}
-            style={{
-              width: p.size,
-              height: p.size,
-              backgroundColor: p.color,
-            }}
-            className="absolute rounded-full"
-          />
-        ))}
+        <motion.span
+          initial={{ opacity: 0.45, scale: 0.6 }}
+          animate={{ opacity: 0, scale: 1.75 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+          className="w-10 h-10 rounded-full border border-accent/65"
+        />
       </div>
     )}
   </AnimatePresence>

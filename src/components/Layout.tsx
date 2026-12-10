@@ -267,7 +267,7 @@ export const Layout: React.FC<LayoutProps> = ({
             className="inline-flex items-center gap-2 text-ink whitespace-nowrap shrink-0 min-h-[44px] pr-1"
           >
             <IwleLogoMark className="w-6 h-6 shrink-0" palette={palette} />
-            <span className="font-display font-bold text-[16px] tracking-tight leading-none">
+            <span className="font-display font-semibold text-[17px] tracking-tight leading-none">
               IWLE
             </span>
           </button>
@@ -335,8 +335,12 @@ export const Layout: React.FC<LayoutProps> = ({
             className="group inline-flex items-center gap-2.5 text-ink whitespace-nowrap shrink-0 rounded-lg py-1 hover:text-accent transition-colors"
           >
             <IwleLogoMark className="w-7 h-7 shrink-0" palette={palette} />
-            <span className="font-display text-[18px] font-bold tracking-tight leading-none">
+            <span className="font-display text-[19px] font-semibold tracking-tight leading-none">
               IWLE
+            </span>
+            <span className="hidden lg:inline-block w-px h-3.5 bg-rule mx-0.5" aria-hidden="true" />
+            <span className="hidden lg:inline font-mono text-[10px] uppercase tracking-[0.12em] text-muted leading-none">
+              Studio
             </span>
           </button>
 
@@ -560,12 +564,12 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Mobile Floating Navigation Dock (Lifted cleanly above bottom edge + safe area) */}
+      {/* Mobile Floating Navigation Dock (Crisp architectural studio bar) */}
       <nav
         aria-label="Mobile navigation"
         className="mobile-dock-shell md:hidden fixed inset-x-0 z-40 px-3.5 pointer-events-none"
       >
-        <div className="mobile-dock pointer-events-auto mx-auto max-w-[408px] h-[62px] rounded-full border border-rule/85 bg-paper-2/95 backdrop-blur-md transform-gpu grid grid-cols-5 items-center p-1.5">
+        <div className="mobile-dock pointer-events-auto mx-auto max-w-[412px] h-[60px] rounded-2xl border border-rule/85 bg-paper-2/95 backdrop-blur-md transform-gpu grid grid-cols-5 items-center p-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -573,11 +577,11 @@ export const Layout: React.FC<LayoutProps> = ({
               <motion.button
                 key={item.id}
                 type="button"
-                whileTap={{ scale: 0.94 }}
+                whileTap={{ scale: 0.96 }}
                 transition={SNAPPY_SPRING}
                 onClick={() => onSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`no-press relative h-full flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${
+                className={`no-press relative h-full flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors ${
                   isActive
                     ? 'text-accent-ink'
                     : 'text-muted hover:text-ink'
@@ -587,12 +591,12 @@ export const Layout: React.FC<LayoutProps> = ({
                   <motion.span
                     layoutId="mobile-nav-active-pill"
                     transition={TAB_SPRING}
-                    className="mobile-dock-pill absolute inset-0 rounded-full bg-accent shadow-[0_4px_12px_-3px_var(--btn-shadow)]"
+                    className="mobile-dock-pill absolute inset-0 rounded-xl bg-accent"
                   />
                 )}
                 <Icon
-                  className={`relative z-10 w-[18px] h-[18px] shrink-0 transition-transform ${
-                    isActive ? 'stroke-[2.25]' : 'stroke-[1.85]'
+                  className={`relative z-10 w-[17px] h-[17px] shrink-0 transition-transform ${
+                    isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'
                   }`}
                   aria-hidden="true"
                 />

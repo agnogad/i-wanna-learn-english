@@ -7,6 +7,14 @@ import {
   APEX_MINIMAL_PAIRS,
   APEX_PRONUNCIATION_TRAPS,
 } from './referenceApex';
+import {
+  ATLAS_MINIMAL_PAIRS,
+  ATLAS_PRONUNCIATION_TRAPS,
+} from './pronunciationAtlas';
+import {
+  MERIDIAN_MINIMAL_PAIRS,
+  MERIDIAN_PRONUNCIATION_TRAPS,
+} from './pronunciationMeridian';
 
 export const MINIMAL_PAIRS: MinimalPairEntry[] = [
   // VOWELS
@@ -550,6 +558,8 @@ export const MINIMAL_PAIRS: MinimalPairEntry[] = [
   },
   ...ULTRA_MINIMAL_PAIRS,
   ...APEX_MINIMAL_PAIRS,
+  ...ATLAS_MINIMAL_PAIRS,
+  ...MERIDIAN_MINIMAL_PAIRS,
 ];
 
 export const PRONUNCIATION_TRAPS: PronunciationTrapEntry[] = [
@@ -884,4 +894,6 @@ export const PRONUNCIATION_TRAPS: PronunciationTrapEntry[] = [
   },
   ...ULTRA_PRONUNCIATION_TRAPS,
   ...APEX_PRONUNCIATION_TRAPS,
+  ...ATLAS_PRONUNCIATION_TRAPS,
+  ...MERIDIAN_PRONUNCIATION_TRAPS,
 ];

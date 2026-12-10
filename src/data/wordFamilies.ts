@@ -1,6 +1,8 @@
 import type { WordFamilyEntry } from '../types';
 import { ULTRA_WORD_FAMILIES } from './referenceUltra';
 import { APEX_WORD_FAMILIES } from './referenceApex';
+import { ATLAS_WORD_FAMILIES } from './wordFamiliesAtlas';
+import { MERIDIAN_WORD_FAMILIES } from './wordFamiliesMeridian';
 
 export const WORD_FAMILIES: WordFamilyEntry[] = [
   // BEGINNER (A2) — 15 foundational high-frequency families
@@ -1147,4 +1149,6 @@ export const WORD_FAMILIES: WordFamilyEntry[] = [
   },
   ...ULTRA_WORD_FAMILIES,
   ...APEX_WORD_FAMILIES,
+  ...ATLAS_WORD_FAMILIES,
+  ...MERIDIAN_WORD_FAMILIES,
 ];

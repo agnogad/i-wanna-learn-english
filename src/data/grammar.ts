@@ -20,6 +20,11 @@ import {
   APEX_BEGINNER_GRAMMAR,
   APEX_INTERMEDIATE_GRAMMAR,
 } from './grammarApex';
+import {
+  HORIZON_ADVANCED_GRAMMAR,
+  HORIZON_BEGINNER_GRAMMAR,
+  HORIZON_INTERMEDIATE_GRAMMAR,
+} from './grammarHorizon';
 import { BONUS_BEGINNER_QUESTIONS } from './grammarQuestionsBonusBeginner';
 import { BONUS_INTERMEDIATE_QUESTIONS } from './grammarQuestionsBonusIntermediate';
 import { BONUS_ADVANCED_QUESTIONS } from './grammarQuestionsBonusAdvanced';
@@ -29,6 +34,21 @@ import { PLUS_ADVANCED_QUESTIONS } from './grammarQuestionsPlusAdvanced';
 import { MASTER_BEGINNER_QUESTIONS } from './grammarQuestionsMasterBeginner';
 import { MASTER_INTERMEDIATE_QUESTIONS } from './grammarQuestionsMasterIntermediate';
 import { MASTER_ADVANCED_QUESTIONS } from './grammarQuestionsMasterAdvanced';
+import { ATLAS_BEGINNER_GRAMMAR } from './grammarAtlasBeginner';
+import { ATLAS_INTERMEDIATE_GRAMMAR } from './grammarAtlasIntermediate';
+import { ATLAS_ADVANCED_GRAMMAR } from './grammarAtlasAdvanced';
+import { ATLAS_BEGINNER_QUESTIONS } from './grammarQuestionsAtlasBeginner';
+import { ATLAS_INTERMEDIATE_QUESTIONS } from './grammarQuestionsAtlasIntermediate';
+import { ATLAS_ADVANCED_QUESTIONS } from './grammarQuestionsAtlasAdvanced';
+import { GRAMMAR_MERIDIAN_BEGINNER_A } from './grammarMeridianBeginnerA';
+import { GRAMMAR_MERIDIAN_BEGINNER_B } from './grammarMeridianBeginnerB';
+import { GRAMMAR_MERIDIAN_INTERMEDIATE_A } from './grammarMeridianIntermediateA';
+import { GRAMMAR_MERIDIAN_INTERMEDIATE_B } from './grammarMeridianIntermediateB';
+import { GRAMMAR_MERIDIAN_ADVANCED_A } from './grammarMeridianAdvancedA';
+import { GRAMMAR_MERIDIAN_ADVANCED_B } from './grammarMeridianAdvancedB';
+import { MERIDIAN_BEGINNER_QUESTIONS } from './grammarQuestionsMeridianBeginner';
+import { MERIDIAN_INTERMEDIATE_QUESTIONS } from './grammarQuestionsMeridianIntermediate';
+import { MERIDIAN_ADVANCED_QUESTIONS } from './grammarQuestionsMeridianAdvanced';
 
 const BONUS_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
   ...BONUS_BEGINNER_QUESTIONS,
@@ -48,32 +68,58 @@ const MASTER_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
   ...MASTER_ADVANCED_QUESTIONS,
 };
 
+const ATLAS_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
+  ...ATLAS_BEGINNER_QUESTIONS,
+  ...ATLAS_INTERMEDIATE_QUESTIONS,
+  ...ATLAS_ADVANCED_QUESTIONS,
+};
+
+const MERIDIAN_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
+  ...MERIDIAN_BEGINNER_QUESTIONS,
+  ...MERIDIAN_INTERMEDIATE_QUESTIONS,
+  ...MERIDIAN_ADVANCED_QUESTIONS,
+};
+
 const RAW_LESSONS: GrammarLesson[] = [
   ...BEGINNER_GRAMMAR,
   ...EXTRA_BEGINNER_GRAMMAR,
   ...SUPREME_BEGINNER_GRAMMAR,
   ...ULTRA_BEGINNER_GRAMMAR,
   ...APEX_BEGINNER_GRAMMAR,
+  ...HORIZON_BEGINNER_GRAMMAR,
+  ...ATLAS_BEGINNER_GRAMMAR,
+  ...GRAMMAR_MERIDIAN_BEGINNER_A,
+  ...GRAMMAR_MERIDIAN_BEGINNER_B,
   ...INTERMEDIATE_GRAMMAR,
   ...EXTRA_INTERMEDIATE_GRAMMAR,
   ...SUPREME_INTERMEDIATE_GRAMMAR,
   ...ULTRA_INTERMEDIATE_GRAMMAR,
   ...APEX_INTERMEDIATE_GRAMMAR,
+  ...HORIZON_INTERMEDIATE_GRAMMAR,
+  ...ATLAS_INTERMEDIATE_GRAMMAR,
+  ...GRAMMAR_MERIDIAN_INTERMEDIATE_A,
+  ...GRAMMAR_MERIDIAN_INTERMEDIATE_B,
   ...ADVANCED_GRAMMAR,
   ...EXTRA_ADVANCED_GRAMMAR,
   ...SUPREME_ADVANCED_GRAMMAR,
   ...ULTRA_ADVANCED_GRAMMAR,
   ...APEX_ADVANCED_GRAMMAR,
+  ...HORIZON_ADVANCED_GRAMMAR,
+  ...ATLAS_ADVANCED_GRAMMAR,
+  ...GRAMMAR_MERIDIAN_ADVANCED_A,
+  ...GRAMMAR_MERIDIAN_ADVANCED_B,
 ];
 
 export const ALL_GRAMMAR_LESSONS: GrammarLesson[] = RAW_LESSONS.map((lesson, idx) => {
   const bonus = BONUS_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   const plus = PLUS_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   const master = MASTER_QUESTIONS_BY_LESSON[lesson.id] ?? [];
+  const atlas = ATLAS_QUESTIONS_BY_LESSON[lesson.id] ?? [];
+  const meridian = MERIDIAN_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   return {
     ...lesson,
     order: idx + 1,
-    questions: [...lesson.questions, ...bonus, ...plus, ...master],
+    questions: [...lesson.questions, ...bonus, ...plus, ...master, ...atlas, ...meridian],
   };
 });
 

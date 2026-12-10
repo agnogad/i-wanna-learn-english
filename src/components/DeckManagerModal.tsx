@@ -334,7 +334,7 @@ export const DeckManagerModal: React.FC<DeckManagerModalProps> = ({
                 <span className="w-9 h-9 rounded-xl bg-accent-soft text-accent-soft-ink flex items-center justify-center shrink-0">
                   <Layers className="w-4 h-4" />
                 </span>
-                <h2 className="font-display text-lg sm:text-xl font-extrabold text-ink truncate">
+                <h2 className="font-display text-lg sm:text-xl font-semibold text-ink truncate">
                   {t('decks.title')}
                 </h2>
               </div>

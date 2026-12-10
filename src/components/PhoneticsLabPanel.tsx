@@ -329,7 +329,7 @@ export const PhoneticsLabPanel: React.FC<PhoneticsLabPanelProps> = ({ store, acc
                   {isTr ? selectedPhoneme.tag.tr : selectedPhoneme.tag.en}
                 </p>
                 <div className="flex items-baseline gap-2.5 mt-1">
-                  <span className="font-mono text-4xl font-extrabold text-ink">
+                  <span className="font-mono text-4xl font-semibold text-ink">
                     /{selectedPhoneme.symbol}/
                   </span>
                   {selectedPhoneme.group === 'consonant' && (
@@ -717,7 +717,7 @@ export const PhoneticsLabPanel: React.FC<PhoneticsLabPanelProps> = ({ store, acc
                   onClick={() => handlePickQuiz(opt.id)}
                   className={`rounded-2xl border p-4 text-center transition-colors space-y-1 min-h-[82px] ${btnClass}`}
                 >
-                  <span className="font-mono text-2xl font-extrabold block">/{opt.symbol}/</span>
+                  <span className="font-mono text-2xl font-semibold block">/{opt.symbol}/</span>
                   <span className="text-[11px] opacity-80 block truncate">
                     {isTr ? opt.tag.tr : opt.tag.en}
                   </span>

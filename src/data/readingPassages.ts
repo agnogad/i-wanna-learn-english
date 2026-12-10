@@ -5,6 +5,16 @@ import { SUPREME_READING_PASSAGES } from './readingPassagesSupreme';
 import { PLUS_READING_PASSAGES } from './readingPassagesPlus';
 import { ULTRA_READING_PASSAGES } from './readingPassagesUltra';
 import { APEX_READING_PASSAGES } from './readingPassagesApex';
+import { HORIZON_READING_PASSAGES } from './readingPassagesHorizon';
+import { ATLAS_BEGINNER_READINGS } from './readingPassagesAtlasBeginner';
+import { ATLAS_INTERMEDIATE_READINGS } from './readingPassagesAtlasIntermediate';
+import { ATLAS_ADVANCED_READINGS } from './readingPassagesAtlasAdvanced';
+import { MERIDIAN_BEGINNER_READINGS_A } from './readingPassagesMeridianBeginnerA';
+import { MERIDIAN_BEGINNER_READINGS_B } from './readingPassagesMeridianBeginnerB';
+import { MERIDIAN_INTERMEDIATE_READINGS_A } from './readingPassagesMeridianIntermediateA';
+import { MERIDIAN_INTERMEDIATE_READINGS_B } from './readingPassagesMeridianIntermediateB';
+import { MERIDIAN_ADVANCED_READINGS_A } from './readingPassagesMeridianAdvancedA';
+import { MERIDIAN_ADVANCED_READINGS_B } from './readingPassagesMeridianAdvancedB';
 
 export const READING_PASSAGES: ReadingPassage[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -1208,4 +1218,14 @@ export const READING_PASSAGES: ReadingPassage[] = [
   ...PLUS_READING_PASSAGES,
   ...ULTRA_READING_PASSAGES,
   ...APEX_READING_PASSAGES,
+  ...HORIZON_READING_PASSAGES,
+  ...ATLAS_BEGINNER_READINGS,
+  ...ATLAS_INTERMEDIATE_READINGS,
+  ...ATLAS_ADVANCED_READINGS,
+  ...MERIDIAN_BEGINNER_READINGS_A,
+  ...MERIDIAN_BEGINNER_READINGS_B,
+  ...MERIDIAN_INTERMEDIATE_READINGS_A,
+  ...MERIDIAN_INTERMEDIATE_READINGS_B,
+  ...MERIDIAN_ADVANCED_READINGS_A,
+  ...MERIDIAN_ADVANCED_READINGS_B,
 ];

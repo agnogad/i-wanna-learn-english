@@ -7,16 +7,16 @@ import {
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
-  Dumbbell,
-  Gift,
-  Headphones,
   List,
   Map,
   PenLine,
+  Play,
   RotateCcw,
   Search,
   Timer,
+  Trophy,
   Volume2,
+  X,
   XCircle,
 } from 'lucide-react';
 import type { AppStore } from '../hooks/useAppStore';
@@ -33,11 +33,38 @@ import { MINIMAL_PAIRS, PRONUNCIATION_TRAPS } from '../data/pronunciationLab';
 import { WORD_FAMILIES } from '../data/wordFamilies';
 import { CONFUSABLE_PAIRS } from '../data/confusables';
 import { ReferenceDeskPanel, type RefTab } from './ReferenceDeskPanel';
-import { IwleMascot, MeadowCloudsSvg, MeadowHillsSvg } from './IwleIllustrations';
 import { speakText } from '../utils/speech';
 import { useI18n } from '../i18n';
-import { motion } from 'motion/react';
-import { AudioWaveBars, CelebrationBurst, NATIVE_SHEET_EASE, TAB_SPRING, useIsMobile } from './MotionPrimitives';
+import { AnimatePresence, motion } from 'motion/react';
+import { AudioWaveBars, CelebrationBurst, NATIVE_SHEET_EASE, TAB_SPRING } from './MotionPrimitives';
+
+const PATH_S_OFFSETS = [0, -44, -68, -36, 20, 64, 48, -10] as const;
+
+type PathEntry =
+  | {
+      kind: 'section';
+      id: string;
+      level: Level;
+      cefrRange: string;
+      doneCount: number;
+      totalCount: number;
+    }
+  | {
+      kind: 'lesson';
+      id: string;
+      lesson: GrammarLesson;
+      x: number;
+      prevX: number | null;
+      prevDone: boolean;
+    }
+  | {
+      kind: 'checkpoint';
+      id: string;
+      x: number;
+      prevX: number | null;
+      prevDone: boolean;
+      index: number;
+    };
 
 interface GrammarViewProps {
   store: AppStore;
@@ -64,7 +91,6 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
   isActive = true,
   modalOpen = false,
 }) => {
-  const isMobile = useIsMobile();
   const {
     data,
     recordGrammarAnswer,
@@ -73,10 +99,11 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
     saveGrammarNote,
     logActivity,
   } = store;
-  const { t, levelLabel } = useI18n();
+  const { t, lang, levelLabel } = useI18n();
 
   const [sectionTab, setSectionTab] = useState<'curriculum' | 'reference'>(initialSection);
   const [curriculumLayout, setCurriculumLayout] = useState<'path' | 'list'>('path');
+  const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
   const [levelFilter, setLevelFilter] = useState<Level | 'all'>(initialLevel);
   const [onlyWithNotes, setOnlyWithNotes] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -152,6 +179,78 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
       return true;
     });
   }, [levelFilter, onlyWithNotes, deferredSearchQuery, data.grammarNotes]);
+
+  useEffect(() => {
+    setFocusedNodeId(null);
+  }, [levelFilter, curriculumLayout, deferredSearchQuery, onlyWithNotes]);
+
+  const pathEntries = useMemo<PathEntry[]>(() => {
+    const entries: PathEntry[] = [];
+    let lastLevel: Level | null = null;
+    let stepInSection = 0;
+    let prevX: number | null = null;
+    let prevDone = false;
+    let checkpointNum = 0;
+
+    const tierStats = (lvl: Level) => {
+      const inTier = filteredLessons.filter((item) => item.level === lvl);
+      const done = inTier.filter((item) => Boolean(data.grammarProgress[item.id]?.completed)).length;
+      const cefrRange = lvl === 'beginner' ? 'A1–A2' : lvl === 'intermediate' ? 'B1–B2' : 'C1–C2';
+      return { doneCount: done, totalCount: inTier.length, cefrRange };
+    };
+
+    filteredLessons.forEach((lesson, idx) => {
+      if (levelFilter === 'all' && lesson.level !== lastLevel) {
+        lastLevel = lesson.level;
+        stepInSection = 0;
+        prevX = null;
+        prevDone = false;
+        const stats = tierStats(lesson.level);
+        entries.push({
+          kind: 'section',
+          id: `section-${lesson.level}`,
+          level: lesson.level,
+          cefrRange: stats.cefrRange,
+          doneCount: stats.doneCount,
+          totalCount: stats.totalCount,
+        });
+      }
+
+      const x = PATH_S_OFFSETS[stepInSection % PATH_S_OFFSETS.length];
+      const isDone = Boolean(data.grammarProgress[lesson.id]?.completed);
+      entries.push({
+        kind: 'lesson',
+        id: lesson.id,
+        lesson,
+        x,
+        prevX,
+        prevDone,
+      });
+
+      prevX = x;
+      prevDone = isDone;
+      stepInSection += 1;
+
+      const showCheckpoint = (idx + 1) % 4 === 0 && idx < filteredLessons.length - 1;
+      if (showCheckpoint) {
+        checkpointNum += 1;
+        const cpX = PATH_S_OFFSETS[stepInSection % PATH_S_OFFSETS.length];
+        entries.push({
+          kind: 'checkpoint',
+          id: `checkpoint-${lesson.id}`,
+          x: cpX,
+          prevX,
+          prevDone: isDone,
+          index: checkpointNum,
+        });
+        prevX = cpX;
+        prevDone = isDone;
+        stepInSection += 1;
+      }
+    });
+
+    return entries;
+  }, [filteredLessons, levelFilter, data.grammarProgress]);
 
   const openLesson = (lesson: GrammarLesson, startOnTest = false) => {
     setSelectedLesson(lesson);
@@ -882,7 +981,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                     <button
                       type="button"
                       onClick={handleLessonNext}
-                      className="btn-meadow w-full rounded-full py-3 text-sm font-bold min-h-[46px]"
+                      className="btn-meadow w-full rounded-xl py-3 text-sm font-semibold min-h-[46px]"
                     >
                       {testIndex + 1 >= selectedLesson.questions.length ? t('grammar.finishTest') : t('grammar.nextQuestion')}
                     </button>
@@ -916,10 +1015,6 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
 
   const showPathMap =
     curriculumLayout === 'path' && !searchQuery.trim() && !onlyWithNotes;
-
-  const pathOffsets = isMobile
-    ? [0, -20, -30, -14, 0, 20, 30, 14]
-    : [0, -34, -52, -24, 0, 34, 52, 24];
 
   const activeLevelHeadline =
     levelFilter === 'beginner'
@@ -1195,194 +1290,281 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             </div>
           ) : showPathMap ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-              {/* Winding Meadow Stepping-Stone Map (Screen 3) */}
-              <div className="lg:col-span-7 relative rounded-2xl border border-rule bg-paper-2 surface-card overflow-hidden pt-8 pb-28 sm:pb-36 px-4 sm:px-6">
-                {/* Soft meadow top mist & drifting sky clouds */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-accent-soft/55 via-accent-soft/20 to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-6 text-accent"
-                >
-                  <MeadowCloudsSvg className="w-full h-40" />
-                </div>
-
-                <div className="relative z-10 flex flex-col items-center">
-                  <div className="text-center space-y-1 mb-6">
-                    <p className="text-xs font-semibold text-accent">
+              {/* Duolingo-Style Winding S-Curve Stepping-Stone Roadmap */}
+              <div className="lg:col-span-7 rounded-2xl border border-rule bg-paper-2 surface-card overflow-hidden">
+                <div className="px-5 py-4 border-b border-rule/80 flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
                       {activeLevelHeadline}
                     </p>
-                    <p className="text-xs text-muted">
+                    <p className="text-xs text-muted mt-0.5">
                       {t('grammar.tapSteppingStone')}
                     </p>
                   </div>
+                  <span className="font-mono text-xs text-muted tabular-nums">
+                    {completedInFilter}/{filteredLessons.length}
+                  </span>
+                </div>
 
-                  {filteredLessons.map((lesson, idx) => {
-                    const prog = data.grammarProgress[lesson.id];
-                    const isDone = Boolean(prog?.completed);
-                    const isActive = activePathLesson?.id === lesson.id;
-                    const offsetPx = pathOffsets[idx % pathOffsets.length];
-                    const nextOffsetPx =
-                      idx < filteredLessons.length - 1
-                        ? pathOffsets[(idx + 1) % pathOffsets.length]
-                        : offsetPx;
-                    const hasNote = Boolean(data.grammarNotes[lesson.id]?.trim());
-                    const showMilestoneChest =
-                      (idx + 1) % 4 === 0 && idx < filteredLessons.length - 1;
-                    const chestOffsetPx = Math.round((offsetPx + nextOffsetPx) * 0.5);
-
-                    const IconComponent = isDone
-                      ? Check
-                      : idx % 3 === 0
-                        ? BookOpen
-                        : idx % 3 === 1
-                          ? Headphones
-                          : Dumbbell;
-
-                    return (
-                      <React.Fragment key={lesson.id}>
-                        <div
-                          className="relative flex flex-col items-center"
-                          style={{ transform: `translateX(${offsetPx}px)` }}
-                        >
-                          {/* Iconic Floating Start Speech Bubble above Active Node */}
-                          {isActive && (
-                            <div className="mb-2.5 flex flex-col items-center animate-float-gentle">
-                              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-paper-2 border-2 border-accent text-accent font-display font-extrabold text-xs shadow-sm">
-                                {t('common.start')}
+                <div className="px-4 py-7 sm:px-6 sm:py-9 bg-paper/45">
+                  <div className="relative flex flex-col items-center">
+                    {pathEntries.map((entry) => {
+                      if (entry.kind === 'section') {
+                        return (
+                          <div
+                            key={entry.id}
+                            className="w-full max-w-[420px] my-5 first:mt-0 rounded-2xl border border-rule/85 bg-paper px-4 py-3 flex items-center justify-between gap-3 shadow-xs"
+                          >
+                            <div className="min-w-0 flex items-center gap-2.5">
+                              <span className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg bg-accent-soft text-accent-soft-ink shrink-0">
+                                {entry.cefrRange}
                               </span>
-                              <span
-                                aria-hidden="true"
-                                className="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-accent -mt-[1px]"
-                              />
+                              <p className="font-display text-sm sm:text-[15px] font-bold text-ink truncate">
+                                {levelLabel(entry.level)}
+                              </p>
                             </div>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => openLesson(lesson, false)}
-                            aria-label={`Unit ${lesson.order}: ${lesson.title} (${lesson.cefr})`}
-                            className={`relative flex items-center justify-center rounded-full focus-visible:outline-none hover:-translate-y-1 hover:scale-[1.06] active:scale-[0.94] transition-transform duration-150 ease-out ${
-                              isActive
-                                ? 'w-[76px] h-[76px] path-node-active'
-                                : isDone
-                                  ? 'w-[68px] h-[68px] path-node-done'
-                                  : 'w-[64px] h-[64px] path-node-upcoming'
-                            }`}
-                          >
-                            <IconComponent
-                              className={isActive ? 'w-7 h-7 stroke-[2.6]' : 'w-6 h-6 stroke-[2.4]'}
-                              aria-hidden="true"
-                            />
-                            {hasNote && (
-                              <span
-                                className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-paper-2 border border-rule flex items-center justify-center text-accent shadow-xs"
-                                title="Has personal notes"
-                              >
-                                <PenLine className="w-2.5 h-2.5" aria-hidden="true" />
-                              </span>
-                            )}
-                          </button>
-
-                          {/* Crisp Pill Label Capsule */}
-                          <button
-                            type="button"
-                            onClick={() => openLesson(lesson, false)}
-                            className="mt-2.5 max-w-[185px] sm:max-w-[240px] rounded-xl bg-paper/95 border border-rule/80 px-3 py-1.5 text-center group hover:border-accent transition-colors"
-                          >
-                            <span className="block font-mono text-[10px] font-medium text-muted tabular-nums">
-                              Unit {String(lesson.order).padStart(2, '0')} · {lesson.cefr}
-                              {prog?.bestScore ? ` · ${prog.bestScore}%` : ''}
+                            <span className="font-mono text-[11px] font-semibold text-muted tabular-nums shrink-0">
+                              {entry.doneCount}/{entry.totalCount}
                             </span>
-                            <span className="block text-xs sm:text-[13px] font-bold text-ink group-hover:text-accent transition-colors leading-snug line-clamp-2">
-                              {lesson.title}
-                            </span>
-                          </button>
-                        </div>
+                          </div>
+                        );
+                      }
 
-                        {/* Curved Dotted Stepping-Stone Connector Trail */}
-                        {idx < filteredLessons.length - 1 && (
+                      const connector =
+                        entry.prevX !== null ? (
                           <svg
-                            viewBox="0 0 220 34"
-                            fill="none"
+                            viewBox="0 0 240 42"
                             aria-hidden="true"
-                            className="w-[220px] h-[34px] overflow-visible pointer-events-none my-0.5"
+                            className="w-[240px] h-[42px] overflow-visible pointer-events-none mx-auto -my-1 block shrink-0"
                           >
                             <path
-                              d={`M ${110 + offsetPx} 2 C ${110 + offsetPx} 18, ${
-                                110 + (showMilestoneChest ? chestOffsetPx : nextOffsetPx)
-                              } 16, ${110 + (showMilestoneChest ? chestOffsetPx : nextOffsetPx)} 32`}
-                              stroke="currentColor"
-                              className={isDone ? 'text-accent/65' : 'text-rule'}
-                              strokeWidth="3.5"
+                              d={`M ${120 + entry.prevX} 0 C ${120 + entry.prevX} 21, ${120 + entry.x} 21, ${120 + entry.x} 42`}
+                              fill="none"
+                              stroke={entry.prevDone ? 'var(--color-accent)' : 'var(--color-rule)'}
+                              strokeWidth={entry.prevDone ? 3.5 : 2.5}
+                              strokeDasharray={entry.prevDone ? undefined : '6 7'}
                               strokeLinecap="round"
-                              strokeDasharray="5 8"
+                              opacity={entry.prevDone ? 0.72 : 0.9}
                             />
                           </svg>
-                        )}
+                        ) : null;
 
-                        {/* Golden Milestone Exam Chest every 4 units */}
-                        {showMilestoneChest && (
-                          <>
+                      if (entry.kind === 'checkpoint') {
+                        return (
+                          <React.Fragment key={entry.id}>
+                            {connector}
                             <div
-                              className="relative flex flex-col items-center my-0.5"
-                              style={{ transform: `translateX(${chestOffsetPx}px)` }}
+                              className="flex flex-col items-center py-1"
+                              style={{ transform: `translateX(${entry.x}px)` }}
                             >
                               <button
                                 type="button"
                                 onClick={() => startMixedExam(15)}
-                                aria-label="Take 15-question milestone checkpoint exam"
-                                className="w-[68px] h-[68px] rounded-full path-node-chest flex items-center justify-center hover:-translate-y-1 hover:scale-[1.08] active:scale-[0.94] transition-transform duration-150 ease-out"
+                                aria-label={`${t('grammar.milestoneChest')} — 15Q`}
+                                className="w-[62px] h-[62px] rounded-full path-node-chest flex items-center justify-center cursor-pointer"
                               >
-                                <Gift className="w-6 h-6 stroke-[2.3]" aria-hidden="true" />
+                                <Trophy className="w-6 h-6 stroke-[2.2]" aria-hidden="true" />
                               </button>
-                              <span className="mt-2 font-display text-xs font-bold text-warn-ink">
-                                {t('grammar.milestoneChest')}
-                              </span>
+                              <div className="mt-2.5 text-center max-w-[164px]">
+                                <p className="text-[11px] font-semibold text-ink leading-snug">
+                                  {t('grammar.milestoneChest')}
+                                </p>
+                                <p className="font-mono text-[10px] font-semibold text-accent tabular-nums mt-0.5">
+                                  15Q · #{entry.index}
+                                </p>
+                              </div>
+                            </div>
+                          </React.Fragment>
+                        );
+                      }
+
+                      const { lesson } = entry;
+                      const prog = data.grammarProgress[lesson.id];
+                      const isDone = Boolean(prog?.completed);
+                      const isActive = activePathLesson?.id === lesson.id;
+                      const isFocused = focusedNodeId === lesson.id;
+                      const hasNote = Boolean(data.grammarNotes[lesson.id]?.trim());
+                      const startBadgeLabel =
+                        lang === 'tr' ? 'BAŞLA' : lang === 'ru' ? 'СТАРТ' : 'START';
+
+                      return (
+                        <React.Fragment key={lesson.id}>
+                          {connector}
+                          <div className="w-full flex flex-col items-center py-1">
+                            <div
+                              className="relative flex flex-col items-center"
+                              style={{ transform: `translateX(${entry.x}px)` }}
+                            >
+                              {/* Floating Duolingo-style START bubble above the active stone */}
+                              {isActive && (
+                                <div className="path-bubble-bob mb-3 relative z-10 pointer-events-none select-none">
+                                  <div className="rounded-xl border border-accent/45 bg-paper px-3.5 py-1.5 shadow-md">
+                                    <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-accent">
+                                      {startBadgeLabel}
+                                    </span>
+                                  </div>
+                                  <span
+                                    aria-hidden="true"
+                                    className="block w-2.5 h-2.5 rotate-45 bg-paper border-r border-b border-accent/45 mx-auto -mt-[5px]"
+                                  />
+                                </div>
+                              )}
+
+                              {/* Tactile Circular Stepping-Stone Button */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isFocused) {
+                                    openLesson(lesson, false);
+                                  } else {
+                                    setFocusedNodeId(lesson.id);
+                                  }
+                                }}
+                                aria-expanded={isFocused}
+                                aria-label={`Unit ${lesson.order}: ${lesson.title} (${lesson.cefr})`}
+                                className={`relative rounded-full flex items-center justify-center cursor-pointer ${
+                                  isActive
+                                    ? 'w-[74px] h-[74px] path-node-active'
+                                    : isDone
+                                      ? 'w-[66px] h-[66px] path-node-done'
+                                      : 'w-[66px] h-[66px] path-node-upcoming'
+                                } ${isFocused ? 'ring-2 ring-offset-2 ring-accent ring-offset-paper' : ''}`}
+                              >
+                                {isActive ? (
+                                  <Play
+                                    className="w-7 h-7 fill-current translate-x-0.5"
+                                    aria-hidden="true"
+                                  />
+                                ) : isDone ? (
+                                  <Check className="w-7 h-7 stroke-[2.8]" aria-hidden="true" />
+                                ) : (
+                                  <span className="font-display text-lg font-bold tabular-nums tracking-tight">
+                                    {String(lesson.order).padStart(2, '0')}
+                                  </span>
+                                )}
+                              </button>
+
+                              {/* Stone Caption underneath */}
+                              <button
+                                type="button"
+                                onClick={() => setFocusedNodeId(isFocused ? null : lesson.id)}
+                                className="mt-2.5 max-w-[168px] text-center group cursor-pointer"
+                              >
+                                <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] tabular-nums text-muted">
+                                  <span className={isActive ? 'text-accent font-semibold' : ''}>
+                                    {t('common.unit')} {String(lesson.order).padStart(2, '0')} · {lesson.cefr}
+                                  </span>
+                                  {prog?.bestScore ? (
+                                    <span className="text-accent font-semibold">
+                                      · {prog.bestScore}%
+                                    </span>
+                                  ) : null}
+                                  {hasNote && (
+                                    <PenLine
+                                      className="w-2.5 h-2.5 text-accent shrink-0"
+                                      aria-label="Has personal notes"
+                                    />
+                                  )}
+                                </div>
+                                <p
+                                  className={`mt-0.5 text-xs font-semibold leading-snug transition-colors ${
+                                    isActive
+                                      ? 'text-ink group-hover:text-accent'
+                                      : 'text-ink-2 group-hover:text-ink'
+                                  }`}
+                                >
+                                  {lesson.title}
+                                </p>
+                              </button>
                             </div>
 
-                            <svg
-                              viewBox="0 0 220 34"
-                              fill="none"
-                              aria-hidden="true"
-                              className="w-[220px] h-[34px] overflow-visible pointer-events-none my-0.5"
-                            >
-                              <path
-                                d={`M ${110 + chestOffsetPx} 2 C ${110 + chestOffsetPx} 18, ${
-                                  110 + nextOffsetPx
-                                } 16, ${110 + nextOffsetPx} 32`}
-                                stroke="currentColor"
-                                className="text-rule"
-                                strokeWidth="3.5"
-                                strokeLinecap="round"
-                                strokeDasharray="5 8"
-                              />
-                            </svg>
-                          </>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
+                            {/* Interactive Duolingo-style Node Preview Popover */}
+                            <AnimatePresence initial={false}>
+                              {isFocused && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                                  transition={{ duration: 0.16, ease: NATIVE_SHEET_EASE }}
+                                  className="relative w-full max-w-[348px] mt-3.5 z-20"
+                                >
+                                  {/* Aligned pointer caret pointing up at the tapped stone */}
+                                  <div
+                                    aria-hidden="true"
+                                    className="flex justify-center"
+                                    style={{ transform: `translateX(${entry.x}px)` }}
+                                  >
+                                    <span className="w-3 h-3 rotate-45 bg-paper border-l border-t border-accent/45 -mb-[6px] z-10" />
+                                  </div>
 
-                {/* Theme Landscape Hills + Cheering Companion at the base of the path */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0">
-                  <div className="absolute right-6 sm:right-10 bottom-10 sm:bottom-12 z-10 animate-float-gentle">
-                    <IwleMascot palette={data.palette} mood="cheer" className="w-16 h-15 sm:w-20 sm:h-18 drop-shadow-md" />
+                                  <div className="rounded-2xl border border-accent/45 bg-paper p-4 shadow-lg space-y-3">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent tabular-nums">
+                                          {t('common.unit')} {String(lesson.order).padStart(2, '0')} · {lesson.cefr}
+                                          {prog?.bestScore ? ` · ${prog.bestScore}%` : ''}
+                                        </p>
+                                        <h3 className="font-display text-base font-bold text-ink leading-snug mt-0.5">
+                                          {lesson.title}
+                                        </h3>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => setFocusedNodeId(null)}
+                                        aria-label={t('common.close')}
+                                        className="w-7 h-7 rounded-lg border border-rule/80 bg-paper-2 text-muted hover:text-ink flex items-center justify-center shrink-0 transition-colors"
+                                      >
+                                        <X className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+
+                                    <p className="text-xs text-ink-2 leading-relaxed">
+                                      {lesson.summary}
+                                    </p>
+
+                                    <p className="font-mono text-[11px] text-accent-soft-ink bg-accent-soft rounded-xl px-3 py-2">
+                                      {lesson.formula}
+                                    </p>
+
+                                    <div className="grid grid-cols-2 gap-2 pt-0.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => openLesson(lesson, false)}
+                                        className="btn-meadow rounded-xl px-3 py-2.5 text-xs font-semibold min-h-[40px] flex items-center justify-center gap-1.5"
+                                      >
+                                        <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                        <span className="truncate">{t('grammar.readGuide')}</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => openLesson(lesson, true)}
+                                        className="rounded-xl border border-rule bg-paper-2 hover:border-accent/60 px-3 py-2.5 text-xs font-semibold text-ink transition-colors min-h-[40px] flex items-center justify-center gap-1.5"
+                                      >
+                                        <ClipboardCheck className="w-3.5 h-3.5 shrink-0 text-accent" aria-hidden="true" />
+                                        <span className="truncate">
+                                          {t('grammar.startNTest', { count: lesson.questions.length })}
+                                        </span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
                   </div>
-                  <MeadowHillsSvg palette={data.palette} className="w-full h-28 sm:h-36 block" />
                 </div>
               </div>
 
-              {/* Right Companion Sidebar (Desktop sticky, Mobile stacked below path) */}
+              {/* Right Companion Sidebar (Desktop sticky, Mobile stacked below roadmap) */}
               <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
                 {/* Active Unit Quick Launch Card */}
                 {activePathLesson && (
                   <div className="rounded-2xl border border-rule bg-paper-2 p-5 surface-card space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-accent">
+                      <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
                         {t('grammar.upNext')} · {activePathLesson.cefr}
                       </span>
                       <span className="font-mono text-[11px] text-muted tabular-nums">
@@ -1390,7 +1572,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                       </span>
                     </div>
                     <div>
-                      <h2 className="font-display text-xl font-bold text-ink leading-snug">
+                      <h2 className="font-display text-xl font-semibold text-ink leading-snug">
                         {t('common.unit')} {activePathLesson.order}: {activePathLesson.title}
                       </h2>
                       <p className="text-xs sm:text-sm text-ink-2 mt-1.5 leading-relaxed">
@@ -1404,14 +1586,14 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openLesson(activePathLesson, false)}
-                        className="btn-meadow rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold min-h-[44px]"
+                        className="btn-meadow rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold min-h-[44px]"
                       >
                         {t('grammar.readGuide')}
                       </button>
                       <button
                         type="button"
                         onClick={() => openLesson(activePathLesson, true)}
-                        className="rounded-full border border-rule bg-paper px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-accent/60 transition-colors min-h-[44px]"
+                        className="rounded-xl border border-rule bg-paper px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:border-accent/60 transition-colors min-h-[44px]"
                       >
                         {t('grammar.startNTest', { count: activePathLesson.questions.length })}
                       </button>
@@ -1422,7 +1604,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 {/* Comprehensive Mixed Assessment Card */}
                 <div className="rounded-2xl border border-rule bg-paper-2 p-5 surface-card space-y-4">
                   <div className="space-y-1">
-                    <h2 className="font-display text-lg font-bold text-ink">
+                    <h2 className="font-display text-lg font-semibold text-ink">
                       {t('grammar.mixedExam')}
                     </h2>
                     <p className="text-xs text-muted leading-relaxed">
@@ -1475,7 +1657,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                     <button
                       type="button"
                       onClick={() => startMixedExam()}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 transition-opacity min-h-[44px]"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-ink bg-ink px-4 py-2.5 text-xs sm:text-sm font-semibold text-paper hover:opacity-90 transition-opacity min-h-[44px]"
                     >
                       <ClipboardCheck className="w-4 h-4" />
                       <span>{t('grammar.takeExam', { count: mixedExamSize })}</span>
@@ -1485,7 +1667,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                       <button
                         type="button"
                         onClick={startMistakeReview}
-                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-accent bg-accent-soft px-4 py-2.5 text-xs font-bold text-accent-soft-ink hover:opacity-90 transition-opacity min-h-[42px]"
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-accent bg-accent-soft px-4 py-2.5 text-xs font-semibold text-accent-soft-ink hover:opacity-90 transition-opacity min-h-[42px]"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>{t('grammar.reviewMissed', { count: data.missedGrammarIds.length })}</span>
@@ -1509,7 +1691,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                     <button
                       type="button"
                       onClick={startMistakeReview}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent-soft px-3.5 py-1.5 text-xs font-semibold text-accent-soft-ink min-h-[38px]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-accent bg-accent-soft px-3.5 py-1.5 text-xs font-semibold text-accent-soft-ink min-h-[38px]"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>{t('grammar.mistakeReview')} ({data.missedGrammarIds.length})</span>
@@ -1518,7 +1700,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   <button
                     type="button"
                     onClick={() => startMixedExam()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-ink text-paper px-3.5 py-1.5 text-xs font-semibold min-h-[38px]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-ink text-paper px-3.5 py-1.5 text-xs font-semibold min-h-[38px]"
                   >
                     <ClipboardCheck className="w-3.5 h-3.5" />
                     <span>{t('grammar.mixedExam')} ({mixedExamSize}Q)</span>
@@ -1593,7 +1775,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openLesson(lesson, true)}
-                          className="rounded-full border border-rule bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-accent/60 transition-colors min-h-[38px]"
+                          className="rounded-xl border border-rule bg-paper px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-accent/60 transition-colors min-h-[38px]"
                         >
                           {t('grammar.takeTest')}
                         </button>

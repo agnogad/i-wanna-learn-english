@@ -3,12 +3,12 @@ import type { ColorPalette, UiStyle } from '../types';
 export interface PaletteDefinition {
   id: ColorPalette;
   name: string;
-  companion: string;
-  species: string;
+  subtitle: string;
   description: string;
   swatch: string;
   swatchSoft: string;
   heroSwatch: string;
+  surfaceSwatch: string;
 }
 
 export interface UiStyleDefinition {
@@ -21,63 +21,63 @@ export interface UiStyleDefinition {
 export const COLOR_PALETTES: PaletteDefinition[] = [
   {
     id: 'meadow',
-    name: 'Meadow',
-    companion: 'Sprout',
-    species: 'Leafy Frog',
+    name: 'Botanical',
+    subtitle: 'Sage & Pine',
     description: 'Calm botanical sage & matte pine',
     swatch: '#1f7a53',
     swatchSoft: '#e4f0ea',
     heroSwatch: '#183026',
+    surfaceSwatch: '#f6f7f5',
   },
   {
     id: 'ocean',
-    name: 'Ocean',
-    companion: 'Pip',
-    species: 'Lagoon Otter',
-    description: 'Quiet coastal slate & sea-glass blue',
+    name: 'Coastal',
+    subtitle: 'Slate Blue',
+    description: 'Quiet coastal slate & deep maritime blue',
     swatch: '#236b99',
     swatchSoft: '#e4eff6',
     heroSwatch: '#162838',
+    surfaceSwatch: '#f5f7f9',
   },
   {
     id: 'sakura',
-    name: 'Sakura',
-    companion: 'Mochi',
-    species: 'Blossom Bunny',
-    description: 'Soft dusty rose & muted velvet plum',
+    name: 'Rosewood',
+    subtitle: 'Muted Plum',
+    description: 'Dusty rosewood & understated velvet plum',
     swatch: '#a8446c',
     swatchSoft: '#f4e8ee',
     heroSwatch: '#311b26',
+    surfaceSwatch: '#f9f6f7',
   },
   {
     id: 'sunset',
-    name: 'Sunset',
-    companion: 'Foxy',
-    species: 'Amber Fox',
+    name: 'Sandstone',
+    subtitle: 'Warm Umber',
     description: 'Warm sandstone terracotta & roasted umber',
     swatch: '#b85c28',
     swatchSoft: '#f5eae2',
     heroSwatch: '#332016',
+    surfaceSwatch: '#f9f7f4',
   },
   {
     id: 'cosmic',
-    name: 'Cosmic',
-    companion: 'Luna',
-    species: 'Starlight Cat',
-    description: 'Quiet twilight indigo & soft iris',
+    name: 'Indigo',
+    subtitle: 'Twilight Ink',
+    description: 'Quiet twilight indigo & muted iris',
     swatch: '#5b4db0',
     swatchSoft: '#eceaf6',
     heroSwatch: '#1f1b36',
+    surfaceSwatch: '#f6f6f9',
   },
   {
     id: 'monochrome',
-    name: 'Monochrome',
-    companion: 'Noir',
-    species: 'Ink Panda',
-    description: 'Soft charcoal, archival paper & neutral gray',
+    name: 'Archival',
+    subtitle: 'Graphite Mono',
+    description: 'Charcoal ink, archival paper & neutral gray',
     swatch: '#27272a',
     swatchSoft: '#ececef',
     heroSwatch: '#18181b',
+    surfaceSwatch: '#f7f7f8',
   },
 ];
 
@@ -90,33 +90,33 @@ export function getPaletteMeta(palette: ColorPalette): PaletteDefinition {
 export const UI_STYLES: UiStyleDefinition[] = [
   {
     id: 'default',
-    name: 'Default',
-    tagline: 'Studio 3D',
-    description: 'Soft curves & tactile 3D buttons',
+    name: 'Studio',
+    tagline: 'Balanced',
+    description: 'Clean SF Pro typography, matte surfaces & crisp borders',
   },
   {
     id: 'sharply',
-    name: 'Sharply',
-    tagline: 'Swiss Precision',
-    description: 'Razor corners, crisp lines & hard ink offsets',
+    name: 'Swiss',
+    tagline: 'Precision',
+    description: 'Sharp architectural corners, crisp lines & ink offsets',
   },
   {
     id: 'materialyou',
-    name: 'Material You',
-    tagline: 'M3 Tonal',
-    description: 'Borderless pastel tonal surfaces & pill geometry',
+    name: 'Tonal',
+    tagline: 'Soft M3',
+    description: 'Borderless pastel tonal surfaces & smooth geometry',
   },
   {
     id: 'apple',
-    name: 'Apple',
-    tagline: 'Liquid Glass',
-    description: 'Frosted translucent glass, specular edges & SF type',
+    name: 'Glass',
+    tagline: 'Translucent',
+    description: 'Frosted translucent surfaces, specular edges & system type',
   },
   {
     id: 'editorial',
-    name: 'Editorial',
-    tagline: 'Print Serif',
-    description: 'Classic serif display, flat archival paper & fine rules',
+    name: 'Print',
+    tagline: 'Archival',
+    description: 'Classic journal typography, flat paper & fine rules',
   },
 ];
 

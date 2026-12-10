@@ -9,8 +9,38 @@ import {
   APEX_IRREGULAR_VERBS,
   APEX_PHRASAL_VERBS,
 } from './referenceApex';
+import {
+  HORIZON_IDIOMS,
+  HORIZON_IRREGULAR_VERBS,
+  HORIZON_PHRASAL_VERBS,
+} from './referenceHorizon';
+import {
+  ATLAS_IDIOMS,
+  ATLAS_IRREGULAR_VERBS,
+  ATLAS_PHRASAL_VERBS,
+} from './referenceAtlas';
+import { PHRASAL_VERBS_MERIDIAN_A } from './referenceMeridianPhrasalsA';
+import { PHRASAL_VERBS_MERIDIAN_B } from './referenceMeridianPhrasalsB';
+import {
+  IDIOMS_MERIDIAN_A,
+  IRREGULAR_VERBS_MERIDIAN,
+} from './referenceMeridianIdiomsA';
+import { IDIOMS_MERIDIAN_B } from './referenceMeridianIdiomsB';
 
-export const IRREGULAR_VERBS: IrregularVerbEntry[] = [
+function dedupeBy<T>(items: T[], getKey: (item: T) => string): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    const key = getKey(item).trim().toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+export const IRREGULAR_VERBS: IrregularVerbEntry[] = dedupeBy([
   { base: 'arise', past: 'arose', participle: 'arisen', pattern: 'ABC', meaning: 'come into existence or occur', example: 'Several thoughtful questions have arisen during the review.' },
   { base: 'awake', past: 'awoke', participle: 'awoken', pattern: 'ABC', meaning: 'stop sleeping or wake up', example: 'She awoke early to quiet rainfall against the glass.' },
   { base: 'be', past: 'was / were', participle: 'been', pattern: 'ABC', meaning: 'exist or have a state', example: 'We have been studying together since autumn.' },
@@ -144,9 +174,12 @@ export const IRREGULAR_VERBS: IrregularVerbEntry[] = [
   { base: 'weave', past: 'wove', participle: 'woven', pattern: 'ABC', meaning: 'interlace threads or blend ideas smoothly together', example: 'She wove vivid everyday stories smoothly into her keynote speech.' },
   ...ULTRA_IRREGULAR_VERBS,
   ...APEX_IRREGULAR_VERBS,
-];
+  ...HORIZON_IRREGULAR_VERBS,
+  ...ATLAS_IRREGULAR_VERBS,
+  ...IRREGULAR_VERBS_MERIDIAN,
+], (v) => v.base);
 
-export const PHRASAL_VERBS: PhrasalVerbEntry[] = [
+export const PHRASAL_VERBS: PhrasalVerbEntry[] = dedupeBy([
   { verb: 'back up', level: 'beginner', separable: true, meaning: 'save an extra copy of data, or support someone', example: 'Export a JSON file to back your local progress up.' },
   { verb: 'break down', level: 'beginner', separable: true, meaning: 'divide something complex into smaller parts, or stop working', example: 'Break long sentences down into crisp rhythm chunks.' },
   { verb: 'bring up', level: 'intermediate', separable: true, meaning: 'mention a topic in conversation, or raise a child', example: 'She brought up an insightful point about intonation.' },
@@ -247,9 +280,13 @@ export const PHRASAL_VERBS: PhrasalVerbEntry[] = [
   { verb: 'wear off', level: 'advanced', separable: false, meaning: 'gradually lose strength or effect over time', example: 'Initial novelty wears off quickly, which is why tiny habits matter most.' },
   ...ULTRA_PHRASAL_VERBS,
   ...APEX_PHRASAL_VERBS,
-];
+  ...HORIZON_PHRASAL_VERBS,
+  ...ATLAS_PHRASAL_VERBS,
+  ...PHRASAL_VERBS_MERIDIAN_A,
+  ...PHRASAL_VERBS_MERIDIAN_B,
+], (p) => p.verb);
 
-export const IDIOMS_AND_COLLOCATIONS: IdiomEntry[] = [
+export const IDIOMS_AND_COLLOCATIONS: IdiomEntry[] = dedupeBy([
   { expression: 'a piece of cake', level: 'beginner', register: 'Everyday', meaning: 'something very easy to accomplish', example: 'After reviewing the formula, the past simple quiz was a piece of cake.' },
   { expression: 'break the ice', level: 'beginner', register: 'Everyday', meaning: 'make people feel comfortable at the start of a conversation', example: 'Asking about travel plans is a friendly way to break the ice.' },
   { expression: 'call it a day', level: 'beginner', register: 'Everyday', meaning: 'stop working or studying after making good progress', example: 'We hit 100 XP today—let us call it a day and rest.' },
@@ -340,4 +377,8 @@ export const IDIOMS_AND_COLLOCATIONS: IdiomEntry[] = [
   { expression: 'tip of the iceberg', level: 'advanced', register: 'Academic', meaning: 'only a tiny visible surface of a much larger underlying reality', example: 'Silent letters are just the tip of the iceberg in English spelling history.' },
   ...ULTRA_IDIOMS,
   ...APEX_IDIOMS,
-];
+  ...HORIZON_IDIOMS,
+  ...ATLAS_IDIOMS,
+  ...IDIOMS_MERIDIAN_A,
+  ...IDIOMS_MERIDIAN_B,
+], (i) => i.expression);

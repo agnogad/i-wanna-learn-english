@@ -507,7 +507,7 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                           <span>{t('common.listen')}</span>
                         </button>
                       </div>
-                      <h3 className="font-display text-3xl font-extrabold text-ink tracking-tight">
+                      <h3 className="font-display text-3xl font-semibold text-ink tracking-tight">
                         {currentStep.item.word}
                       </h3>
                       <p className="font-mono text-xs text-muted">
@@ -758,7 +758,7 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                   <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-accent-soft text-accent mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </span>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">
+                  <h3 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
                     {t('mix.completeTitle')}
                   </h3>
                   <p className="text-sm text-muted max-w-md mx-auto">
@@ -768,19 +768,19 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
 
                 <div className="relative z-10 grid grid-cols-3 gap-2.5 max-w-md mx-auto">
                   <div className="rounded-2xl border border-rule bg-paper p-3">
-                    <p className="font-display text-2xl font-extrabold text-accent tabular-nums">
+                    <p className="font-display text-2xl font-semibold text-accent tabular-nums">
                       +{earnedXp}
                     </p>
                     <p className="text-[11px] font-semibold text-muted">XP</p>
                   </div>
                   <div className="rounded-2xl border border-rule bg-paper p-3">
-                    <p className="font-display text-2xl font-extrabold text-ink tabular-nums">
+                    <p className="font-display text-2xl font-semibold text-ink tabular-nums">
                       {accuracyPct}%
                     </p>
                     <p className="text-[11px] font-semibold text-muted">{t('dash.accuracy')}</p>
                   </div>
                   <div className="rounded-2xl border border-rule bg-paper p-3">
-                    <p className="font-display text-2xl font-extrabold text-ink tabular-nums inline-flex items-center justify-center gap-1">
+                    <p className="font-display text-2xl font-semibold text-ink tabular-nums inline-flex items-center justify-center gap-1">
                       <Flame className="w-5 h-5 text-warn" />
                       {stats.streak}
                     </p>
@@ -792,7 +792,7 @@ export const DailyMixModal: React.FC<DailyMixModalProps> = ({ open, onClose, sto
                   <button
                     type="button"
                     onClick={handleRestartMix}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-paper px-5 py-2.5 text-xs font-bold text-ink hover:border-accent min-h-[44px]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rule bg-paper px-5 py-2.5 text-xs font-semibold text-ink hover:border-accent min-h-[44px]"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{t('mix.anotherRound')}</span>

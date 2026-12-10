@@ -628,18 +628,18 @@ export const ReadingLabPanel: React.FC<ReadingLabPanelProps> = ({ store, level }
           <div
             className={`space-y-5 text-ink-2 leading-[1.85] max-w-prose ${
               fontSize === 'sm'
-                ? 'text-sm sm:text-[15px]'
+                ? 'text-sm sm:text-[15.5px] leading-[1.8]'
                 : fontSize === 'lg'
-                  ? 'text-base sm:text-lg'
-                  : 'text-[15px] sm:text-base'
-            }`}
+                  ? 'text-base sm:text-[18.5px] leading-[1.86]'
+                  : 'text-[15.5px] sm:text-[16.5px] leading-[1.82]'
+            } max-w-[65ch]`}
           >
             {paragraphSentences.paragraphs.map((sentences, pIdx) => (
               <p
                 key={pIdx}
                 className={
                   pIdx === 0
-                    ? 'first-letter:font-display first-letter:text-5xl first-letter:font-semibold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-[0.82] first-letter:text-ink'
+                    ? 'first-letter:font-display first-letter:text-[54px] first-letter:font-semibold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-[0.8] first-letter:text-ink'
                     : undefined
                 }
               >

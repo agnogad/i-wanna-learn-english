@@ -4,6 +4,10 @@ import { SUPREME_WRITING_PROMPTS } from './writingPromptsSupreme';
 import { PLUS_WRITING_PROMPTS } from './writingPromptsPlus';
 import { ULTRA_WRITING_PROMPTS } from './writingPromptsUltra';
 import { APEX_WRITING_PROMPTS } from './writingPromptsApex';
+import { HORIZON_WRITING_PROMPTS } from './writingPromptsHorizon';
+import { ATLAS_WRITING_PROMPTS } from './writingPromptsAtlas';
+import { MERIDIAN_WRITING_PROMPTS_A } from './writingPromptsMeridianA';
+import { MERIDIAN_WRITING_PROMPTS_B } from './writingPromptsMeridianB';
 
 export const WRITING_PROMPTS: WritingPrompt[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -496,4 +500,8 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
   ...PLUS_WRITING_PROMPTS,
   ...ULTRA_WRITING_PROMPTS,
   ...APEX_WRITING_PROMPTS,
+  ...HORIZON_WRITING_PROMPTS,
+  ...ATLAS_WRITING_PROMPTS,
+  ...MERIDIAN_WRITING_PROMPTS_A,
+  ...MERIDIAN_WRITING_PROMPTS_B,
 ];

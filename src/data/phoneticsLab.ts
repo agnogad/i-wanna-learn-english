@@ -1,4 +1,6 @@
 import type { Level } from '../types';
+import { ATLAS_CONNECTED_SPEECH, ATLAS_TONGUE_TWISTERS } from './phoneticsAtlas';
+import { MERIDIAN_CONNECTED_SPEECH, MERIDIAN_TONGUE_TWISTERS } from './phoneticsMeridian';
 
 export type PhonemeGroup = 'monophthong' | 'diphthong' | 'consonant';
 
@@ -1052,6 +1054,8 @@ export const CONNECTED_SPEECH_ITEMS: ConnectedSpeechItem[] = [
     sentence: 'Ask him if he told her about his new project.',
     spokenHint: 'Ask-im if-ee told-er about-iz new project.',
   },
+  ...ATLAS_CONNECTED_SPEECH,
+  ...MERIDIAN_CONNECTED_SPEECH,
 ];
 
 /**
@@ -1190,4 +1194,6 @@ export const TONGUE_TWISTERS: TongueTwisterItem[] = [
       tr: '"witch / which" (/ɪ/) ile açık "watch" (/ɒ/ veya /ɑː/) arasındaki ünlü farkını hızlanırken de koru.',
     },
   },
+  ...ATLAS_TONGUE_TWISTERS,
+  ...MERIDIAN_TONGUE_TWISTERS,
 ];

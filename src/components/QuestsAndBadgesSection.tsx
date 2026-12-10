@@ -3,9 +3,9 @@ import {
   Award,
   BookOpen,
   Check,
+  CheckCircle2,
   Feather,
   Flame,
-  Gift,
   Headphones,
   Layers,
   Mic,
@@ -126,9 +126,9 @@ export const QuestsAndBadgesSection: React.FC<QuestsAndBadgesSectionProps> = ({ 
                       <button
                         type="button"
                         onClick={() => handleClaim(q.id, q.bonusXp)}
-                        className="btn-meadow inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold shrink-0 min-h-[32px]"
+                        className="btn-meadow inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold shrink-0 min-h-[32px]"
                       >
-                        <Gift className="w-3 h-3" />
+                        <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{t('quests.claimXp', { xp: q.bonusXp })}</span>
                       </button>
                     ) : q.claimed ? (
@@ -177,7 +177,7 @@ export const QuestsAndBadgesSection: React.FC<QuestsAndBadgesSectionProps> = ({ 
             <button
               type="button"
               onClick={handleUseFreeze}
-              className="btn-meadow inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold min-h-[38px] shrink-0"
+              className="btn-meadow inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold min-h-[38px] shrink-0"
             >
               <Shield className="w-3.5 h-3.5" />
               <span>{t('quests.freezeRescueCta')}</span>

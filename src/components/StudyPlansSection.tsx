@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Compass,
   SlidersHorizontal,
-  Sparkles,
 } from 'lucide-react';
 import type { AppStore } from '../hooks/useAppStore';
 import type { Level, NavTab } from '../types';
@@ -105,16 +104,16 @@ export const StudyPlansSection: React.FC<StudyPlansSectionProps> = ({
     <section className="rounded-2xl border border-rule bg-paper-2 surface-card p-5 sm:p-6 space-y-5">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-        <div className="space-y-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs font-semibold text-accent">
-            <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex items-center gap-2 eyebrow-label text-accent">
+            <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{isTr ? 'Hedef Odaklı Çalışma Planı' : 'Goal-Oriented Study Plan'}</span>
-            <span className="text-muted font-mono">· {activePlan.targetCefr}</span>
+            <span className="text-muted">· {activePlan.targetCefr}</span>
           </div>
-          <h2 className="font-display text-lg sm:text-xl font-bold text-ink leading-snug">
+          <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink leading-snug">
             {isTr ? activePlan.title.tr : activePlan.title.en}
           </h2>
-          <p className="text-xs sm:text-sm text-muted max-w-2xl">
+          <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
             {isTr ? activePlan.subtitle.tr : activePlan.subtitle.en}
           </p>
         </div>
@@ -297,10 +296,10 @@ export const StudyPlansSection: React.FC<StudyPlansSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedDay(activeDayObj.day + 1)}
-                className="inline-flex items-center gap-1 underline underline-offset-4 font-bold"
+                className="inline-flex items-center gap-1 underline underline-offset-4 font-semibold"
               >
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>{isTr ? `Gün ${activeDayObj.day + 1}’e geç` : `Move to Day ${activeDayObj.day + 1}`}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
           </div>

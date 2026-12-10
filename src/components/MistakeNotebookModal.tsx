@@ -342,7 +342,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                   <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t('mistakes.badge')}</span>
                 </div>
-                <h2 className="font-display text-xl sm:text-2xl font-extrabold text-ink leading-tight">
+                <h2 className="font-display text-xl sm:text-2xl font-semibold text-ink leading-tight">
                   {mode === 'drill' ? t('mistakes.drillTitle') : t('mistakes.title')}
                 </h2>
               </div>
@@ -558,7 +558,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                     <CheckCircle2 className="w-7 h-7" />
                   </span>
                   <div className="space-y-1">
-                    <h3 className="font-display text-xl font-extrabold text-ink">
+                    <h3 className="font-display text-xl font-semibold text-ink">
                       {t('mistakes.drillCompleteTitle')}
                     </h3>
                     <p className="text-xs sm:text-sm text-muted">
@@ -628,7 +628,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                             <span>{t('common.listen')}</span>
                           </button>
                         </div>
-                        <p className="font-display text-2xl font-extrabold text-ink">
+                        <p className="font-display text-2xl font-semibold text-ink">
                           {currentDrillItem.item.word}
                         </p>
                         <p className="text-xs text-muted">{t('mix.chooseMeaning')}</p>

@@ -140,10 +140,10 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
           }}
           className="pointer-events-none absolute inset-x-4 top-3.5 -bottom-1.5 rounded-2xl border border-rule/80 bg-paper-3/65 p-7 sm:p-11 flex flex-col justify-center items-center text-center"
         >
-          <span className="font-mono text-[11px] text-muted mb-2">
+          <span className="eyebrow-label text-muted mb-2">
             {t('vocab.nextUp')}
           </span>
-          <p className="font-display text-2xl sm:text-3xl font-bold text-ink/45">
+          <p className="font-display text-2xl sm:text-3xl font-semibold text-ink/40">
             {nextCard.word}
           </p>
         </motion.div>
@@ -240,15 +240,15 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
                 </button>
               </div>
 
-              <div className="my-6 text-center space-y-2.5">
-                <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink tracking-tight break-words">
+              <div className="my-6 text-center space-y-3">
+                <h2 className="font-display text-4xl sm:text-[52px] font-semibold text-ink tracking-tight leading-[1.08] break-words">
                   {card.word}
                 </h2>
-                <p className="font-mono text-sm sm:text-base text-accent font-medium">
+                <p className="font-mono text-sm sm:text-[15px] text-accent font-medium">
                   {card.ipa}
                 </p>
                 <div className="pt-4 space-y-2">
-                  <div className="w-8 h-px bg-rule mx-auto" aria-hidden="true" />
+                  <div className="w-10 h-px bg-rule mx-auto" aria-hidden="true" />
                   <p className="text-xs text-muted">{t('vocab.tapToFlip')}</p>
                 </div>
               </div>
@@ -296,9 +296,9 @@ export const SwipeableFlashcard: React.FC<SwipeableFlashcardProps> = ({
                 <p className="text-base sm:text-lg font-medium text-ink leading-relaxed">
                   {card.definition}
                 </p>
-                <p className="text-sm sm:text-[15px] text-ink-2 italic leading-relaxed pt-3 border-t border-rule-2">
+                <blockquote className="font-display italic text-[15px] sm:text-base text-ink-2 leading-relaxed pl-3.5 border-l-2 border-accent/55">
                   “{card.example}”
-                </p>
+                </blockquote>
               </div>
 
               <div className="text-center font-mono text-[11px] text-muted pt-3 border-t border-rule-2">

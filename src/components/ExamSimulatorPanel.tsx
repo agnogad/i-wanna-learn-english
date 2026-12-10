@@ -896,7 +896,7 @@ export const ExamSimulatorPanel: React.FC<ExamSimulatorPanelProps> = ({
                 {isTr ? 'Sınav Karnesi Hazır' : 'Diagnostic Scorecard Ready'} · {latestResult.preset.toUpperCase()}
               </span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ink tracking-tight tabular-nums">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-ink tracking-tight tabular-nums">
               {primaryHeadline}
             </h2>
             <p className="text-sm text-muted">
@@ -944,7 +944,7 @@ export const ExamSimulatorPanel: React.FC<ExamSimulatorPanelProps> = ({
               className="rounded-xl border border-rule bg-paper px-4 py-3 text-center"
             >
               <p className="text-[11px] font-medium text-muted">{box.label}</p>
-              <p className="font-display text-xl font-extrabold text-ink tabular-nums mt-0.5">
+              <p className="font-display text-xl font-semibold text-ink tabular-nums mt-0.5">
                 {box.val}
               </p>
             </div>

@@ -1,6 +1,8 @@
 import type { ConfusablePairEntry } from '../types';
 import { ULTRA_CONFUSABLE_PAIRS } from './referenceUltra';
 import { APEX_CONFUSABLE_PAIRS } from './referenceApex';
+import { ATLAS_CONFUSABLE_PAIRS } from './confusablesAtlas';
+import { MERIDIAN_CONFUSABLE_PAIRS } from './confusablesMeridian';
 
 export const CONFUSABLE_PAIRS: ConfusablePairEntry[] = [
   // ===================== BEGINNER (A1–A2) =====================
@@ -478,4 +480,6 @@ export const CONFUSABLE_PAIRS: ConfusablePairEntry[] = [
   },
   ...ULTRA_CONFUSABLE_PAIRS,
   ...APEX_CONFUSABLE_PAIRS,
+  ...ATLAS_CONFUSABLE_PAIRS,
+  ...MERIDIAN_CONFUSABLE_PAIRS,
 ];

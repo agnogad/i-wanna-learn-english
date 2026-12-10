@@ -48,7 +48,7 @@ import {
 import { getNeuralVoiceModel, NEURAL_VOICE_MODELS } from '../data/ttsModels';
 import { PWAInstallButton } from './PWAInstallButton';
 import { COLOR_PALETTES, UI_STYLES } from '../data/palettes';
-import { IwleMascot, UiStylePreview } from './IwleIllustrations';
+import { PaletteSwatchGraphic, UiStylePreview } from './IwleIllustrations';
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -604,36 +604,40 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({ open, onClose, s
                       type="button"
                       onClick={() => setPalette(pal.id)}
                       aria-pressed={active}
-                      className={`w-full rounded-2xl border p-2.5 pr-3.5 flex items-center gap-3 text-left transition-colors min-h-[60px] ${
+                      className={`w-full rounded-xl border p-2.5 pr-3.5 flex items-center gap-3 text-left transition-colors min-h-[60px] ${
                         active
-                          ? 'border-accent bg-accent-soft/75 ring-1 ring-accent'
+                          ? 'border-accent bg-accent-soft/65 ring-1 ring-accent'
                           : 'border-rule bg-paper-2 hover:border-accent/55'
                       }`}
                     >
-                      <span className="w-12 h-11 rounded-xl bg-paper border border-rule-2 flex items-center justify-center shrink-0">
-                        <IwleMascot palette={pal.id} mood={active ? 'cheer' : 'peek'} className="w-11 h-10" />
-                      </span>
+                      <PaletteSwatchGraphic
+                        surfaceSwatch={pal.surfaceSwatch}
+                        swatchSoft={pal.swatchSoft}
+                        swatch={pal.swatch}
+                        heroSwatch={pal.heroSwatch}
+                        className="w-16 h-9 shrink-0"
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-ink/20"
+                            className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-ink/15"
                             style={{ backgroundColor: pal.swatch }}
                             aria-hidden="true"
                           />
-                          <span className="text-sm font-bold text-ink truncate">
+                          <span className="text-sm font-semibold text-ink truncate">
                             {pal.name}
                           </span>
                           <span className="text-xs text-muted truncate">
-                            · {pal.companion}
+                            · {pal.subtitle}
                           </span>
                         </div>
                         <p className="text-[11px] text-muted truncate mt-0.5">
-                          {pal.species} — {pal.description}
+                          {pal.description}
                         </p>
                       </div>
                       {active && (
-                        <span className="w-6 h-6 rounded-full bg-accent text-accent-ink flex items-center justify-center shrink-0">
-                          <Check className="w-3.5 h-3.5 stroke-[2.8]" aria-hidden="true" />
+                        <span className="w-5 h-5 rounded-full bg-accent text-accent-ink flex items-center justify-center shrink-0">
+                          <Check className="w-3 h-3 stroke-[2.8]" aria-hidden="true" />
                         </span>
                       )}
                     </button>

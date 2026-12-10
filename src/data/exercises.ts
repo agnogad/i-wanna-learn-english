@@ -46,6 +46,24 @@ import {
   APEX_ERROR_SPOT_EXERCISES,
   APEX_SENTENCE_BUILDER_EXERCISES,
 } from './exercisesApex';
+import {
+  HORIZON_CLOZE_PASSAGE_EXERCISES,
+  HORIZON_DICTATION_EXERCISES,
+  HORIZON_ERROR_SPOT_EXERCISES,
+  HORIZON_SENTENCE_BUILDER_EXERCISES,
+} from './exercisesHorizon';
+import { ATLAS_SENTENCE_BUILDER_EXERCISES } from './exercisesAtlasBuilder';
+import { ATLAS_ERROR_SPOT_EXERCISES } from './exercisesAtlasError';
+import { ATLAS_CLOZE_PASSAGE_EXERCISES } from './exercisesAtlasCloze';
+import { ATLAS_DICTATION_EXERCISES } from './exercisesAtlasDictation';
+import { MERIDIAN_BUILDER_A } from './exercisesMeridianBuilderA';
+import { MERIDIAN_BUILDER_B } from './exercisesMeridianBuilderB';
+import { MERIDIAN_ERROR_A } from './exercisesMeridianErrorA';
+import { MERIDIAN_ERROR_B } from './exercisesMeridianErrorB';
+import { MERIDIAN_CLOZE_A } from './exercisesMeridianClozeA';
+import { MERIDIAN_CLOZE_B } from './exercisesMeridianClozeB';
+import { MERIDIAN_DICTATION_A } from './exercisesMeridianDictationA';
+import { MERIDIAN_DICTATION_B } from './exercisesMeridianDictationB';
 
 export const SENTENCE_BUILDER_EXERCISES: SentenceBuilderExercise[] = [
   // Beginner (6)
@@ -222,6 +240,10 @@ export const SENTENCE_BUILDER_EXERCISES: SentenceBuilderExercise[] = [
   ...SUPREME_SENTENCE_BUILDER_EXERCISES,
   ...ULTRA_SENTENCE_BUILDER_EXERCISES,
   ...APEX_SENTENCE_BUILDER_EXERCISES,
+  ...HORIZON_SENTENCE_BUILDER_EXERCISES,
+  ...ATLAS_SENTENCE_BUILDER_EXERCISES,
+  ...MERIDIAN_BUILDER_A,
+  ...MERIDIAN_BUILDER_B,
 ];
 
 export const ERROR_SPOT_EXERCISES: ErrorSpotExercise[] = [
@@ -399,6 +421,10 @@ export const ERROR_SPOT_EXERCISES: ErrorSpotExercise[] = [
   ...SUPREME_ERROR_SPOT_EXERCISES,
   ...ULTRA_ERROR_SPOT_EXERCISES,
   ...APEX_ERROR_SPOT_EXERCISES,
+  ...HORIZON_ERROR_SPOT_EXERCISES,
+  ...ATLAS_ERROR_SPOT_EXERCISES,
+  ...MERIDIAN_ERROR_A,
+  ...MERIDIAN_ERROR_B,
 ];
 
 export const CLOZE_PASSAGE_EXERCISES: ClozePassageExercise[] = [
@@ -585,6 +611,10 @@ export const CLOZE_PASSAGE_EXERCISES: ClozePassageExercise[] = [
   ...SUPREME_CLOZE_PASSAGE_EXERCISES,
   ...ULTRA_CLOZE_PASSAGE_EXERCISES,
   ...APEX_CLOZE_PASSAGE_EXERCISES,
+  ...HORIZON_CLOZE_PASSAGE_EXERCISES,
+  ...ATLAS_CLOZE_PASSAGE_EXERCISES,
+  ...MERIDIAN_CLOZE_A,
+  ...MERIDIAN_CLOZE_B,
 ];
 
 export const DICTATION_EXERCISES: DictationExercise[] = [
@@ -618,4 +648,8 @@ export const DICTATION_EXERCISES: DictationExercise[] = [
   ...SUPREME_DICTATION_EXERCISES,
   ...ULTRA_DICTATION_EXERCISES,
   ...APEX_DICTATION_EXERCISES,
+  ...HORIZON_DICTATION_EXERCISES,
+  ...ATLAS_DICTATION_EXERCISES,
+  ...MERIDIAN_DICTATION_A,
+  ...MERIDIAN_DICTATION_B,
 ];
