@@ -2,6 +2,7 @@ import type { Level } from '../types';
 import type { DrillType } from '../components/ExercisesView';
 import { ATLAS_STUDY_PLANS } from './studyPlansAtlas';
 import { MERIDIAN_STUDY_PLANS } from './studyPlansMeridian';
+import { SOLSTICE_STUDY_PLANS } from './studyPlansSolstice';
 
 export type RefTabId =
   | 'irregular'
@@ -1386,6 +1387,7 @@ export const STUDY_PLANS: StudyPlan[] = [
   },
   ...ATLAS_STUDY_PLANS,
   ...MERIDIAN_STUDY_PLANS,
+  ...SOLSTICE_STUDY_PLANS,
 ];
 
 export function getStudyPlanById(id: string): StudyPlan {

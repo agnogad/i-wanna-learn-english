@@ -15,6 +15,18 @@ import { MERIDIAN_INTERMEDIATE_DIALOGUES_A } from './dialoguesMeridianIntermedia
 import { MERIDIAN_INTERMEDIATE_DIALOGUES_B } from './dialoguesMeridianIntermediateB';
 import { MERIDIAN_ADVANCED_DIALOGUES_A } from './dialoguesMeridianAdvancedA';
 import { MERIDIAN_ADVANCED_DIALOGUES_B } from './dialoguesMeridianAdvancedB';
+import { SOLSTICE_BEGINNER_DIALOGUES_A } from './dialoguesSolsticeBeginnerA';
+import { SOLSTICE_BEGINNER_DIALOGUES_B } from './dialoguesSolsticeBeginnerB';
+import { SOLSTICE_BEGINNER_DIALOGUES_C } from './dialoguesSolsticeBeginnerC';
+import { SOLSTICE_BEGINNER_DIALOGUES_D } from './dialoguesSolsticeBeginnerD';
+import { SOLSTICE_INTERMEDIATE_DIALOGUES_A } from './dialoguesSolsticeIntermediateA';
+import { SOLSTICE_INTERMEDIATE_DIALOGUES_B } from './dialoguesSolsticeIntermediateB';
+import { SOLSTICE_INTERMEDIATE_DIALOGUES_C } from './dialoguesSolsticeIntermediateC';
+import { SOLSTICE_INTERMEDIATE_DIALOGUES_D } from './dialoguesSolsticeIntermediateD';
+import { SOLSTICE_ADVANCED_DIALOGUES_A } from './dialoguesSolsticeAdvancedA';
+import { SOLSTICE_ADVANCED_DIALOGUES_B } from './dialoguesSolsticeAdvancedB';
+import { SOLSTICE_ADVANCED_DIALOGUES_C } from './dialoguesSolsticeAdvancedC';
+import { SOLSTICE_ADVANCED_DIALOGUES_D } from './dialoguesSolsticeAdvancedD';
 
 export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   // ================= BEGINNER (A1–A2) =================
@@ -1430,4 +1442,16 @@ export const DIALOGUE_SCENARIOS: DialogueScenario[] = [
   ...MERIDIAN_INTERMEDIATE_DIALOGUES_B,
   ...MERIDIAN_ADVANCED_DIALOGUES_A,
   ...MERIDIAN_ADVANCED_DIALOGUES_B,
+  ...SOLSTICE_BEGINNER_DIALOGUES_A,
+  ...SOLSTICE_BEGINNER_DIALOGUES_B,
+  ...SOLSTICE_BEGINNER_DIALOGUES_C,
+  ...SOLSTICE_BEGINNER_DIALOGUES_D,
+  ...SOLSTICE_INTERMEDIATE_DIALOGUES_A,
+  ...SOLSTICE_INTERMEDIATE_DIALOGUES_B,
+  ...SOLSTICE_INTERMEDIATE_DIALOGUES_C,
+  ...SOLSTICE_INTERMEDIATE_DIALOGUES_D,
+  ...SOLSTICE_ADVANCED_DIALOGUES_A,
+  ...SOLSTICE_ADVANCED_DIALOGUES_B,
+  ...SOLSTICE_ADVANCED_DIALOGUES_C,
+  ...SOLSTICE_ADVANCED_DIALOGUES_D,
 ];

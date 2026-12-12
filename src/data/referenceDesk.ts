@@ -26,6 +26,14 @@ import {
   IRREGULAR_VERBS_MERIDIAN,
 } from './referenceMeridianIdiomsA';
 import { IDIOMS_MERIDIAN_B } from './referenceMeridianIdiomsB';
+import { IRREGULAR_VERBS_SOLSTICE } from './referenceSolsticeIrregulars';
+import { PHRASAL_VERBS_SOLSTICE_A } from './referenceSolsticePhrasalsA';
+import { PHRASAL_VERBS_SOLSTICE_B } from './referenceSolsticePhrasalsB';
+import { PHRASAL_VERBS_SOLSTICE_C } from './referenceSolsticePhrasalsC';
+import { IDIOMS_SOLSTICE_A } from './referenceSolsticeIdiomsA';
+import { IDIOMS_SOLSTICE_B } from './referenceSolsticeIdiomsB';
+import { IDIOMS_SOLSTICE_C } from './referenceSolsticeIdiomsC';
+import { IDIOMS_SOLSTICE_D } from './referenceSolsticeIdiomsD';
 
 function dedupeBy<T>(items: T[], getKey: (item: T) => string): T[] {
   const seen = new Set<string>();
@@ -177,6 +185,7 @@ export const IRREGULAR_VERBS: IrregularVerbEntry[] = dedupeBy([
   ...HORIZON_IRREGULAR_VERBS,
   ...ATLAS_IRREGULAR_VERBS,
   ...IRREGULAR_VERBS_MERIDIAN,
+  ...IRREGULAR_VERBS_SOLSTICE,
 ], (v) => v.base);
 
 export const PHRASAL_VERBS: PhrasalVerbEntry[] = dedupeBy([
@@ -284,6 +293,9 @@ export const PHRASAL_VERBS: PhrasalVerbEntry[] = dedupeBy([
   ...ATLAS_PHRASAL_VERBS,
   ...PHRASAL_VERBS_MERIDIAN_A,
   ...PHRASAL_VERBS_MERIDIAN_B,
+  ...PHRASAL_VERBS_SOLSTICE_A,
+  ...PHRASAL_VERBS_SOLSTICE_B,
+  ...PHRASAL_VERBS_SOLSTICE_C,
 ], (p) => p.verb);
 
 export const IDIOMS_AND_COLLOCATIONS: IdiomEntry[] = dedupeBy([
@@ -381,4 +393,8 @@ export const IDIOMS_AND_COLLOCATIONS: IdiomEntry[] = dedupeBy([
   ...ATLAS_IDIOMS,
   ...IDIOMS_MERIDIAN_A,
   ...IDIOMS_MERIDIAN_B,
+  ...IDIOMS_SOLSTICE_A,
+  ...IDIOMS_SOLSTICE_B,
+  ...IDIOMS_SOLSTICE_C,
+  ...IDIOMS_SOLSTICE_D,
 ], (i) => i.expression);

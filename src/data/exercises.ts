@@ -64,6 +64,16 @@ import { MERIDIAN_CLOZE_A } from './exercisesMeridianClozeA';
 import { MERIDIAN_CLOZE_B } from './exercisesMeridianClozeB';
 import { MERIDIAN_DICTATION_A } from './exercisesMeridianDictationA';
 import { MERIDIAN_DICTATION_B } from './exercisesMeridianDictationB';
+import { SOLSTICE_BUILDER_A } from './exercisesSolsticeBuilderA';
+import { SOLSTICE_BUILDER_B } from './exercisesSolsticeBuilderB';
+import { SOLSTICE_ERROR_A } from './exercisesSolsticeErrorA';
+import { SOLSTICE_ERROR_B } from './exercisesSolsticeErrorB';
+import { SOLSTICE_CLOZE_A } from './exercisesSolsticeClozeA';
+import { SOLSTICE_CLOZE_B } from './exercisesSolsticeClozeB';
+import { SOLSTICE_CLOZE_C } from './exercisesSolsticeClozeC';
+import { SOLSTICE_CLOZE_D } from './exercisesSolsticeClozeD';
+import { SOLSTICE_DICTATION_A } from './exercisesSolsticeDictationA';
+import { SOLSTICE_DICTATION_B } from './exercisesSolsticeDictationB';
 
 export const SENTENCE_BUILDER_EXERCISES: SentenceBuilderExercise[] = [
   // Beginner (6)
@@ -244,6 +254,8 @@ export const SENTENCE_BUILDER_EXERCISES: SentenceBuilderExercise[] = [
   ...ATLAS_SENTENCE_BUILDER_EXERCISES,
   ...MERIDIAN_BUILDER_A,
   ...MERIDIAN_BUILDER_B,
+  ...SOLSTICE_BUILDER_A,
+  ...SOLSTICE_BUILDER_B,
 ];
 
 export const ERROR_SPOT_EXERCISES: ErrorSpotExercise[] = [
@@ -425,6 +437,8 @@ export const ERROR_SPOT_EXERCISES: ErrorSpotExercise[] = [
   ...ATLAS_ERROR_SPOT_EXERCISES,
   ...MERIDIAN_ERROR_A,
   ...MERIDIAN_ERROR_B,
+  ...SOLSTICE_ERROR_A,
+  ...SOLSTICE_ERROR_B,
 ];
 
 export const CLOZE_PASSAGE_EXERCISES: ClozePassageExercise[] = [
@@ -615,6 +629,10 @@ export const CLOZE_PASSAGE_EXERCISES: ClozePassageExercise[] = [
   ...ATLAS_CLOZE_PASSAGE_EXERCISES,
   ...MERIDIAN_CLOZE_A,
   ...MERIDIAN_CLOZE_B,
+  ...SOLSTICE_CLOZE_A,
+  ...SOLSTICE_CLOZE_B,
+  ...SOLSTICE_CLOZE_C,
+  ...SOLSTICE_CLOZE_D,
 ];
 
 export const DICTATION_EXERCISES: DictationExercise[] = [
@@ -652,4 +670,6 @@ export const DICTATION_EXERCISES: DictationExercise[] = [
   ...ATLAS_DICTATION_EXERCISES,
   ...MERIDIAN_DICTATION_A,
   ...MERIDIAN_DICTATION_B,
+  ...SOLSTICE_DICTATION_A,
+  ...SOLSTICE_DICTATION_B,
 ];

@@ -15,6 +15,18 @@ import { MERIDIAN_INTERMEDIATE_READINGS_A } from './readingPassagesMeridianInter
 import { MERIDIAN_INTERMEDIATE_READINGS_B } from './readingPassagesMeridianIntermediateB';
 import { MERIDIAN_ADVANCED_READINGS_A } from './readingPassagesMeridianAdvancedA';
 import { MERIDIAN_ADVANCED_READINGS_B } from './readingPassagesMeridianAdvancedB';
+import { SOLSTICE_BEGINNER_READINGS_A } from './readingPassagesSolsticeBeginnerA';
+import { SOLSTICE_BEGINNER_READINGS_B } from './readingPassagesSolsticeBeginnerB';
+import { SOLSTICE_BEGINNER_READINGS_C } from './readingPassagesSolsticeBeginnerC';
+import { SOLSTICE_BEGINNER_READINGS_D } from './readingPassagesSolsticeBeginnerD';
+import { SOLSTICE_INTERMEDIATE_READINGS_A } from './readingPassagesSolsticeIntermediateA';
+import { SOLSTICE_INTERMEDIATE_READINGS_B } from './readingPassagesSolsticeIntermediateB';
+import { SOLSTICE_INTERMEDIATE_READINGS_C } from './readingPassagesSolsticeIntermediateC';
+import { SOLSTICE_INTERMEDIATE_READINGS_D } from './readingPassagesSolsticeIntermediateD';
+import { SOLSTICE_ADVANCED_READINGS_A } from './readingPassagesSolsticeAdvancedA';
+import { SOLSTICE_ADVANCED_READINGS_B } from './readingPassagesSolsticeAdvancedB';
+import { SOLSTICE_ADVANCED_READINGS_C } from './readingPassagesSolsticeAdvancedC';
+import { SOLSTICE_ADVANCED_READINGS_D } from './readingPassagesSolsticeAdvancedD';
 
 export const READING_PASSAGES: ReadingPassage[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -1228,4 +1240,16 @@ export const READING_PASSAGES: ReadingPassage[] = [
   ...MERIDIAN_INTERMEDIATE_READINGS_B,
   ...MERIDIAN_ADVANCED_READINGS_A,
   ...MERIDIAN_ADVANCED_READINGS_B,
+  ...SOLSTICE_BEGINNER_READINGS_A,
+  ...SOLSTICE_BEGINNER_READINGS_B,
+  ...SOLSTICE_BEGINNER_READINGS_C,
+  ...SOLSTICE_BEGINNER_READINGS_D,
+  ...SOLSTICE_INTERMEDIATE_READINGS_A,
+  ...SOLSTICE_INTERMEDIATE_READINGS_B,
+  ...SOLSTICE_INTERMEDIATE_READINGS_C,
+  ...SOLSTICE_INTERMEDIATE_READINGS_D,
+  ...SOLSTICE_ADVANCED_READINGS_A,
+  ...SOLSTICE_ADVANCED_READINGS_B,
+  ...SOLSTICE_ADVANCED_READINGS_C,
+  ...SOLSTICE_ADVANCED_READINGS_D,
 ];

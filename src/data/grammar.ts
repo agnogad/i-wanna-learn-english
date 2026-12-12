@@ -49,6 +49,33 @@ import { GRAMMAR_MERIDIAN_ADVANCED_B } from './grammarMeridianAdvancedB';
 import { MERIDIAN_BEGINNER_QUESTIONS } from './grammarQuestionsMeridianBeginner';
 import { MERIDIAN_INTERMEDIATE_QUESTIONS } from './grammarQuestionsMeridianIntermediate';
 import { MERIDIAN_ADVANCED_QUESTIONS } from './grammarQuestionsMeridianAdvanced';
+import { GRAMMAR_SOLSTICE_BEGINNER_A } from './grammarSolsticeBeginnerA';
+import { GRAMMAR_SOLSTICE_BEGINNER_B } from './grammarSolsticeBeginnerB';
+import { GRAMMAR_SOLSTICE_BEGINNER_C } from './grammarSolsticeBeginnerC';
+import { GRAMMAR_SOLSTICE_BEGINNER_D } from './grammarSolsticeBeginnerD';
+import { GRAMMAR_SOLSTICE_BEGINNER_E } from './grammarSolsticeBeginnerE';
+import { GRAMMAR_SOLSTICE_BEGINNER_F } from './grammarSolsticeBeginnerF';
+import { GRAMMAR_SOLSTICE_INTERMEDIATE_A } from './grammarSolsticeIntermediateA';
+import { GRAMMAR_SOLSTICE_INTERMEDIATE_B } from './grammarSolsticeIntermediateB';
+import { GRAMMAR_SOLSTICE_INTERMEDIATE_C } from './grammarSolsticeIntermediateC';
+import { GRAMMAR_SOLSTICE_INTERMEDIATE_D } from './grammarSolsticeIntermediateD';
+import { GRAMMAR_SOLSTICE_INTERMEDIATE_E } from './grammarSolsticeIntermediateE';
+import { GRAMMAR_SOLSTICE_INTERMEDIATE_F } from './grammarSolsticeIntermediateF';
+import { GRAMMAR_SOLSTICE_ADVANCED_A } from './grammarSolsticeAdvancedA';
+import { GRAMMAR_SOLSTICE_ADVANCED_B } from './grammarSolsticeAdvancedB';
+import { GRAMMAR_SOLSTICE_ADVANCED_C } from './grammarSolsticeAdvancedC';
+import { GRAMMAR_SOLSTICE_ADVANCED_D } from './grammarSolsticeAdvancedD';
+import { GRAMMAR_SOLSTICE_ADVANCED_E } from './grammarSolsticeAdvancedE';
+import { GRAMMAR_SOLSTICE_ADVANCED_F } from './grammarSolsticeAdvancedF';
+import { GRAMMAR_QUESTIONS_SOLSTICE_BEGINNER_A } from './grammarQuestionsSolsticeBeginnerA';
+import { GRAMMAR_QUESTIONS_SOLSTICE_BEGINNER_B } from './grammarQuestionsSolsticeBeginnerB';
+import { GRAMMAR_QUESTIONS_SOLSTICE_BEGINNER_C } from './grammarQuestionsSolsticeBeginnerC';
+import { GRAMMAR_QUESTIONS_SOLSTICE_INTERMEDIATE_A } from './grammarQuestionsSolsticeIntermediateA';
+import { GRAMMAR_QUESTIONS_SOLSTICE_INTERMEDIATE_B } from './grammarQuestionsSolsticeIntermediateB';
+import { GRAMMAR_QUESTIONS_SOLSTICE_INTERMEDIATE_C } from './grammarQuestionsSolsticeIntermediateC';
+import { GRAMMAR_QUESTIONS_SOLSTICE_ADVANCED_A } from './grammarQuestionsSolsticeAdvancedA';
+import { GRAMMAR_QUESTIONS_SOLSTICE_ADVANCED_B } from './grammarQuestionsSolsticeAdvancedB';
+import { GRAMMAR_QUESTIONS_SOLSTICE_ADVANCED_C } from './grammarQuestionsSolsticeAdvancedC';
 
 const BONUS_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
   ...BONUS_BEGINNER_QUESTIONS,
@@ -80,6 +107,18 @@ const MERIDIAN_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
   ...MERIDIAN_ADVANCED_QUESTIONS,
 };
 
+const SOLSTICE_QUESTIONS_BY_LESSON: Record<string, GrammarQuestion[]> = {
+  ...GRAMMAR_QUESTIONS_SOLSTICE_BEGINNER_A,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_BEGINNER_B,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_BEGINNER_C,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_INTERMEDIATE_A,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_INTERMEDIATE_B,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_INTERMEDIATE_C,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_ADVANCED_A,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_ADVANCED_B,
+  ...GRAMMAR_QUESTIONS_SOLSTICE_ADVANCED_C,
+};
+
 const RAW_LESSONS: GrammarLesson[] = [
   ...BEGINNER_GRAMMAR,
   ...EXTRA_BEGINNER_GRAMMAR,
@@ -90,6 +129,12 @@ const RAW_LESSONS: GrammarLesson[] = [
   ...ATLAS_BEGINNER_GRAMMAR,
   ...GRAMMAR_MERIDIAN_BEGINNER_A,
   ...GRAMMAR_MERIDIAN_BEGINNER_B,
+  ...GRAMMAR_SOLSTICE_BEGINNER_A,
+  ...GRAMMAR_SOLSTICE_BEGINNER_B,
+  ...GRAMMAR_SOLSTICE_BEGINNER_C,
+  ...GRAMMAR_SOLSTICE_BEGINNER_D,
+  ...GRAMMAR_SOLSTICE_BEGINNER_E,
+  ...GRAMMAR_SOLSTICE_BEGINNER_F,
   ...INTERMEDIATE_GRAMMAR,
   ...EXTRA_INTERMEDIATE_GRAMMAR,
   ...SUPREME_INTERMEDIATE_GRAMMAR,
@@ -99,6 +144,12 @@ const RAW_LESSONS: GrammarLesson[] = [
   ...ATLAS_INTERMEDIATE_GRAMMAR,
   ...GRAMMAR_MERIDIAN_INTERMEDIATE_A,
   ...GRAMMAR_MERIDIAN_INTERMEDIATE_B,
+  ...GRAMMAR_SOLSTICE_INTERMEDIATE_A,
+  ...GRAMMAR_SOLSTICE_INTERMEDIATE_B,
+  ...GRAMMAR_SOLSTICE_INTERMEDIATE_C,
+  ...GRAMMAR_SOLSTICE_INTERMEDIATE_D,
+  ...GRAMMAR_SOLSTICE_INTERMEDIATE_E,
+  ...GRAMMAR_SOLSTICE_INTERMEDIATE_F,
   ...ADVANCED_GRAMMAR,
   ...EXTRA_ADVANCED_GRAMMAR,
   ...SUPREME_ADVANCED_GRAMMAR,
@@ -108,6 +159,12 @@ const RAW_LESSONS: GrammarLesson[] = [
   ...ATLAS_ADVANCED_GRAMMAR,
   ...GRAMMAR_MERIDIAN_ADVANCED_A,
   ...GRAMMAR_MERIDIAN_ADVANCED_B,
+  ...GRAMMAR_SOLSTICE_ADVANCED_A,
+  ...GRAMMAR_SOLSTICE_ADVANCED_B,
+  ...GRAMMAR_SOLSTICE_ADVANCED_C,
+  ...GRAMMAR_SOLSTICE_ADVANCED_D,
+  ...GRAMMAR_SOLSTICE_ADVANCED_E,
+  ...GRAMMAR_SOLSTICE_ADVANCED_F,
 ];
 
 export const ALL_GRAMMAR_LESSONS: GrammarLesson[] = RAW_LESSONS.map((lesson, idx) => {
@@ -116,10 +173,11 @@ export const ALL_GRAMMAR_LESSONS: GrammarLesson[] = RAW_LESSONS.map((lesson, idx
   const master = MASTER_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   const atlas = ATLAS_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   const meridian = MERIDIAN_QUESTIONS_BY_LESSON[lesson.id] ?? [];
+  const solstice = SOLSTICE_QUESTIONS_BY_LESSON[lesson.id] ?? [];
   return {
     ...lesson,
     order: idx + 1,
-    questions: [...lesson.questions, ...bonus, ...plus, ...master, ...atlas, ...meridian],
+    questions: [...lesson.questions, ...bonus, ...plus, ...master, ...atlas, ...meridian, ...solstice],
   };
 });
 

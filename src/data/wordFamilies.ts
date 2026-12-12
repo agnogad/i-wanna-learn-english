@@ -3,6 +3,8 @@ import { ULTRA_WORD_FAMILIES } from './referenceUltra';
 import { APEX_WORD_FAMILIES } from './referenceApex';
 import { ATLAS_WORD_FAMILIES } from './wordFamiliesAtlas';
 import { MERIDIAN_WORD_FAMILIES } from './wordFamiliesMeridian';
+import { SOLSTICE_WORD_FAMILIES_A } from './wordFamiliesSolsticeA';
+import { SOLSTICE_WORD_FAMILIES_B } from './wordFamiliesSolsticeB';
 
 export const WORD_FAMILIES: WordFamilyEntry[] = [
   // BEGINNER (A2) — 15 foundational high-frequency families
@@ -1151,4 +1153,6 @@ export const WORD_FAMILIES: WordFamilyEntry[] = [
   ...APEX_WORD_FAMILIES,
   ...ATLAS_WORD_FAMILIES,
   ...MERIDIAN_WORD_FAMILIES,
+  ...SOLSTICE_WORD_FAMILIES_A,
+  ...SOLSTICE_WORD_FAMILIES_B,
 ];

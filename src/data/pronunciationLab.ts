@@ -15,6 +15,11 @@ import {
   MERIDIAN_MINIMAL_PAIRS,
   MERIDIAN_PRONUNCIATION_TRAPS,
 } from './pronunciationMeridian';
+import { SOLSTICE_MINIMAL_PAIRS_A } from './pronunciationSolsticeMP_A';
+import { SOLSTICE_MINIMAL_PAIRS_B } from './pronunciationSolsticeMP_B';
+import { SOLSTICE_PRONUNCIATION_TRAPS_A } from './pronunciationSolsticeTrapsA';
+import { SOLSTICE_PRONUNCIATION_TRAPS_B } from './pronunciationSolsticeTrapsB';
+import { SOLSTICE_PRONUNCIATION_TRAPS_C } from './pronunciationSolsticeTrapsC';
 
 export const MINIMAL_PAIRS: MinimalPairEntry[] = [
   // VOWELS
@@ -560,6 +565,8 @@ export const MINIMAL_PAIRS: MinimalPairEntry[] = [
   ...APEX_MINIMAL_PAIRS,
   ...ATLAS_MINIMAL_PAIRS,
   ...MERIDIAN_MINIMAL_PAIRS,
+  ...SOLSTICE_MINIMAL_PAIRS_A,
+  ...SOLSTICE_MINIMAL_PAIRS_B,
 ];
 
 export const PRONUNCIATION_TRAPS: PronunciationTrapEntry[] = [
@@ -896,4 +903,7 @@ export const PRONUNCIATION_TRAPS: PronunciationTrapEntry[] = [
   ...APEX_PRONUNCIATION_TRAPS,
   ...ATLAS_PRONUNCIATION_TRAPS,
   ...MERIDIAN_PRONUNCIATION_TRAPS,
+  ...SOLSTICE_PRONUNCIATION_TRAPS_A,
+  ...SOLSTICE_PRONUNCIATION_TRAPS_B,
+  ...SOLSTICE_PRONUNCIATION_TRAPS_C,
 ];

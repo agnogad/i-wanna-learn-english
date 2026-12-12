@@ -38,6 +38,58 @@ import { VOCAB_MERIDIAN_TOPUP_ADVANCED } from './vocabMeridianTopUpAdvanced';
 import { VOCAB_MERIDIAN_TOPUP_FINAL_A } from './vocabMeridianTopUpFinalA';
 import { VOCAB_MERIDIAN_TOPUP_FINAL_B } from './vocabMeridianTopUpFinalB';
 import { VOCAB_MERIDIAN_TOPUP_FINAL_C } from './vocabMeridianTopUpFinalC';
+import { VOCAB_SOLSTICE_BEGINNER_A } from './vocabSolsticeBeginnerA';
+import { VOCAB_SOLSTICE_BEGINNER_B } from './vocabSolsticeBeginnerB';
+import { VOCAB_SOLSTICE_BEGINNER_C } from './vocabSolsticeBeginnerC';
+import { VOCAB_SOLSTICE_BEGINNER_D } from './vocabSolsticeBeginnerD';
+import { VOCAB_SOLSTICE_BEGINNER_E } from './vocabSolsticeBeginnerE';
+import { VOCAB_SOLSTICE_BEGINNER_F } from './vocabSolsticeBeginnerF';
+import { VOCAB_SOLSTICE_BEGINNER_G } from './vocabSolsticeBeginnerG';
+import { VOCAB_SOLSTICE_BEGINNER_H } from './vocabSolsticeBeginnerH';
+import { VOCAB_SOLSTICE_BEGINNER_I } from './vocabSolsticeBeginnerI';
+import { VOCAB_SOLSTICE_BEGINNER_J } from './vocabSolsticeBeginnerJ';
+import { VOCAB_SOLSTICE_BEGINNER_K } from './vocabSolsticeBeginnerK';
+import { VOCAB_SOLSTICE_BEGINNER_L } from './vocabSolsticeBeginnerL';
+import { VOCAB_SOLSTICE_BEGINNER_M } from './vocabSolsticeBeginnerM';
+import { VOCAB_SOLSTICE_BEGINNER_N } from './vocabSolsticeBeginnerN';
+import { VOCAB_SOLSTICE_BEGINNER_O } from './vocabSolsticeBeginnerO';
+import { VOCAB_SOLSTICE_BEGINNER_P } from './vocabSolsticeBeginnerP';
+import { VOCAB_SOLSTICE_BEGINNER_Q } from './vocabSolsticeBeginnerQ';
+import { VOCAB_SOLSTICE_BEGINNER_R } from './vocabSolsticeBeginnerR';
+import { VOCAB_SOLSTICE_INTERMEDIATE_A } from './vocabSolsticeIntermediateA';
+import { VOCAB_SOLSTICE_INTERMEDIATE_B } from './vocabSolsticeIntermediateB';
+import { VOCAB_SOLSTICE_INTERMEDIATE_C } from './vocabSolsticeIntermediateC';
+import { VOCAB_SOLSTICE_INTERMEDIATE_D } from './vocabSolsticeIntermediateD';
+import { VOCAB_SOLSTICE_INTERMEDIATE_E } from './vocabSolsticeIntermediateE';
+import { VOCAB_SOLSTICE_INTERMEDIATE_F } from './vocabSolsticeIntermediateF';
+import { VOCAB_SOLSTICE_INTERMEDIATE_G } from './vocabSolsticeIntermediateG';
+import { VOCAB_SOLSTICE_INTERMEDIATE_H } from './vocabSolsticeIntermediateH';
+import { VOCAB_SOLSTICE_INTERMEDIATE_I } from './vocabSolsticeIntermediateI';
+import { VOCAB_SOLSTICE_INTERMEDIATE_J } from './vocabSolsticeIntermediateJ';
+import { VOCAB_SOLSTICE_INTERMEDIATE_K } from './vocabSolsticeIntermediateK';
+import { VOCAB_SOLSTICE_INTERMEDIATE_L } from './vocabSolsticeIntermediateL';
+import { VOCAB_SOLSTICE_INTERMEDIATE_M } from './vocabSolsticeIntermediateM';
+import { VOCAB_SOLSTICE_INTERMEDIATE_N } from './vocabSolsticeIntermediateN';
+import { VOCAB_SOLSTICE_INTERMEDIATE_O } from './vocabSolsticeIntermediateO';
+import { VOCAB_SOLSTICE_INTERMEDIATE_P } from './vocabSolsticeIntermediateP';
+import { VOCAB_SOLSTICE_ADVANCED_A } from './vocabSolsticeAdvancedA';
+import { VOCAB_SOLSTICE_ADVANCED_B } from './vocabSolsticeAdvancedB';
+import { VOCAB_SOLSTICE_ADVANCED_C } from './vocabSolsticeAdvancedC';
+import { VOCAB_SOLSTICE_ADVANCED_D } from './vocabSolsticeAdvancedD';
+import { VOCAB_SOLSTICE_ADVANCED_E } from './vocabSolsticeAdvancedE';
+import { VOCAB_SOLSTICE_ADVANCED_F } from './vocabSolsticeAdvancedF';
+import { VOCAB_SOLSTICE_ADVANCED_G } from './vocabSolsticeAdvancedG';
+import { VOCAB_SOLSTICE_ADVANCED_H } from './vocabSolsticeAdvancedH';
+import { VOCAB_SOLSTICE_ADVANCED_I } from './vocabSolsticeAdvancedI';
+import { VOCAB_SOLSTICE_ADVANCED_J } from './vocabSolsticeAdvancedJ';
+import { VOCAB_SOLSTICE_ADVANCED_K } from './vocabSolsticeAdvancedK';
+import { VOCAB_SOLSTICE_ADVANCED_L } from './vocabSolsticeAdvancedL';
+import { VOCAB_SOLSTICE_ADVANCED_M } from './vocabSolsticeAdvancedM';
+import { VOCAB_SOLSTICE_ADVANCED_N } from './vocabSolsticeAdvancedN';
+import { VOCAB_SOLSTICE_ADVANCED_O } from './vocabSolsticeAdvancedO';
+import { VOCAB_SOLSTICE_ADVANCED_P } from './vocabSolsticeAdvancedP';
+import { VOCAB_SOLSTICE_ADVANCED_Q } from './vocabSolsticeAdvancedQ';
+import { VOCAB_SOLSTICE_ADVANCED_R } from './vocabSolsticeAdvancedR';
 
 // Combine and deduplicate by normalized word while preserving level ordering
 function buildUniqueVocab(): VocabItem[] {
@@ -82,6 +134,58 @@ function buildUniqueVocab(): VocabItem[] {
     ...VOCAB_MERIDIAN_TOPUP_FINAL_A,
     ...VOCAB_MERIDIAN_TOPUP_FINAL_B,
     ...VOCAB_MERIDIAN_TOPUP_FINAL_C,
+    ...VOCAB_SOLSTICE_BEGINNER_A,
+    ...VOCAB_SOLSTICE_BEGINNER_B,
+    ...VOCAB_SOLSTICE_BEGINNER_C,
+    ...VOCAB_SOLSTICE_BEGINNER_D,
+    ...VOCAB_SOLSTICE_BEGINNER_E,
+    ...VOCAB_SOLSTICE_BEGINNER_F,
+    ...VOCAB_SOLSTICE_BEGINNER_G,
+    ...VOCAB_SOLSTICE_BEGINNER_H,
+    ...VOCAB_SOLSTICE_BEGINNER_I,
+    ...VOCAB_SOLSTICE_BEGINNER_J,
+    ...VOCAB_SOLSTICE_BEGINNER_K,
+    ...VOCAB_SOLSTICE_BEGINNER_L,
+    ...VOCAB_SOLSTICE_BEGINNER_M,
+    ...VOCAB_SOLSTICE_BEGINNER_N,
+    ...VOCAB_SOLSTICE_BEGINNER_O,
+    ...VOCAB_SOLSTICE_BEGINNER_P,
+    ...VOCAB_SOLSTICE_BEGINNER_Q,
+    ...VOCAB_SOLSTICE_BEGINNER_R,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_A,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_B,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_C,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_D,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_E,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_F,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_G,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_H,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_I,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_J,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_K,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_L,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_M,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_N,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_O,
+    ...VOCAB_SOLSTICE_INTERMEDIATE_P,
+    ...VOCAB_SOLSTICE_ADVANCED_A,
+    ...VOCAB_SOLSTICE_ADVANCED_B,
+    ...VOCAB_SOLSTICE_ADVANCED_C,
+    ...VOCAB_SOLSTICE_ADVANCED_D,
+    ...VOCAB_SOLSTICE_ADVANCED_E,
+    ...VOCAB_SOLSTICE_ADVANCED_F,
+    ...VOCAB_SOLSTICE_ADVANCED_G,
+    ...VOCAB_SOLSTICE_ADVANCED_H,
+    ...VOCAB_SOLSTICE_ADVANCED_I,
+    ...VOCAB_SOLSTICE_ADVANCED_J,
+    ...VOCAB_SOLSTICE_ADVANCED_K,
+    ...VOCAB_SOLSTICE_ADVANCED_L,
+    ...VOCAB_SOLSTICE_ADVANCED_M,
+    ...VOCAB_SOLSTICE_ADVANCED_N,
+    ...VOCAB_SOLSTICE_ADVANCED_O,
+    ...VOCAB_SOLSTICE_ADVANCED_P,
+    ...VOCAB_SOLSTICE_ADVANCED_Q,
+    ...VOCAB_SOLSTICE_ADVANCED_R,
   ];
   const unique: VocabItem[] = [];
 

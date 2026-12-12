@@ -1,6 +1,7 @@
 import type { Level } from '../types';
 import { ATLAS_CONNECTED_SPEECH, ATLAS_TONGUE_TWISTERS } from './phoneticsAtlas';
 import { MERIDIAN_CONNECTED_SPEECH, MERIDIAN_TONGUE_TWISTERS } from './phoneticsMeridian';
+import { SOLSTICE_CONNECTED_SPEECH, SOLSTICE_TONGUE_TWISTERS } from './phoneticsSolstice';
 
 export type PhonemeGroup = 'monophthong' | 'diphthong' | 'consonant';
 
@@ -1056,6 +1057,7 @@ export const CONNECTED_SPEECH_ITEMS: ConnectedSpeechItem[] = [
   },
   ...ATLAS_CONNECTED_SPEECH,
   ...MERIDIAN_CONNECTED_SPEECH,
+  ...SOLSTICE_CONNECTED_SPEECH,
 ];
 
 /**
@@ -1196,4 +1198,5 @@ export const TONGUE_TWISTERS: TongueTwisterItem[] = [
   },
   ...ATLAS_TONGUE_TWISTERS,
   ...MERIDIAN_TONGUE_TWISTERS,
+  ...SOLSTICE_TONGUE_TWISTERS,
 ];

@@ -14,6 +14,15 @@ import { MERIDIAN_INTERMEDIATE_LISTENING_A } from './listeningMeridianIntermedia
 import { MERIDIAN_INTERMEDIATE_LISTENING_B } from './listeningMeridianIntermediateB';
 import { MERIDIAN_ADVANCED_LISTENING_A } from './listeningMeridianAdvancedA';
 import { MERIDIAN_ADVANCED_LISTENING_B } from './listeningMeridianAdvancedB';
+import { SOLSTICE_BEGINNER_LISTENING_A } from './listeningSolsticeBeginnerA';
+import { SOLSTICE_BEGINNER_LISTENING_B } from './listeningSolsticeBeginnerB';
+import { SOLSTICE_BEGINNER_LISTENING_C } from './listeningSolsticeBeginnerC';
+import { SOLSTICE_INTERMEDIATE_LISTENING_A } from './listeningSolsticeIntermediateA';
+import { SOLSTICE_INTERMEDIATE_LISTENING_B } from './listeningSolsticeIntermediateB';
+import { SOLSTICE_INTERMEDIATE_LISTENING_C } from './listeningSolsticeIntermediateC';
+import { SOLSTICE_ADVANCED_LISTENING_A } from './listeningSolsticeAdvancedA';
+import { SOLSTICE_ADVANCED_LISTENING_B } from './listeningSolsticeAdvancedB';
+import { SOLSTICE_ADVANCED_LISTENING_C } from './listeningSolsticeAdvancedC';
 
 export const LISTENING_VIDEOS: ListeningVideoLesson[] = [
   ...BEGINNER_LISTENING_VIDEOS,
@@ -31,6 +40,15 @@ export const LISTENING_VIDEOS: ListeningVideoLesson[] = [
   ...MERIDIAN_INTERMEDIATE_LISTENING_B,
   ...MERIDIAN_ADVANCED_LISTENING_A,
   ...MERIDIAN_ADVANCED_LISTENING_B,
+  ...SOLSTICE_BEGINNER_LISTENING_A,
+  ...SOLSTICE_BEGINNER_LISTENING_B,
+  ...SOLSTICE_BEGINNER_LISTENING_C,
+  ...SOLSTICE_INTERMEDIATE_LISTENING_A,
+  ...SOLSTICE_INTERMEDIATE_LISTENING_B,
+  ...SOLSTICE_INTERMEDIATE_LISTENING_C,
+  ...SOLSTICE_ADVANCED_LISTENING_A,
+  ...SOLSTICE_ADVANCED_LISTENING_B,
+  ...SOLSTICE_ADVANCED_LISTENING_C,
 ];
 
 export const TOTAL_LISTENING_QUESTIONS = LISTENING_VIDEOS.reduce(

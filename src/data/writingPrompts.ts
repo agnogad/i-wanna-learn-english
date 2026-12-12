@@ -8,6 +8,11 @@ import { HORIZON_WRITING_PROMPTS } from './writingPromptsHorizon';
 import { ATLAS_WRITING_PROMPTS } from './writingPromptsAtlas';
 import { MERIDIAN_WRITING_PROMPTS_A } from './writingPromptsMeridianA';
 import { MERIDIAN_WRITING_PROMPTS_B } from './writingPromptsMeridianB';
+import { SOLSTICE_WRITING_PROMPTS_A } from './writingPromptsSolsticeA';
+import { SOLSTICE_WRITING_PROMPTS_B } from './writingPromptsSolsticeB';
+import { SOLSTICE_WRITING_PROMPTS_C } from './writingPromptsSolsticeC';
+import { SOLSTICE_WRITING_PROMPTS_D } from './writingPromptsSolsticeD';
+import { SOLSTICE_WRITING_PROMPTS_E } from './writingPromptsSolsticeE';
 
 export const WRITING_PROMPTS: WritingPrompt[] = [
   // ===================== BEGINNER (A1-A2) =====================
@@ -504,4 +509,9 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
   ...ATLAS_WRITING_PROMPTS,
   ...MERIDIAN_WRITING_PROMPTS_A,
   ...MERIDIAN_WRITING_PROMPTS_B,
+  ...SOLSTICE_WRITING_PROMPTS_A,
+  ...SOLSTICE_WRITING_PROMPTS_B,
+  ...SOLSTICE_WRITING_PROMPTS_C,
+  ...SOLSTICE_WRITING_PROMPTS_D,
+  ...SOLSTICE_WRITING_PROMPTS_E,
 ];
